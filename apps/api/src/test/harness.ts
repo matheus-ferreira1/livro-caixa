@@ -6,7 +6,10 @@ import { openDatabase } from '../infrastructure/db/database';
 import type { Clock, PasswordHasher, QuoteProvider } from '../application/ports';
 
 export class FakeClock implements Clock {
-  constructor(private current = new Date('2026-10-29T12:00:00Z').getTime()) {}
+  // Starts at the real time: supertest's cookie jar drops cookies by the real clock, so a fixed
+  // start made every remembered session's cookie expire 30 days after that date and turned the
+  // authenticated tests into 401s.
+  constructor(private current = Date.now()) {}
   now(): number {
     return this.current;
   }
