@@ -112,7 +112,8 @@ function RecurringReview({ month, onClose }: Omit<RecurringDialogProps, 'open'>)
               <strong>{t('recurring.introStrong')}</strong>
               {t('recurring.introAfter')}
             </p>
-            <div className="overflow-hidden rounded-xl border">
+            {/* shrink-0: as a flex item with overflow hidden it would shrink to the body and clip its rows, leaving nothing to scroll. */}
+            <div className="shrink-0 overflow-hidden rounded-xl border">
               <div className="md:overflow-x-auto">
                 <div className="md:min-w-[880px]">
                   <div
