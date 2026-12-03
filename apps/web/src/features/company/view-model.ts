@@ -231,15 +231,12 @@ export function generateState(
     });
     return { kind: 'generated', label: t('company.generatedOn', date) };
   }
-  const reason = validateGenerate(
-    {
-      settings,
-      categories,
-      month: values,
-      netProLaboreCents: result.netProLaboreCents,
-      dividendsCents: result.dividendsCents,
-    },
-    t,
-  );
-  return reason === null ? { kind: 'ready' } : { kind: 'blocked', reason };
+  const problem = validateGenerate({
+    settings,
+    categories,
+    month: values,
+    netProLaboreCents: result.netProLaboreCents,
+    dividendsCents: result.dividendsCents,
+  });
+  return problem === null ? { kind: 'ready' } : { kind: 'blocked', reason: t(problem) };
 }
