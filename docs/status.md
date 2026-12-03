@@ -1,6 +1,6 @@
 # Project status & roadmap
 
-_Last updated: 2026-12-03, after Phase 10 wave 2 (the company domain and its i18n keys). Before it: the Phase 10 execution plan and the review and CI workflow were recorded. Before it: the simplified company area (US-15, Phase 10) was specified. Before it: 2026-11-29, after the Gerar recorrentes list scroll fix (PR #57). Before it: the API test clock fix (PR #58). Before it: the project site's recurring entries card and weekly demo series (PR #56). Before it: weekly recurring entries (US-14, Phase 9, PR #55). Before it: US-14 was written and planned. Before it: the project site's dark screenshots (PR #52). Before it: dark mode in the app (US-13, PR #51). Before it: the project site gained a dark mode that follows the OS (PR #50). Before it: the Configurações category lists stopped growing with the catalog (PR #49). Before it: the security hardening that followed an audit of the code and of a live instance (PR #48). Before it: the Visão geral chart's balance strip (PR #44). Before it: the HTTP error status and SPA fallback fixes (PR #43). Before it: the static serving fix for a path under a dot-directory (PR #42). Before it: the preferences and settings follow-ups (US-12, Phase 7): the preferences loading and retry behavior, and the selects showing the picked value. Before it: language and currency selection (US-12, Phase 7), then the project site (PR #37), the public GitHub Pages site in `apps/site`. Before it: the entry validation fix (PR #31), the login burst fix (PR #32), the sticky header (PRs #34, #35), the shared e2e helpers (PR #36), Phase 6 (PRs #20, #21, #22), the `parseMoney` fix (PR #23), the quote status on Patrimônio (PR #25), the closing's quote copy (PR #26), the MIT license (PR #27), the phone layout (PR #28) and the split of `CLAUDE.md` (PR #30). Phases 0 to 9 are built; Phase 10 is in progress. See [What comes next](#what-comes-next)._
+_Last updated: 2026-12-03, after Phase 10 wave 3 (the company API and the Empresa page). Before it: 2026-12-03, after Phase 10 wave 2 (the company domain and its i18n keys). Before it: the Phase 10 execution plan and the review and CI workflow were recorded. Before it: the simplified company area (US-15, Phase 10) was specified. Before it: 2026-11-29, after the Gerar recorrentes list scroll fix (PR #57). Before it: the API test clock fix (PR #58). Before it: the project site's recurring entries card and weekly demo series (PR #56). Before it: weekly recurring entries (US-14, Phase 9, PR #55). Before it: US-14 was written and planned. Before it: the project site's dark screenshots (PR #52). Before it: dark mode in the app (US-13, PR #51). Before it: the project site gained a dark mode that follows the OS (PR #50). Before it: the Configurações category lists stopped growing with the catalog (PR #49). Before it: the security hardening that followed an audit of the code and of a live instance (PR #48). Before it: the Visão geral chart's balance strip (PR #44). Before it: the HTTP error status and SPA fallback fixes (PR #43). Before it: the static serving fix for a path under a dot-directory (PR #42). Before it: the preferences and settings follow-ups (US-12, Phase 7): the preferences loading and retry behavior, and the selects showing the picked value. Before it: language and currency selection (US-12, Phase 7), then the project site (PR #37), the public GitHub Pages site in `apps/site`. Before it: the entry validation fix (PR #31), the login burst fix (PR #32), the sticky header (PRs #34, #35), the shared e2e helpers (PR #36), Phase 6 (PRs #20, #21, #22), the `parseMoney` fix (PR #23), the quote status on Patrimônio (PR #25), the closing's quote copy (PR #26), the MIT license (PR #27), the phone layout (PR #28) and the split of `CLAUDE.md` (PR #30). Phases 0 to 9 are built; Phase 10 is in progress. See [What comes next](#what-comes-next)._
 
 ## Summary
 
@@ -22,7 +22,7 @@ _Last updated: 2026-12-03, after Phase 10 wave 2 (the company domain and its i18
 
 ## What comes next
 
-**Phase 10 — Empresa (US-15) is in progress.** The owner's first competência is 2026-11, with the minimum pró-labore and no revenue, so a competência must be recordable retroactively (opening the page in December for November). See the [Roadmap](#roadmap) and [US-15](user-stories.md). The spec is merged (PR #59) and wave 2 is done (the domain and the i18n keys); next is wave 3 (T4 API and T5 web, in parallel), which the owner approves before it starts. What else is left:
+**Phase 10 — Empresa (US-15) is in progress.** The owner's first competência is 2026-11, with the minimum pró-labore and no revenue, so a competência must be recordable retroactively (opening the page in December for November). See the [Roadmap](#roadmap) and [US-15](user-stories.md). The spec is merged (PR #59), wave 2 is done (the domain and the i18n keys) and wave 3 is done (the API and the Empresa page); next is wave 4 (T6 e2e: enable → add revenue → generate → the receitas in Lançamentos), then wave 5 (final validation and the status pass), with the owner approving before wave 4 starts. What else is left:
 
 - **Follow-ups of weekly recurrence (US-14)**, none of them blocking:
   - deleting the last occurrences of a month makes those dates candidates again (the known trade-off in US-14)
@@ -137,8 +137,9 @@ Not to be confused with Visão geral, the app's landing page after sign-in. This
 | `/visao-geral` | Visão geral (US-09) | The landing page. State lives in the URL: `mes` and `modo` (`proj`). Defaults (the current month, `real`) are left out of the URL. |
 | `/lancamentos` | Lançamentos (US-03 to US-07) | State lives in the URL: `modo` (`all`), `mes`, `tipo`, `status`, `busca`, `periodo`, `de`, `ate`, `categoria`, `ordem`, `direcao`, `pagina`, `itens`. Defaults are left out of the URL. |
 | `/patrimonio` | Patrimônio (US-10) | Grouping and "Modo tranquilo" are local state, and calm mode starts on at each visit. |
+| `/empresa` | Empresa (US-15) | Opens on the current month (the competência is local state, not in the URL). Redirects to Visão geral while the company is off; the nav item is hidden while off. |
 | `/resumo` | Resumo mensal (US-08) | State lives in the URL: `ano` and `modo` (`proj`). Defaults (the current year, `real`) are left out of the URL. |
-| `/configuracoes` | Configurações (US-11) | Categories (create, inline edit, delete, search once a list has more than 8), Divisão de contas, Idioma e moeda, and Aparência (the theme, kept on the device). Reached from the nav, the user menu and the form's "Gerenciar categorias" link. |
+| `/configuracoes` | Configurações (US-11) | Categories (create, inline edit, delete, search once a list has more than 8), Divisão de contas, Empresa (US-15, autosaved), Idioma e moeda, and Aparência (the theme, kept on the device). Reached from the nav, the user menu and the form's "Gerenciar categorias" link. |
 | any other path | — | Redirects to `/visao-geral`; every route except `/entrar` requires a session. Paths with a file extension or under `/assets/` are not routes: the API answers them with the JSON 404 |
 
 ### API
@@ -154,7 +155,7 @@ All routes except `/api/health`, `/api/preferences` and `/api/auth/login` requir
 | `GET /api/categories` | `ListCategories` | `{ categories, usage }`; `usage` maps a category id to its number of entries |
 | `POST /api/categories` | `CreateCategory` | 201; body `{ name, type: receita\|despesa, color }`, color from the palette. 400 "Dê um nome para a categoria.", 409 "Já existe uma categoria com esse nome nesse tipo." (case-insensitive, per type) |
 | `PATCH /api/categories/:id` | `UpdateCategory` | Body `{ name, color }` only; the type cannot change. Same 400/409 rules. |
-| `DELETE /api/categories/:id` | `DeleteCategory` | 204; 409 "{nome} está em uso e não pode ser excluída" while any entry uses it |
+| `DELETE /api/categories/:id` | `DeleteCategory` | 204; 409 "{nome} está em uso e não pode ser excluída" while any entry uses it or the company selects it |
 | `GET /api/settings` | — | `{ settings: { partnerName, partnerShare, language, currency } }` |
 | `PUT /api/settings` | `UpdateSettings` | Body with any of `{ partnerName, partnerShare, language, currency }`; fields left out keep their stored value, so each section of Configurações saves only its own. The name is trimmed, the share is an integer 0–100 in steps of 5, 400 for an unknown language or currency. |
 | `GET /api/preferences` | — | No session needed: `{ language, currency }`, for the sign-in page |
@@ -173,6 +174,15 @@ All routes except `/api/health`, `/api/preferences` and `/api/auth/login` requir
 | `POST /api/assets` | `CreateAsset` | 201 `{ asset }`; body is `AssetInput` (amounts in cents, `quantityE8` scaled by 1e8, `today`). 400 with the design's messages. |
 | `PUT /api/assets/:id` | `UpdateAsset` | Full replace; may switch the pricing mode, which drops the old mode's fields |
 | `DELETE /api/assets/:id` | `DeleteAsset` | 204 |
+| `GET /api/company/settings` | `GetCompanySettings` | 200 `{ enabled, firstMonth, minimumWageCents, initialMonths, dasRateBps, accountingCents, proLaboreCategoryId, dividendsCategoryId }`; defaults until the first save. Not behind the company-enabled check. |
+| `PUT /api/company/settings` | `UpdateCompanySettings` | 200 with the settings; body with any of those fields, the rest keep their stored value. The first enable fills a null category with the receita "Pró-labore" or "Dividendos" (created if missing). 400 for an invalid value, a changed first competência once months are recorded, or a selected category that is missing or not a receita (also while disabled). Not behind the company-enabled check. |
+| `GET /api/company/months/:month` | `GetCompanyMonth` | 200 `CompanyMonthResponse` (`{ saved, values, revenues, result, suggestion, fatorR, initialPeriod }`); the defaults for an unsaved competência. 404 while the company is off. |
+| `PUT /api/company/months/:month` | `SaveCompanyMonthValues` | 200 `CompanyMonthResponse`; body is the month's values (DAS rate, accounting fee, pró-labore, IRRF, receipt date). The first write freezes the record. 400 before the first competência or for an invalid value; 404 while off. |
+| `PATCH /api/company/months/:month` | `SetCompanyMonthConfirmed` | 200 `CompanyMonthResponse`; body `{ dasConfirmed?, inssConfirmed?, irrfConfirmed?, accountingConfirmed? }`. 400 before the first competência; 404 while off. |
+| `POST /api/company/months/:month/revenues` | `AddCompanyRevenue` | 201 `CompanyRevenue`; 400 before the first competência, for an invalid value, or when the month's total passes the cap (`floor(MAX_SAFE_INTEGER / MAX_DAS_RATE_BPS)` cents); 404 while off. |
+| `PUT /api/company/revenues/:id` | `UpdateCompanyRevenue` | 200 `CompanyRevenue`; same 400 rules as `POST`; 404 for an unknown id (the generic not-found message) or while off. |
+| `DELETE /api/company/revenues/:id` | `DeleteCompanyRevenue` | 204; 404 for an unknown id or while off. |
+| `POST /api/company/months/:month/generate` | `GenerateCompanyEntries` | 201 `{ transactions }` with the two pending receitas (pró-labore, then dividends); 404 while off; 409 once generated; 400 for a missing first competência, a category problem, a month before the first, or nothing to generate. Writes the entries and `generated_at` in one transaction. |
 
 ### Database (SQLite, `apps/api/src/infrastructure/db/migrations.ts`)
 
@@ -194,6 +204,10 @@ Migrations are append-only and tracked in `schema_migrations`.
   - `assets` gains `quoted_at` (epoch ms) and `quote_failed`; `quote_checked_at` and `day_change_bps` are reset so the next read checks every quote again
 - `006_weekly_recurrence`:
   - `transactions` gains `recurrence_frequency` and `recurrence_weekdays`, with the defaults above, so every existing series stays monthly
+- `007_company`:
+  - `company_settings(id = 1, enabled, first_month, minimum_wage_cents, initial_months, das_rate_bps, accounting_cents, pro_labore_category_id, dividends_category_id)`, seeded with one row (`initial_months` 2, the rest off or zero)
+  - `company_months(month PK, das_rate_bps, accounting_cents, pro_labore_cents, irrf_cents, receipt_date, das_confirmed, inss_confirmed, irrf_confirmed, accounting_confirmed, generated_at)`
+  - `company_revenues(id, month, value_cents > 0, description, created_at)`, indexed by `month`
 
 ### Domain (`packages/domain`)
 
@@ -222,13 +236,21 @@ Migrations are append-only and tracked in `schema_migrations`.
 - `wealth/kpis.ts`, `wealth/evolution.ts`, `wealth/allocation.ts`, `wealth/wealth.ts`: `wealthKpis`, `evolutionSeries`, `groupAssets`, `allocationSegments`, `buildWealth`
 - `transactions/transaction-input.ts`: the form draft, `applyTypeChange`, `applyFrequencyChange`, `toggleWeekday`, `validateInput`, `draftToInput`, `toTransaction` (the entry rules), `transactionInputSchema`
 
+- `company/company.ts`: the `CompanySettings`, `CompanyMonth` and `CompanyRevenue` types and the limits (`MAX_DAS_RATE_BPS`, the initial-months bounds, `MAX_REVENUE_DESCRIPTION_LENGTH`)
+- `company/month-computation.ts`: `computeCompanyMonth` (DAS, INSS, net pró-labore, dividends and shortfall, half-up in cents), `sumRevenue`, `dasOf`, `inssOf`
+- `company/month-dates.ts`: `monthsBetween`, `isMonthBefore`, `firstBusinessDayOf`, `defaultReceiptDate`, `isInitialMonth`
+- `company/fator-r.ts`: `computeFatorR` (M−11..M, target 28%) and `suggestProLabore`, which returns its reason (`initialMonths`, `fatorR`, `minimumWage`)
+- `company/company-input.ts`: the range rules and their messages (`validateRevenueInput`, `validateMonthValues`, `validateSettings`, `validateFirstMonthChange`) and `validateGenerate`, which returns a `GenerateProblem` key
+- `company/company-defaults.ts`: `unsavedMonthDefaults` (the `GET` defaults) and `monthTotalsOf` (the Fator R history)
+- `company/company-request.ts`: the structural zod request schemas and the response types (`CompanyMonthResponse`, `CompanyGenerateResponse`)
+
 ### Tests (all green on `main` and in CI)
 
 | Suite | Count | Command |
 |---|---|---|
-| Domain unit | 559 | `bun run --filter '@livro-caixa/domain' test` |
-| API integration | 323 | `bun run --filter '@livro-caixa/api' test` |
-| Web component | 467 in 31 files (of them 80 check that no component uses a raw color and 59 check token contrast in both themes) | `bun run --filter '@livro-caixa/web' test` |
+| Domain unit | 576 | `bun run --filter '@livro-caixa/domain' test` |
+| API integration | 388 | `bun run --filter '@livro-caixa/api' test` |
+| Web component | 513 in 34 files (of them 80 check that no component uses a raw color and 59 check token contrast in both themes) | `bun run --filter '@livro-caixa/web' test` |
 | Project site | 28: every screenshot with a dark version chosen before any light source, and the hero's phone source with its dark twin first; the page (one h1, landmarks and skip link, every in-page anchor has a target, external links only to the repository or brapi, the quick-start commands equal the README's across its steps, every copy button named for what it copies, no copy target with a prompting or long-running command before another command, the hero's phone image, every image sized and present, every picture source present, screenshots described and lazy below the hero, no external script, style or font, meta and absolute Open Graph image, the app's favicon unchanged, no hyphen before `R$`), the color themes (WCAG contrast for every drawn pair in light and dark, the ink band and mint unchanged in dark, `color-scheme`, no fixed white, no surface painted with ink) and the copy button (hidden without the clipboard API, copies, reports a failure) | `bun run --filter '@livro-caixa/site' test` |
 | E2E | 21 tests: the theme (a dark system from the first paint, on the sign-in page too; Claro kept across a reload while the system is dark, and back to Sistema) and language and currency (switch to English and USD, an amount typed and shown that way, the choice kept across a reload and the sign-in page in English) and the top navigation while scrolling (sticky at 1440px and 768px, the header as tall as its scroll padding at both, scrolling away at 844×390 and at 375px with the bottom bar kept) and the phone layout (every screen and the two table dialogs at 375px, with nothing scrolling sideways or cut off and the nav on one line) and a chart tooltip staying on the screen for every month and a toast staying above the nav bar at 700px and the entry form scrolling to its last option on a short screen and the portfolio (add an asset → first closing → waiting banner → remove the asset) and the ledger (login error → login → create → confirm → edit → Todos → register and delete an acerto → delete → logout) and recorrentes (create a recurring entry → next month's banner → review → generate) and the recurring review scrolling to its last row with 14 series at 1440px and 375px and recorrentes semanais (a Monday+Friday weekly entry → next month's banner with 8 occurrences → uncheck one date → generate 7) and the summary (create a pending split bill → Resumo in both modes → open the month) and the dashboard (land after sign-in → pending split bill in both modes → the viewed month's cell of the chart's balance strip → "Confirmar") | `bun run test:e2e` |
 
@@ -505,12 +527,12 @@ The design has no phone drawing beyond stacking, so everything here was decided 
 ### Phase 10 — Empresa (US-15) (in progress)
 
 - [x] Domain (`packages/domain/src/company/`): revenue, DAS, INSS (11%), net pró-labore, dividends and shortfall (half-up cents); first business day; suggested pró-labore; Fator R (M−11..M, target 28%).
-- [ ] Migration `007_company`: `company_settings(id = 1, enabled, first_month, minimum_wage_cents, initial_months, das_rate_bps, accounting_cents, pro_labore_category_id, dividends_category_id)`, `company_months(month PK, das_rate_bps, accounting_cents, pro_labore_cents, irrf_cents, receipt_date, das_confirmed, inss_confirmed, irrf_confirmed, accounting_confirmed, generated_at)`, `company_revenues(id, month, value_cents > 0, description, created_at)`.
-- [ ] API: `GET/PUT /api/company/settings`; `GET/PUT/PATCH /api/company/months/:month`; `POST /api/company/months/:month/revenues`; `PUT/DELETE /api/company/revenues/:id`; `POST /api/company/months/:month/generate` (201, 409 when generated, 400 before the first competência; every company endpoint except settings is 404 while disabled).
-- [ ] Configurações: the "Empresa" section (switch, first competência, salário mínimo, initial months, DAS rate, accounting fee, two categories), creating the default categories on first enable.
-- [ ] `/empresa` page: competência selector, revenue entries, month values, results, Fator R, costs with "confirmado" toggles, "Gerar lançamentos"; nav item hidden while disabled.
+- [x] Migration `007_company`: `company_settings(id = 1, enabled, first_month, minimum_wage_cents, initial_months, das_rate_bps, accounting_cents, pro_labore_category_id, dividends_category_id)`, `company_months(month PK, das_rate_bps, accounting_cents, pro_labore_cents, irrf_cents, receipt_date, das_confirmed, inss_confirmed, irrf_confirmed, accounting_confirmed, generated_at)`, `company_revenues(id, month, value_cents > 0, description, created_at)`.
+- [x] API: `GET/PUT /api/company/settings`; `GET/PUT/PATCH /api/company/months/:month`; `POST /api/company/months/:month/revenues`; `PUT/DELETE /api/company/revenues/:id`; `POST /api/company/months/:month/generate` (201, 409 when generated, 400 before the first competência; every company endpoint except settings is 404 while disabled).
+- [x] Configurações: the "Empresa" section (switch, first competência, salário mínimo, initial months, DAS rate, accounting fee, two categories), creating the default categories on first enable.
+- [x] `/empresa` page: competência selector, revenue entries, month values, results, Fator R, costs with "confirmado" toggles, "Gerar lançamentos"; nav item hidden while disabled.
 - [x] i18n keys in pt-BR and en.
-- [ ] Unit, integration, component and e2e tests (enable → record a competência → generate → entries in Lançamentos).
+- [ ] Unit, integration, component and e2e tests (enable → record a competência → generate → entries in Lançamentos). (unit, integration and component done in waves 2–3; e2e is wave 4)
 - [ ] Update this file: schema, endpoints, routes, domain modules, test counts and the decisions taken.
 
 **Execution plan (orchestrated).** The main session only plans, routes and verifies; subagents do the work, Haiku for mechanical tasks and Sonnet for anything that needs judgment (Opus only if a Sonnet task gets stuck). Parallel writers each get their own git worktree, reset to the integration branch's current commit, and each wave is merged before the next starts. Each wave ends in its own PR, reviewed and merged as in the Git workflow of `CLAUDE.md`, and the owner approves before the next wave starts.
@@ -526,7 +548,7 @@ The design has no phone drawing beyond stacking, so everything here was decided 
 | V2 | `code-review` at medium against US-15; UI at 1440px and 375px | — | V1 | sonnet | 5 |
 | T7 | Update this file: endpoints, schema, routes, test counts, story status | `docs/` | V2 | haiku | 5 |
 
-Waves 1 (the spec, PR #59) and 2 (domain and i18n) are done. Each wave's PR also updates this file, as the Definition of done requires: it ticks its own checklist items above and records its decisions. T7 is the final pass for endpoints, schema, routes, test counts and the story status.
+Waves 1 (the spec, PR #59), 2 (domain and i18n) and 3 (API and web) are done. Each wave's PR also updates this file, as the Definition of done requires: it ticks its own checklist items above and records its decisions. T7 is the final pass for endpoints, schema, routes, test counts and the story status.
 
 **Wave 2 decisions.**
 
@@ -541,6 +563,18 @@ Waves 1 (the spec, PR #59) and 2 (domain and i18n) are done. Each wave's PR also
 - Validation order: generate checks disabled → first month unset → before the first → already generated → categories → nothing to generate (net pró-labore ≤ 0 and dividends ≤ 0); the API maps each to 404/400/409. A bad receipt date reuses `form.date`; bad amounts and initial months use `company.invalidValue`.
 - `unsavedMonthDefaults` and `monthTotalsOf` give wave 3 the GET defaults and the Fator R history.
 - i18n: 59 `company.*` keys in `packages/domain/src/i18n/messages/{pt-BR,en}/company.ts`; `form.value` and `category.inUse` are reused. Not keyed, because US-15 quotes no copy: the revenue edit and delete control labels, the revenue value field label and the save button for month values (T5 decides, adding keys in both languages); the competência arrows reuse the Lançamentos labels.
+
+**Wave 3 decisions.**
+
+- The contract lives in `packages/domain/src/company/company-request.ts`: structural zod schemas, with no messages. The range rules and their messages stay in `company-input.ts`, which the API calls after parsing. The response types are there too; `CompanyMonthResponse` is `{ saved, values, revenues, result, suggestion, fatorR, initialPeriod }`, with `generatedAt` and the confirmed flags inside `values`.
+- One `CompanyRepository` port with a SQLite adapter. The month record and its first revenue are written in one transaction, and so are the generated entries with `generated_at`.
+- The first write to a competência (saving values, the first revenue, or generating) freezes its record from the settings and the suggestion at that moment, as US-15 says. The hint under the field keeps showing the live suggestion.
+- Every write before the first competência is 400 "A competência é anterior à primeira competência."; `GET` before it returns the defaults. An unknown revenue id is the generic 404.
+- A month's revenue total is capped at `floor(MAX_SAFE_INTEGER / MAX_DAS_RATE_BPS)` cents (400 "Informe um valor válido."), so revenue × rate stays a safe integer.
+- `validateGenerate` returns a message key (`GenerateProblem`), not text; the API maps `company.disabled` to 404, `company.alreadyGenerated` to 409, the rest to 400.
+- On the first enable a null category is filled with the receita named "Pró-labore" or "Dividendos" (case-insensitive), created if missing; a later disable/enable does not recreate them. Deleting a category the company selected is 409 with the in-use message. A selected category that is missing or not a receita is 400 even while disabled.
+- Generated receitas: unconfirmed, not split, not recurring, dated on the receipt date, a zero net pró-labore or zero dividends skipped, descriptions in the instance language.
+- Web: Configurações autosaves the Empresa section (500 ms debounce, like Divisão de contas); `/empresa` opens on the current month and redirects to Visão geral while the company is off; the nav item (top and phone bar) is hidden while off; results change after "Salvar", since they come from stored values; cost toggles reuse the Lançamentos previsto / confirmado chip; the DAS rate is typed as a percentage in the currency's decimal format; revenue delete has no confirmation; the "Salário mínimo" label is the hint when the floor wins over the Fator R; no new i18n keys were needed (existing edit, delete, save, value and month-navigation keys are reused; the unused `company.confirmed` key was removed).
 
 ### Phase 9 — Weekly recurring entries (US-14) (done, PR #55)
 
