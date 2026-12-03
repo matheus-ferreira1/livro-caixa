@@ -175,6 +175,15 @@ describe('CompanyPage', () => {
     expect(writes).toEqual([]);
   });
 
+  test('clears the revenue error once the value changes', async () => {
+    const { user } = setup();
+    await screen.findByText('NF 12');
+    await user.click(screen.getByRole('button', { name: 'Adicionar faturamento' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Informe um valor maior que zero.');
+    await user.type(screen.getByLabelText('Valor (R$)'), '5');
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
   test('edits and deletes a revenue entry', async () => {
     const { user, writes } = setup();
     await screen.findByText('NF 12');
