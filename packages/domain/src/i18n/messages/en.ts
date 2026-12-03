@@ -1,5 +1,6 @@
 import { authEn } from './en/auth';
 import { commonEn } from './en/common';
+import { companyEn } from './en/company';
 import { dashboardEn } from './en/dashboard';
 import { domainEn } from './en/domain';
 import { recurringEn } from './en/recurring';
@@ -13,6 +14,7 @@ import type { Messages } from './pt-BR';
 export const EN_SECTIONS = {
   auth: authEn,
   common: commonEn,
+  company: companyEn,
   dashboard: dashboardEn,
   domain: domainEn,
   recurring: recurringEn,
@@ -27,6 +29,7 @@ export const EN_SECTIONS = {
 export const en: Messages = {
   ...authEn,
   ...commonEn,
+  ...companyEn,
   ...dashboardEn,
   ...domainEn,
   ...recurringEn,

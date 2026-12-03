@@ -1,5 +1,6 @@
 import { authPtBR } from './pt-BR/auth';
 import { commonPtBR } from './pt-BR/common';
+import { companyPtBR } from './pt-BR/company';
 import { dashboardPtBR } from './pt-BR/dashboard';
 import { domainPtBR } from './pt-BR/domain';
 import { recurringPtBR } from './pt-BR/recurring';
@@ -13,6 +14,7 @@ import { wealthPtBR } from './pt-BR/wealth';
 export const PT_BR_SECTIONS = {
   auth: authPtBR,
   common: commonPtBR,
+  company: companyPtBR,
   dashboard: dashboardPtBR,
   domain: domainPtBR,
   recurring: recurringPtBR,
@@ -26,6 +28,7 @@ export const PT_BR_SECTIONS = {
 export const ptBR = {
   ...authPtBR,
   ...commonPtBR,
+  ...companyPtBR,
   ...dashboardPtBR,
   ...domainPtBR,
   ...recurringPtBR,
