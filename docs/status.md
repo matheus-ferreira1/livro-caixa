@@ -1,6 +1,6 @@
 # Project status & roadmap
 
-_Last updated: 2026-12-03, after Phase 10 wave 5 (final validation and the status pass, PR #TBD). Before it: 2026-12-03, after Phase 10 wave 4 (the company e2e, PR #64). Before it: 2026-12-03, after Phase 10 wave 3 (the company API and the Empresa page, PR #62) and its handoff notes. Before it: 2026-12-03, after Phase 10 wave 2 (the company domain and its i18n keys). Before it: the Phase 10 execution plan and the review and CI workflow were recorded. Before it: the simplified company area (US-15, Phase 10) was specified. Before it: 2026-11-29, after the Gerar recorrentes list scroll fix (PR #57). Before it: the API test clock fix (PR #58). Before it: the project site's recurring entries card and weekly demo series (PR #56). Before it: weekly recurring entries (US-14, Phase 9, PR #55). Before it: US-14 was written and planned. Before it: the project site's dark screenshots (PR #52). Before it: dark mode in the app (US-13, PR #51). Before it: the project site gained a dark mode that follows the OS (PR #50). Before it: the Configurações category lists stopped growing with the catalog (PR #49). Before it: the security hardening that followed an audit of the code and of a live instance (PR #48). Before it: the Visão geral chart's balance strip (PR #44). Before it: the HTTP error status and SPA fallback fixes (PR #43). Before it: the static serving fix for a path under a dot-directory (PR #42). Before it: the preferences and settings follow-ups (US-12, Phase 7): the preferences loading and retry behavior, and the selects showing the picked value. Before it: language and currency selection (US-12, Phase 7), then the project site (PR #37), the public GitHub Pages site in `apps/site`. Before it: the entry validation fix (PR #31), the login burst fix (PR #32), the sticky header (PRs #34, #35), the shared e2e helpers (PR #36), Phase 6 (PRs #20, #21, #22), the `parseMoney` fix (PR #23), the quote status on Patrimônio (PR #25), the closing's quote copy (PR #26), the MIT license (PR #27), the phone layout (PR #28) and the split of `CLAUDE.md` (PR #30). Phases 0 to 10 are built. See [What comes next](#what-comes-next)._
+_Last updated: 2026-12-03, after Phase 10 wave 5 (final validation and the status pass, PR #65). Before it: 2026-12-03, after Phase 10 wave 4 (the company e2e, PR #64). Before it: 2026-12-03, after Phase 10 wave 3 (the company API and the Empresa page, PR #62) and its handoff notes. Before it: 2026-12-03, after Phase 10 wave 2 (the company domain and its i18n keys). Before it: the Phase 10 execution plan and the review and CI workflow were recorded. Before it: the simplified company area (US-15, Phase 10) was specified. Before it: 2026-11-29, after the Gerar recorrentes list scroll fix (PR #57). Before it: the API test clock fix (PR #58). Before it: the project site's recurring entries card and weekly demo series (PR #56). Before it: weekly recurring entries (US-14, Phase 9, PR #55). Before it: US-14 was written and planned. Before it: the project site's dark screenshots (PR #52). Before it: dark mode in the app (US-13, PR #51). Before it: the project site gained a dark mode that follows the OS (PR #50). Before it: the Configurações category lists stopped growing with the catalog (PR #49). Before it: the security hardening that followed an audit of the code and of a live instance (PR #48). Before it: the Visão geral chart's balance strip (PR #44). Before it: the HTTP error status and SPA fallback fixes (PR #43). Before it: the static serving fix for a path under a dot-directory (PR #42). Before it: the preferences and settings follow-ups (US-12, Phase 7): the preferences loading and retry behavior, and the selects showing the picked value. Before it: language and currency selection (US-12, Phase 7), then the project site (PR #37), the public GitHub Pages site in `apps/site`. Before it: the entry validation fix (PR #31), the login burst fix (PR #32), the sticky header (PRs #34, #35), the shared e2e helpers (PR #36), Phase 6 (PRs #20, #21, #22), the `parseMoney` fix (PR #23), the quote status on Patrimônio (PR #25), the closing's quote copy (PR #26), the MIT license (PR #27), the phone layout (PR #28) and the split of `CLAUDE.md` (PR #30). Phases 0 to 10 are built. See [What comes next](#what-comes-next)._
 
 ## Summary
 
@@ -17,12 +17,12 @@ _Last updated: 2026-12-03, after Phase 10 wave 5 (final validation and the statu
 | 7 — Language and currency | US-12 `en` and pt-BR, BRL, USD, EUR and GBP, chosen in Configurações | ✅ Done (PRs #38, #39, #40, #41) |
 | 8 — Dark mode | US-13 Light, dark or system theme per device, chosen in Configurações; the project site follows the system | ✅ Done (PRs #50, #51, #52) |
 | 9 — Weekly recurrence | US-14 Recurring entries that repeat on chosen weekdays, generated per date | ✅ Done |
-| 10 — Empresa | US-15 Opt-in company area: monthly revenue, DAS, pró-labore, Fator R and dividends, generating the personal receitas | ✅ Done (PRs #59, #61, #62, #64, #TBD) |
+| 10 — Empresa | US-15 Opt-in company area: monthly revenue, DAS, pró-labore, Fator R and dividends, generating the personal receitas | ✅ Done (PRs #59, #61, #62, #64, #65) |
 | Project site | Public site for contributors and self-hosters in `apps/site`, deployed to GitHub Pages at https://matheus-ferreira1.github.io/livro-caixa/ | ✅ Built (PR #37); live once Pages is enabled |
 
 ## What comes next
 
-**Phase 10 — Empresa (US-15) is done (PRs #59, #61, #62, #64, #TBD), and no phase is planned next.** See the [Roadmap](#roadmap) and [US-15](user-stories.md). What else is left:
+**Phase 10 — Empresa (US-15) is done (PRs #59, #61, #62, #64, #65), and no phase is planned next.** See the [Roadmap](#roadmap) and [US-15](user-stories.md). What else is left:
 
 - **Follow-ups of the company area (US-15)**, none of them blocking:
   - reopening or regenerating a generated competência is out of scope (generating again is 409)
@@ -530,7 +530,7 @@ The design has no phone drawing beyond stacking, so everything here was decided 
 
 ## Roadmap
 
-### Phase 10 — Empresa (US-15) (done, PRs #59, #61, #62, #64, #TBD)
+### Phase 10 — Empresa (US-15) (done, PRs #59, #61, #62, #64, #65)
 
 - [x] Domain (`packages/domain/src/company/`): revenue, DAS, INSS (11%), net pró-labore, dividends and shortfall (half-up cents); first business day; suggested pró-labore; Fator R (M−11..M, target 28%).
 - [x] Migration `007_company`: `company_settings(id = 1, enabled, first_month, minimum_wage_cents, initial_months, das_rate_bps, accounting_cents, pro_labore_category_id, dividends_category_id)`, `company_months(month PK, das_rate_bps, accounting_cents, pro_labore_cents, irrf_cents, receipt_date, das_confirmed, inss_confirmed, irrf_confirmed, accounting_confirmed, generated_at)`, `company_revenues(id, month, value_cents > 0, description, created_at)`.
@@ -554,7 +554,7 @@ The design has no phone drawing beyond stacking, so everything here was decided 
 | V2 | `code-review` at medium against US-15; UI at 1440px and 375px | — | V1 | sonnet | 5 |
 | T7 | Update this file: endpoints, schema, routes, test counts, story status | `docs/` | V2 | haiku | 5 |
 
-Waves 1 (the spec, PR #59), 2 (domain and i18n, PR #61), 3 (API and web, PR #62), 4 (the e2e, PR #64) and 5 (final validation and the status pass, PR #TBD) are done, so Phase 10 is complete. Each wave's PR also updates this file, as the Definition of done requires: it ticks its own checklist items above and records its decisions. T7 is the final pass for endpoints, schema, routes, test counts and the story status.
+Waves 1 (the spec, PR #59), 2 (domain and i18n, PR #61), 3 (API and web, PR #62), 4 (the e2e, PR #64) and 5 (final validation and the status pass, PR #65) are done, so Phase 10 is complete. Each wave's PR also updates this file, as the Definition of done requires: it ticks its own checklist items above and records its decisions. T7 is the final pass for endpoints, schema, routes, test counts and the story status.
 
 **Wave 2 decisions.**
 
