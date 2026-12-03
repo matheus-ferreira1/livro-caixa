@@ -5,6 +5,7 @@ export * from './categories/categories';
 export * from './company/company';
 export * from './company/company-defaults';
 export * from './company/company-input';
+export * from './company/company-request';
 export * from './company/fator-r';
 export * from './company/month-computation';
 export * from './company/month-dates';
