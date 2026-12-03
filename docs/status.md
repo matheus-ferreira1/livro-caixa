@@ -526,7 +526,7 @@ The design has no phone drawing beyond stacking, so everything here was decided 
 | V2 | `code-review` at medium against US-15; UI at 1440px and 375px | — | V1 | sonnet | 5 |
 | T7 | Update this file: endpoints, schema, routes, test counts, story status | `docs/` | V2 | haiku | 5 |
 
-Wave 1 (the spec, PR #59) is done.
+Wave 1 (the spec, PR #59) is done. Each wave's PR also updates this file, as the Definition of done requires: it ticks its own checklist items above and records its decisions. T7 is the final pass for endpoints, schema, routes, test counts and the story status.
 
 ### Phase 9 — Weekly recurring entries (US-14) (done, PR #55)
 
