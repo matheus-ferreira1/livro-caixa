@@ -88,7 +88,7 @@ export function createContainer({
   const translate = createTranslateProvider(settings);
   const assets = new SqliteAssetRepository(db);
   const snapshots = new SqliteSnapshotRepository(db, assets);
-  const company = new SqliteCompanyRepository(db, transactions);
+  const company = new SqliteCompanyRepository(db, transactions, categories);
 
   return {
     secureCookies,

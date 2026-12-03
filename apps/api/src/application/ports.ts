@@ -123,7 +123,8 @@ export interface SnapshotRepository {
 /** The company area's storage: its single settings row, the competências and their revenue entries. */
 export interface CompanyRepository {
   getSettings(): CompanySettings;
-  saveSettings(settings: CompanySettings): void;
+  /** Saves the settings and the categories created for them together or, on any failure, not at all. */
+  saveSettings(settings: CompanySettings, newCategories?: Category[]): void;
   findMonth(month: MonthKey): CompanyMonth | null;
   listMonths(): CompanyMonth[];
   /** Inserts the competência or replaces its stored values. */

@@ -73,8 +73,7 @@ export class UpdateCompanySettings {
     const problem = this.firstProblem(next, [...existing, ...created]);
     if (problem) throw new ApplicationError('validation_error', problem);
 
-    created.forEach((category) => this.categories.insert(category));
-    this.company.saveSettings(next);
+    this.company.saveSettings(next, created);
     return next;
   }
 

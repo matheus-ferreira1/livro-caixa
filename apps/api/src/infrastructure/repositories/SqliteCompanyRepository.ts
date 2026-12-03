@@ -1,12 +1,13 @@
 import type { Database } from 'bun:sqlite';
 import type {
+  Category,
   CompanyMonth,
   CompanyRevenue,
   CompanySettings,
   MonthKey,
   Transaction,
 } from '@livro-caixa/domain';
-import type { CompanyRepository, TransactionRepository } from '../../application/ports';
+import type { CategoryRepository, CompanyRepository, TransactionRepository } from '../../application/ports';
 
 interface SettingsRow {
   enabled: number;
@@ -67,6 +68,7 @@ export class SqliteCompanyRepository implements CompanyRepository {
   constructor(
     private readonly db: Database,
     private readonly transactions: TransactionRepository,
+    private readonly categories: CategoryRepository,
   ) {}
 
   getSettings(): CompanySettings {
@@ -84,7 +86,14 @@ export class SqliteCompanyRepository implements CompanyRepository {
     };
   }
 
-  saveSettings(settings: CompanySettings): void {
+  saveSettings(settings: CompanySettings, newCategories: Category[] = []): void {
+    this.db.transaction(() => {
+      newCategories.forEach((category) => this.categories.insert(category));
+      this.updateSettings(settings);
+    })();
+  }
+
+  private updateSettings(settings: CompanySettings): void {
     this.db
       .query(
         `UPDATE company_settings SET enabled = ?, first_month = ?, minimum_wage_cents = ?, initial_months = ?,
