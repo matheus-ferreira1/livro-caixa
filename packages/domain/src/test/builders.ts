@@ -1,3 +1,4 @@
+import type { CompanyMonth, CompanyRevenue, CompanySettings } from '../company/company';
 import type { Transaction } from '../transactions/transaction';
 import type { AutoAsset, ManualAsset, Snapshot } from '../wealth/asset';
 
@@ -61,4 +62,49 @@ export function aManualAsset(overrides: Partial<ManualAsset> = {}): ManualAsset 
 
 export function aSnapshot(overrides: Partial<Snapshot> = {}): Snapshot {
   return { month: '2026-09', totalCents: 100_000, contributionsCents: 0, ...overrides };
+}
+
+/** Test-data builder: the company area on, first competência 2026-11, 6% DAS and the two default categories. */
+export function aCompanySettings(overrides: Partial<CompanySettings> = {}): CompanySettings {
+  return {
+    enabled: true,
+    firstMonth: '2026-11',
+    minimumWageCents: 162_100,
+    initialMonths: 2,
+    dasRateBps: 600,
+    accountingCents: 30_000,
+    proLaboreCategoryId: 'c-prolabore',
+    dividendsCategoryId: 'c-dividendos',
+    ...overrides,
+  };
+}
+
+/** Test-data builder: an unconfirmed, ungenerated competência with the minimum pró-labore. */
+export function aCompanyMonth(overrides: Partial<CompanyMonth> = {}): CompanyMonth {
+  return {
+    month: '2026-11',
+    dasRateBps: 600,
+    accountingCents: 30_000,
+    proLaboreCents: 162_100,
+    irrfCents: 0,
+    receiptDate: '2026-12-01',
+    dasConfirmed: false,
+    inssConfirmed: false,
+    irrfConfirmed: false,
+    accountingConfirmed: false,
+    generatedAt: null,
+    ...overrides,
+  };
+}
+
+/** Test-data builder: a R$ 1.000,00 revenue entry in the first competência. */
+export function aCompanyRevenue(overrides: Partial<CompanyRevenue> = {}): CompanyRevenue {
+  sequence += 1;
+  return {
+    id: `r${sequence}`,
+    month: '2026-11',
+    valueCents: 100_000,
+    description: '',
+    ...overrides,
+  };
 }
