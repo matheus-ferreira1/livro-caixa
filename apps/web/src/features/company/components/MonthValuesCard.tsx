@@ -1,10 +1,16 @@
 import { validateMonthValues, type CompanyMonthResponse } from '@livro-caixa/domain';
-import { useId, useState, type FormEvent } from 'react';
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { settingsInputClass } from '@/features/settings/components/CategoriesSection';
 import { usePreferences } from '@/shared/i18n/PreferencesProvider';
 import { AlertBanner } from '@/shared/ui-kit';
 import { useSaveMonthValues } from '../api';
-import { monthDraftOf, monthValuesOf, suggestionHintKey, type MonthDraft } from '../view-model';
+import {
+  mergeUntouched,
+  monthDraftOf,
+  monthValuesOf,
+  suggestionHintKey,
+  type MonthDraft,
+} from '../view-model';
 
 const moneyInputClass = `${settingsInputClass} text-right font-mono`;
 
@@ -13,6 +19,15 @@ function MonthValuesForm({ data }: { data: CompanyMonthResponse }) {
   const ids = { rate: useId(), fee: useId(), proLabore: useId(), irrf: useId(), receipt: useId() };
   const [draft, setDraft] = useState<MonthDraft>(() => monthDraftOf(data.values, money));
   const [error, setError] = useState('');
+  const serverDraft = useRef(draft);
+
+  // A revenue entry can move the stored values and the suggestion; fields the user is editing stay.
+  useEffect(() => {
+    const next = monthDraftOf(data.values, money);
+    const previous = serverDraft.current;
+    setDraft((current) => mergeUntouched(current, previous, next));
+    serverDraft.current = next;
+  }, [data.values, money]);
   const { mutate: save, isPending } = useSaveMonthValues(data.values.month);
   const change = (field: keyof MonthDraft) => (value: string) => {
     setDraft({ ...draft, [field]: value });
@@ -101,24 +116,12 @@ function MonthValuesForm({ data }: { data: CompanyMonthResponse }) {
 
 export function MonthValuesCard({ data }: { data: CompanyMonthResponse }) {
   const { t } = usePreferences();
-  const { values, saved } = data;
-  // Remounted when the stored values change, so the form shows what the server holds; the confirmed
-  // flags are left out of the key so toggling a cost does not discard what is being typed.
-  const formKey = [
-    values.month,
-    saved,
-    values.dasRateBps,
-    values.accountingCents,
-    values.proLaboreCents,
-    values.irrfCents,
-    values.receiptDate,
-  ].join(':');
   return (
     <section aria-labelledby="values-title" className="flex flex-col gap-3 rounded-[14px] border bg-card p-5">
       <h2 id="values-title" className="m-0 text-lg font-bold">
         {t('company.monthValuesHeading')}
       </h2>
-      <MonthValuesForm key={formKey} data={data} />
+      <MonthValuesForm key={data.values.month} data={data} />
     </section>
   );
 }

@@ -1,6 +1,6 @@
 import { validateRevenueInput, type CompanyRevenueResponse, type MonthKey } from '@livro-caixa/domain';
 import { Pencil, Plus, Trash2 } from 'lucide-react';
-import { useId, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useId, useRef, useState, type FormEvent, type RefObject } from 'react';
 import { usePreferences } from '@/shared/i18n/PreferencesProvider';
 import { AlertBanner } from '@/shared/ui-kit';
 import { settingsInputClass } from '@/features/settings/components/CategoriesSection';
@@ -13,16 +13,17 @@ interface RevenueFormProps {
   /** null adds a new entry. */
   revenue: CompanyRevenueResponse | null;
   onDone: () => void;
+  /** Given only to the new-entry form, whose value input takes focus after each add. */
+  valueInput?: RefObject<HTMLInputElement | null>;
 }
 
-function RevenueForm({ month, revenue, onDone }: RevenueFormProps) {
+function RevenueForm({ month, revenue, onDone, valueInput }: RevenueFormProps) {
   const { t, money } = usePreferences();
   const valueId = useId();
   const descriptionId = useId();
   const [value, setValue] = useState(revenue ? money.toInput(revenue.valueCents) : '');
   const [description, setDescription] = useState(revenue?.description ?? '');
   const [error, setError] = useState('');
-  const valueInput = useRef<HTMLInputElement>(null);
   const { mutate: save, isPending } = useSaveRevenue(month);
 
   const submit = (event: FormEvent) => {
@@ -40,7 +41,7 @@ function RevenueForm({ month, revenue, onDone }: RevenueFormProps) {
           setValue('');
           setDescription('');
           // The submit button keeps focus otherwise; the next entry starts at the value.
-          valueInput.current?.focus();
+          valueInput?.current?.focus();
           onDone();
         },
         onError: (failure) => setError(failure.message),
@@ -109,10 +110,26 @@ function RevenueForm({ month, revenue, onDone }: RevenueFormProps) {
   );
 }
 
-function RevenueRow({ month, revenue }: { month: MonthKey; revenue: CompanyRevenueResponse }) {
+interface RevenueRowProps {
+  month: MonthKey;
+  revenue: CompanyRevenueResponse;
+  onRemoved: () => void;
+}
+
+function RevenueRow({ month, revenue, onRemoved }: RevenueRowProps) {
   const { t, money } = usePreferences();
   const [editing, setEditing] = useState(false);
+  const [restoreFocus, setRestoreFocus] = useState(false);
+  const editButton = useRef<HTMLButtonElement>(null);
   const { mutate: remove } = useDeleteRevenue();
+
+  // Leaving the edit form unmounts the focused control, so focus goes back to this row's edit button.
+  useEffect(() => {
+    if (!editing && restoreFocus) {
+      editButton.current?.focus();
+      setRestoreFocus(false);
+    }
+  }, [editing, restoreFocus]);
   const value = money.format(revenue.valueCents);
   // An entry without a description is still named by its amount, so its buttons stay distinguishable.
   const name = revenue.description || value;
@@ -120,7 +137,14 @@ function RevenueRow({ month, revenue }: { month: MonthKey; revenue: CompanyReven
   if (editing) {
     return (
       <li className="py-3">
-        <RevenueForm month={month} revenue={revenue} onDone={() => setEditing(false)} />
+        <RevenueForm
+          month={month}
+          revenue={revenue}
+          onDone={() => {
+            setEditing(false);
+            setRestoreFocus(true);
+          }}
+        />
       </li>
     );
   }
@@ -130,6 +154,7 @@ function RevenueRow({ month, revenue }: { month: MonthKey; revenue: CompanyReven
       <span className="font-mono font-semibold">{value}</span>
       <button
         type="button"
+        ref={editButton}
         aria-label={t('settings.edit', name)}
         onClick={() => setEditing(true)}
         className={iconButtonClass}
@@ -139,7 +164,7 @@ function RevenueRow({ month, revenue }: { month: MonthKey; revenue: CompanyReven
       <button
         type="button"
         aria-label={t('settings.delete', name)}
-        onClick={() => remove(revenue.id)}
+        onClick={() => remove(revenue.id, { onSuccess: onRemoved })}
         className={iconButtonClass}
       >
         <Trash2 className="size-[18px]" aria-hidden="true" />
@@ -150,6 +175,7 @@ function RevenueRow({ month, revenue }: { month: MonthKey; revenue: CompanyReven
 
 export function RevenueCard({ month, revenues }: { month: MonthKey; revenues: CompanyRevenueResponse[] }) {
   const { t } = usePreferences();
+  const newEntryValue = useRef<HTMLInputElement>(null);
   return (
     <section
       aria-labelledby="revenue-title"
@@ -161,11 +187,22 @@ export function RevenueCard({ month, revenues }: { month: MonthKey; revenues: Co
       {revenues.length > 0 && (
         <ul className="m-0 flex list-none flex-col divide-y divide-divider p-0">
           {revenues.map((revenue) => (
-            <RevenueRow key={revenue.id} month={month} revenue={revenue} />
+            <RevenueRow
+              key={revenue.id}
+              month={month}
+              revenue={revenue}
+              onRemoved={() => newEntryValue.current?.focus()}
+            />
           ))}
         </ul>
       )}
-      <RevenueForm key={month} month={month} revenue={null} onDone={() => undefined} />
+      <RevenueForm
+        key={month}
+        month={month}
+        revenue={null}
+        valueInput={newEntryValue}
+        onDone={() => undefined}
+      />
     </section>
   );
 }

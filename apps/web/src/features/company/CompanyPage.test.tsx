@@ -60,8 +60,9 @@ interface SetupOptions {
   month?: CompanyMonthResponse;
 }
 
-function setup({ settings = SETTINGS, month = monthResponse() }: SetupOptions = {}) {
+function setup({ settings = SETTINGS, month: initial = monthResponse() }: SetupOptions = {}) {
   const writes: Write[] = [];
+  let month = initial;
   mockApi((url, init) => {
     const method = init.method ?? 'GET';
     if (method === 'GET' && url === '/api/company/settings') return { status: 200, body: settings };
@@ -71,8 +72,15 @@ function setup({ settings = SETTINGS, month = monthResponse() }: SetupOptions = 
       return { status: 200, body: { ...month, values: { ...month.values, month: url.split('/').pop() } } };
     const body: unknown = init.body ? JSON.parse(String(init.body)) : undefined;
     writes.push({ method, url, body });
-    if (method === 'DELETE') return { status: 204 };
+    if (method === 'DELETE') {
+      month = { ...month, revenues: [] };
+      return { status: 204 };
+    }
     if (url.endsWith('/generate')) return { status: 201, body: { transactions: [] } };
+    if (url.endsWith('/revenues')) {
+      // A first revenue saves the record and moves the suggestion.
+      month = { ...month, saved: true, values: { ...month.values, proLaboreCents: 170_000 } };
+    }
     if (url.endsWith('/revenues'))
       return { status: 201, body: { id: 'r2', month: '2026-03', ...(body as object) } };
     return { status: 200, body: month };
@@ -187,6 +195,33 @@ describe('CompanyPage', () => {
     await waitFor(() =>
       expect(writes).toContainEqual({ method: 'DELETE', url: '/api/company/revenues/r1', body: undefined }),
     );
+  });
+
+  test('keeps a typed IRRF when a revenue entry changes the stored values', async () => {
+    const { user } = setup();
+    await screen.findByText('NF 12');
+    await user.clear(screen.getByLabelText('IRRF'));
+    await user.type(screen.getByLabelText('IRRF'), '10,00');
+    await user.type(screen.getByLabelText('Valor (R$)'), '250,50');
+    await user.click(screen.getByRole('button', { name: 'Adicionar faturamento' }));
+    await waitFor(() => expect(screen.getByLabelText('Pró-labore bruto')).toHaveValue('1700,00'));
+    expect(screen.getByLabelText('IRRF')).toHaveValue('10,00');
+  });
+
+  test('moves focus to the edit button after saving an edit', async () => {
+    const { user } = setup();
+    await screen.findByText('NF 12');
+    await user.click(screen.getByRole('button', { name: 'Editar NF 12' }));
+    const row = screen.getAllByRole('listitem')[0] as HTMLElement;
+    await user.click(within(row).getByRole('button', { name: 'Salvar' }));
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Editar NF 12' })).toHaveFocus());
+  });
+
+  test('moves focus to the new entry value after deleting an entry', async () => {
+    const { user } = setup();
+    await user.click(await screen.findByRole('button', { name: 'Excluir NF 12' }));
+    await waitFor(() => expect(screen.queryByText('NF 12')).not.toBeInTheDocument());
+    expect(screen.getByLabelText('Valor (R$)')).toHaveFocus();
   });
 
   test('saves the month values', async () => {
