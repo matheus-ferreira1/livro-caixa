@@ -445,6 +445,7 @@ The design has no phone drawing beyond stacking, so everything here was decided 
 - "Gerar lançamentos" runs once per competência and creates two pending receitas. Later edits do not propagate; corrections are made in Lançamentos.
 - Holidays are ignored for the receipt date, and the INSS ceiling is ignored.
 - The area is opt-in, one company per instance. Disabling keeps data.
+- Generated descriptions carry the month label with the year; a zero value is never generated; the selected categories are protected from deletion; the first competência is fixed once data exists.
 
 ### Decisions taken for weekly recurrence (US-14)
 
@@ -505,7 +506,7 @@ The design has no phone drawing beyond stacking, so everything here was decided 
 
 - [ ] Domain (`packages/domain/src/company/`): revenue, DAS, INSS (11%), net pró-labore, dividends and shortfall (half-up cents); first business day; suggested pró-labore; Fator R (M−11..M, target 28%).
 - [ ] Migration `007_company`: `company_settings(id = 1, enabled, first_month, minimum_wage_cents, initial_months, das_rate_bps, accounting_cents, pro_labore_category_id, dividends_category_id)`, `company_months(month PK, das_rate_bps, accounting_cents, pro_labore_cents, irrf_cents, receipt_date, das_confirmed, inss_confirmed, irrf_confirmed, accounting_confirmed, generated_at)`, `company_revenues(id, month, value_cents > 0, description, created_at)`.
-- [ ] API: `GET/PUT /api/company/settings`; `GET/PUT/PATCH /api/company/months/:month`; `POST /api/company/months/:month/revenues`; `PUT/DELETE /api/company/revenues/:id`; `POST /api/company/months/:month/generate` (201, 409 when generated, 400 before the first competência or when disabled).
+- [ ] API: `GET/PUT /api/company/settings`; `GET/PUT/PATCH /api/company/months/:month`; `POST /api/company/months/:month/revenues`; `PUT/DELETE /api/company/revenues/:id`; `POST /api/company/months/:month/generate` (201, 409 when generated, 400 before the first competência; every company endpoint except settings is 404 while disabled).
 - [ ] Configurações: the "Empresa" section (switch, first competência, salário mínimo, initial months, DAS rate, accounting fee, two categories), creating the default categories on first enable.
 - [ ] `/empresa` page: competência selector, revenue entries, month values, results, Fator R, costs with "confirmado" toggles, "Gerar lançamentos"; nav item hidden while disabled.
 - [ ] i18n keys in pt-BR and en.
