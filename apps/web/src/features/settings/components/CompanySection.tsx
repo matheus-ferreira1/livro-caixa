@@ -1,0 +1,171 @@
+import {
+  MAX_INITIAL_MONTHS,
+  MIN_INITIAL_MONTHS,
+  validateSettings,
+  type Category,
+  type CompanySettings,
+} from '@livro-caixa/domain';
+import { useEffect, useId, useState } from 'react';
+import { useSaveCompanySettings } from '@/features/company/api';
+import {
+  isSettingsSaved,
+  settingsDraftOf,
+  settingsFromDraft,
+  settingsRequestOf,
+  type SettingsDraft,
+} from '@/features/company/view-model';
+import { usePreferences } from '@/shared/i18n/PreferencesProvider';
+import { AlertBanner, InfoBox } from '@/shared/ui-kit';
+import { settingsInputClass } from './CategoriesSection';
+
+/** Changes save on their own, like the split section; the delay batches typing. */
+const SAVE_DELAY_MS = 500;
+
+interface CompanySectionProps {
+  settings: CompanySettings;
+  categories: Category[];
+}
+
+export function CompanySection({ settings, categories }: CompanySectionProps) {
+  const { t, money, currency } = usePreferences();
+  const ids = {
+    switch: useId(),
+    firstMonth: useId(),
+    wage: useId(),
+    initial: useId(),
+    rate: useId(),
+    fee: useId(),
+    proLabore: useId(),
+    dividends: useId(),
+  };
+  const [draft, setDraft] = useState<SettingsDraft>(() => settingsDraftOf(settings, money));
+  const [error, setError] = useState('');
+  const { mutate: save } = useSaveCompanySettings();
+  const incomeCategories = categories.filter((category) => category.type === 'receita');
+
+  // The answer can carry what the server filled in (the categories created on enabling).
+  useEffect(() => setDraft(settingsDraftOf(settings, money)), [settings, money]);
+
+  useEffect(() => {
+    const parsed = settingsFromDraft(draft, settings, money);
+    if (isSettingsSaved(parsed, settings)) return;
+    const problem = validateSettings(parsed, categories, t);
+    if (problem !== null) {
+      setError(problem);
+      return;
+    }
+    const timer = setTimeout(
+      () =>
+        save(settingsRequestOf(parsed), {
+          onSuccess: () => setError(''),
+          onError: (failure) => setError(failure.message),
+        }),
+      SAVE_DELAY_MS,
+    );
+    setError('');
+    return () => clearTimeout(timer);
+  }, [draft, settings, categories, money, t, save]);
+
+  const toggle = (enabled: boolean) =>
+    save({ enabled }, { onSuccess: () => setError(''), onError: (failure) => setError(failure.message) });
+  const change = (field: keyof SettingsDraft) => (value: string) => setDraft({ ...draft, [field]: value });
+
+  const textField = (id: string, label: string, field: keyof SettingsDraft, mono = true) => (
+    <div className="flex flex-[1_1_200px] flex-col gap-1.5">
+      <label htmlFor={id} className="text-sm font-semibold">
+        {label}
+      </label>
+      <input
+        id={id}
+        type="text"
+        inputMode="decimal"
+        value={draft[field]}
+        onChange={(event) => change(field)(event.target.value)}
+        className={`${settingsInputClass} ${mono ? 'text-right font-mono' : ''}`}
+      />
+    </div>
+  );
+
+  const categorySelect = (
+    id: string,
+    label: string,
+    field: 'proLaboreCategoryId' | 'dividendsCategoryId',
+  ) => (
+    <div className="flex flex-[1_1_240px] flex-col gap-1.5">
+      <label htmlFor={id} className="text-sm font-semibold">
+        {label}
+      </label>
+      <select
+        id={id}
+        value={draft[field]}
+        onChange={(event) => change(field)(event.target.value)}
+        className={settingsInputClass}
+      >
+        <option value="" />
+        {incomeCategories.map((category) => (
+          <option key={category.id} value={category.id}>
+            {category.name}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
+
+  return (
+    <section aria-labelledby="company-title" className="flex flex-col gap-4">
+      <h2 id="company-title" className="m-0 text-xl font-bold">
+        {t('company.settingsTitle')}
+      </h2>
+      <div className="flex flex-col gap-5 rounded-[14px] border bg-card p-5">
+        <label htmlFor={ids.switch} className="flex min-h-11 items-center gap-3 font-semibold">
+          <input
+            id={ids.switch}
+            type="checkbox"
+            role="switch"
+            checked={settings.enabled}
+            onChange={(event) => toggle(event.target.checked)}
+            className="size-5 accent-primary"
+          />
+          {t('company.enable')}
+        </label>
+        {currency !== 'BRL' && <InfoBox>{t('company.settingsCurrencyNote')}</InfoBox>}
+        <div className="flex flex-wrap gap-4">
+          <div className="flex flex-[1_1_200px] flex-col gap-1.5">
+            <label htmlFor={ids.firstMonth} className="text-sm font-semibold">
+              {t('company.settingsFirstMonth')}
+            </label>
+            <input
+              id={ids.firstMonth}
+              type="month"
+              value={draft.firstMonth}
+              onChange={(event) => change('firstMonth')(event.target.value)}
+              className={settingsInputClass}
+            />
+          </div>
+          {textField(ids.wage, t('company.settingsMinimumWage'), 'minimumWage')}
+          <div className="flex flex-[1_1_200px] flex-col gap-1.5">
+            <label htmlFor={ids.initial} className="text-sm font-semibold">
+              {t('company.settingsInitialMonths')}
+            </label>
+            <input
+              id={ids.initial}
+              type="number"
+              min={MIN_INITIAL_MONTHS}
+              max={MAX_INITIAL_MONTHS}
+              value={draft.initialMonths}
+              onChange={(event) => change('initialMonths')(event.target.value)}
+              className={`${settingsInputClass} text-right font-mono`}
+            />
+          </div>
+          {textField(ids.rate, t('company.settingsDasRate'), 'dasRate')}
+          {textField(ids.fee, t('company.accountingFee'), 'accounting')}
+        </div>
+        <div className="flex flex-wrap gap-4">
+          {categorySelect(ids.proLabore, t('company.proLaboreCategory'), 'proLaboreCategoryId')}
+          {categorySelect(ids.dividends, t('company.dividendsCategory'), 'dividendsCategoryId')}
+        </div>
+        {error && <AlertBanner>{error}</AlertBanner>}
+      </div>
+    </section>
+  );
+}
