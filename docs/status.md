@@ -22,7 +22,7 @@ _Last updated: 2026-12-03, after Phase 10 wave 4 (the company e2e, PR #64). Befo
 
 ## What comes next
 
-**Phase 10 — Empresa (US-15) is in progress.** The owner's first competência is 2026-11, with the minimum pró-labore and no revenue, so a competência must be recordable retroactively (opening the page in December for November). See the [Roadmap](#roadmap) and [US-15](user-stories.md). The spec is merged (PR #59), wave 2 is done (the domain and the i18n keys) wave 3 is done (the API and the Empresa page) and wave 4 is done (the company e2e, PR #64); next is wave 5 (final validation and the status pass), with the owner approving before it starts. What else is left:
+**Phase 10 — Empresa (US-15) is in progress.** The owner's first competência is 2026-11, with the minimum pró-labore and no revenue, so a competência must be recordable retroactively (opening the page in December for November). See the [Roadmap](#roadmap) and [US-15](user-stories.md). The spec is merged (PR #59), wave 2 is done (the domain and the i18n keys), wave 3 is done (the API and the Empresa page) and wave 4 is done (the company e2e, PR #64); next is wave 5 (final validation and the status pass), with the owner approving before it starts. What else is left:
 
 - **Follow-ups of weekly recurrence (US-14)**, none of them blocking:
   - deleting the last occurrences of a month makes those dates candidates again (the known trade-off in US-14)
@@ -582,7 +582,7 @@ Waves 1 (the spec, PR #59), 2 (domain and i18n, PR #61), 3 (API and web, PR #62)
 - `e2e/empresa.spec.ts` is the one new spec. It uses the first competência 2028-02, far from the months other specs use, so no fixed clock is needed: the page opens on the first competência while today is before it, and the receitas are read in Lançamentos at `?mes=2028-03`.
 - Values: salário mínimo 1.500,00, DAS 6,00%, honorários 300,00, one revenue of 10.000,00. DAS is 600,00, INSS 165,00, so the net pró-labore is R$ 1.335,00 and the dividends are R$ 7.600,00.
 - The settings autosave is awaited through its `PUT /api/company/settings` response, not a fixed sleep; the switch is clicked, not checked.
-- The e2e instance is shared by every spec, and the suite runs alphabetically. The company enabled (nav item "Empresa") and the two receitas broke the idioma-moeda, lançamentos and resumo specs, so the test deletes the receitas and switches the company off at its end. The "Pró-labore" and "Dividendos" categories it created stay.
+- The e2e instance is shared by every spec, and the suite runs alphabetically. The company enabled (nav item "Empresa") and the two receitas broke the idioma-moeda, lançamentos and resumo specs, so an `afterEach` deletes the receitas (found by description in `GET /api/transactions?month=2028-03`) and switches the company off (`PUT /api/company/settings`) through the page's request context, so it runs even when the test fails and is a no-op when nothing was created. The "Pró-labore" and "Dividendos" categories it created stay.
 
 **Notes for wave 5 and later.**
 
