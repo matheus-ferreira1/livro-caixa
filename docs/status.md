@@ -1,6 +1,6 @@
 # Project status & roadmap
 
-_Last updated: 2026-11-29, after the Gerar recorrentes list scroll fix (PR #57). Before it: the API test clock fix (PR #58). Before it: the project site's recurring entries card and weekly demo series (PR #56). Before it: weekly recurring entries (US-14, Phase 9, PR #55). Before it: US-14 was written and planned. Before it: the project site's dark screenshots (PR #52). Before it: dark mode in the app (US-13, PR #51). Before it: the project site gained a dark mode that follows the OS (PR #50). Before it: the Configurações category lists stopped growing with the catalog (PR #49). Before it: the security hardening that followed an audit of the code and of a live instance (PR #48). Before it: the Visão geral chart's balance strip (PR #44). Before it: the HTTP error status and SPA fallback fixes (PR #43). Before it: the static serving fix for a path under a dot-directory (PR #42). Before it: the preferences and settings follow-ups (US-12, Phase 7): the preferences loading and retry behavior, and the selects showing the picked value. Before it: language and currency selection (US-12, Phase 7), then the project site (PR #37), the public GitHub Pages site in `apps/site`. Before it: the entry validation fix (PR #31), the login burst fix (PR #32), the sticky header (PRs #34, #35), the shared e2e helpers (PR #36), Phase 6 (PRs #20, #21, #22), the `parseMoney` fix (PR #23), the quote status on Patrimônio (PR #25), the closing's quote copy (PR #26), the MIT license (PR #27), the phone layout (PR #28) and the split of `CLAUDE.md` (PR #30). All planned phases (0 to 9) are built. See [What comes next](#what-comes-next)._
+_Last updated: 2026-12-03, after the simplified company area (US-15, Phase 10) was specified. Before it: 2026-11-29, after the Gerar recorrentes list scroll fix (PR #57). Before it: the API test clock fix (PR #58). Before it: the project site's recurring entries card and weekly demo series (PR #56). Before it: weekly recurring entries (US-14, Phase 9, PR #55). Before it: US-14 was written and planned. Before it: the project site's dark screenshots (PR #52). Before it: dark mode in the app (US-13, PR #51). Before it: the project site gained a dark mode that follows the OS (PR #50). Before it: the Configurações category lists stopped growing with the catalog (PR #49). Before it: the security hardening that followed an audit of the code and of a live instance (PR #48). Before it: the Visão geral chart's balance strip (PR #44). Before it: the HTTP error status and SPA fallback fixes (PR #43). Before it: the static serving fix for a path under a dot-directory (PR #42). Before it: the preferences and settings follow-ups (US-12, Phase 7): the preferences loading and retry behavior, and the selects showing the picked value. Before it: language and currency selection (US-12, Phase 7), then the project site (PR #37), the public GitHub Pages site in `apps/site`. Before it: the entry validation fix (PR #31), the login burst fix (PR #32), the sticky header (PRs #34, #35), the shared e2e helpers (PR #36), Phase 6 (PRs #20, #21, #22), the `parseMoney` fix (PR #23), the quote status on Patrimônio (PR #25), the closing's quote copy (PR #26), the MIT license (PR #27), the phone layout (PR #28) and the split of `CLAUDE.md` (PR #30). Phases 0 to 9 are built; Phase 10 is planned. See [What comes next](#what-comes-next)._
 
 ## Summary
 
@@ -17,11 +17,12 @@ _Last updated: 2026-11-29, after the Gerar recorrentes list scroll fix (PR #57).
 | 7 — Language and currency | US-12 `en` and pt-BR, BRL, USD, EUR and GBP, chosen in Configurações | ✅ Done (PRs #38, #39, #40, #41) |
 | 8 — Dark mode | US-13 Light, dark or system theme per device, chosen in Configurações; the project site follows the system | ✅ Done (PRs #50, #51, #52) |
 | 9 — Weekly recurrence | US-14 Recurring entries that repeat on chosen weekdays, generated per date | ✅ Done |
+| 10 — Empresa | US-15 Opt-in company area: monthly revenue, DAS, pró-labore, Fator R and dividends, generating the personal receitas | 📋 Planned |
 | Project site | Public site for contributors and self-hosters in `apps/site`, deployed to GitHub Pages at https://matheus-ferreira1.github.io/livro-caixa/ | ✅ Built (PR #37); live once Pages is enabled |
 
 ## What comes next
 
-No phase is planned. What is left:
+**Phase 10 — Empresa (US-15) is planned.** The owner's first competência is 2026-11, with the minimum pró-labore and no revenue, so a competência must be recordable retroactively (opening the page in December for November). See the [Roadmap](#roadmap) and [US-15](user-stories.md). What else is left:
 
 - **Follow-ups of weekly recurrence (US-14)**, none of them blocking:
   - deleting the last occurrences of a month makes those dates candidates again (the known trade-off in US-14)
@@ -434,6 +435,17 @@ The design has no phone drawing beyond stacking, so everything here was decided 
 - A missing `index.html` (an empty or partial `STATIC_DIR`, that is, a broken deploy) is a server fault: `sendFile` has a callback that passes the failure on as an error without send's 404 status, so it is logged and answered 500 `internal_error`, as before PR #43. If the headers already went out (a client aborting mid-download) nothing is logged or sent. The generic rule that a 4xx from the framework keeps its status is unchanged. The `sendFile` callback mirrors what Express's own default skips (`isServerFault` in `send-file-error.ts`): no error, headers already sent, `ECONNABORTED` (the client left while `send` was still stat-ing the file, before any header) and a `write` syscall error are not faults and are neither logged nor answered. Anything else, including `ENOENT`, an unreadable file and `EISDIR`, becomes the logged 500.
 - A bare trailing dot (`/lancamentos.`, a link pasted from chat) is still a navigation: only a dot followed by at least one character is an extension. The error handler calls `next(err)` when headers were already sent, and the JSON body limit is the exported `JSON_BODY_LIMIT_BYTES`.
 
+### Decisions taken for the company area (US-15)
+
+- Simplified on purpose, after a first spec was judged overengineered: revenue entries and per-competência values only, no company ledger, recurrence, tax tables, reopen or regenerate.
+- The DAS rate is typed (given by the accountant), not computed from Simples tables. The IRRF is typed, never computed.
+- Fator R uses only data in the app, over M−11..M, with a fixed 28% target (a constant, not a setting).
+- The initial-months rule (minimum pró-labore for the first N competências) comes from the accountant. The salário mínimo is a setting the user updates every January.
+- DAS, INSS, IRRF and the accounting fee are only tracked, with "confirmado" flags. They never enter the personal ledger.
+- "Gerar lançamentos" runs once per competência and creates two pending receitas. Later edits do not propagate; corrections are made in Lançamentos.
+- Holidays are ignored for the receipt date, and the INSS ceiling is ignored.
+- The area is opt-in, one company per instance. Disabling keeps data.
+
 ### Decisions taken for weekly recurrence (US-14)
 
 - The source of a series for month M is its latest occurrence on or before M's last day, and its frequency picks the rule. A later month never hides an earlier one.
@@ -488,6 +500,17 @@ The design has no phone drawing beyond stacking, so everything here was decided 
 - On phones the bottom bar's labels may wrap in English ("Monthly summary"), so its items align to the top.
 
 ## Roadmap
+
+### Phase 10 — Empresa (US-15) (planned)
+
+- [ ] Domain (`packages/domain/src/company/`): revenue, DAS, INSS (11%), net pró-labore, dividends and shortfall (half-up cents); first business day; suggested pró-labore; Fator R (M−11..M, target 28%).
+- [ ] Migration `007_company`: `company_settings(id = 1, enabled, first_month, minimum_wage_cents, initial_months, das_rate_bps, accounting_cents, pro_labore_category_id, dividends_category_id)`, `company_months(month PK, das_rate_bps, accounting_cents, pro_labore_cents, irrf_cents, receipt_date, das_confirmed, inss_confirmed, irrf_confirmed, accounting_confirmed, generated_at)`, `company_revenues(id, month, value_cents > 0, description, created_at)`.
+- [ ] API: `GET/PUT /api/company/settings`; `GET/PUT/PATCH /api/company/months/:month`; `POST /api/company/months/:month/revenues`; `PUT/DELETE /api/company/revenues/:id`; `POST /api/company/months/:month/generate` (201, 409 when generated, 400 before the first competência or when disabled).
+- [ ] Configurações: the "Empresa" section (switch, first competência, salário mínimo, initial months, DAS rate, accounting fee, two categories), creating the default categories on first enable.
+- [ ] `/empresa` page: competência selector, revenue entries, month values, results, Fator R, costs with "confirmado" toggles, "Gerar lançamentos"; nav item hidden while disabled.
+- [ ] i18n keys in pt-BR and en.
+- [ ] Unit, integration, component and e2e tests (enable → record a competência → generate → entries in Lançamentos).
+- [ ] Update this file: schema, endpoints, routes, domain modules, test counts and the decisions taken.
 
 ### Phase 9 — Weekly recurring entries (US-14) (done, PR #55)
 
