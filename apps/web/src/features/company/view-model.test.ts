@@ -68,6 +68,7 @@ describe('rate in basis points', () => {
     expect(parseRateBps('6,5 %', pt.money)).toBe(650);
     expect(parseRateBps('abc', pt.money)).toBeNull();
     expect(parseRateBps('6.5', en.money)).toBe(650);
+    expect(parseRateBps('6.00', en.money)).toBe(600);
   });
 });
 

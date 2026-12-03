@@ -149,6 +149,15 @@ describe('CompanyPage', () => {
     expect(await screen.findByText('Faturamento adicionado.')).toBeInTheDocument();
   });
 
+  test('returns focus to the value input after adding a revenue entry', async () => {
+    const { user } = setup();
+    await screen.findByText('NF 12');
+    await user.type(screen.getByLabelText('Valor (R$)'), '250,50');
+    await user.click(screen.getByRole('button', { name: 'Adicionar faturamento' }));
+    await waitFor(() => expect(screen.getByLabelText('Valor (R$)')).toHaveFocus());
+    expect(screen.getByLabelText('Valor (R$)')).toHaveValue('');
+  });
+
   test('refuses a zero revenue with the domain message', async () => {
     const { user, writes } = setup();
     await screen.findByText('NF 12');
@@ -236,6 +245,7 @@ describe('CompanyPage', () => {
     await waitFor(() =>
       expect(writes.some(({ url }) => url.endsWith('/generate') && url.includes('/months/'))).toBe(true),
     );
+    expect(await screen.findByText('Lançamentos gerados.')).toBeInTheDocument();
     await waitFor(() => expect(invalidate).toHaveBeenCalledWith({ queryKey: ['transactions'] }));
   });
 

@@ -1,6 +1,6 @@
 import { validateRevenueInput, type CompanyRevenueResponse, type MonthKey } from '@livro-caixa/domain';
 import { Pencil, Plus, Trash2 } from 'lucide-react';
-import { useId, useState, type FormEvent } from 'react';
+import { useId, useRef, useState, type FormEvent } from 'react';
 import { usePreferences } from '@/shared/i18n/PreferencesProvider';
 import { AlertBanner } from '@/shared/ui-kit';
 import { settingsInputClass } from '@/features/settings/components/CategoriesSection';
@@ -22,6 +22,7 @@ function RevenueForm({ month, revenue, onDone }: RevenueFormProps) {
   const [value, setValue] = useState(revenue ? money.toInput(revenue.valueCents) : '');
   const [description, setDescription] = useState(revenue?.description ?? '');
   const [error, setError] = useState('');
+  const valueInput = useRef<HTMLInputElement>(null);
   const { mutate: save, isPending } = useSaveRevenue(month);
 
   const submit = (event: FormEvent) => {
@@ -38,6 +39,8 @@ function RevenueForm({ month, revenue, onDone }: RevenueFormProps) {
         onSuccess: () => {
           setValue('');
           setDescription('');
+          // The submit button keeps focus otherwise; the next entry starts at the value.
+          valueInput.current?.focus();
           onDone();
         },
         onError: (failure) => setError(failure.message),
@@ -54,6 +57,7 @@ function RevenueForm({ month, revenue, onDone }: RevenueFormProps) {
           </label>
           <input
             id={valueId}
+            ref={valueInput}
             type="text"
             inputMode="decimal"
             placeholder={money.toInput(0)}
@@ -162,7 +166,7 @@ export function RevenueCard({ month, revenues }: { month: MonthKey; revenues: Co
         </ul>
       )}
       <RevenueForm
-        key={`${month}:${revenues.length}`}
+        key={month}
         month={month}
         revenue={null}
         onDone={() => undefined}
