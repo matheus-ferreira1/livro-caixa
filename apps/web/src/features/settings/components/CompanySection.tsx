@@ -5,10 +5,11 @@ import {
   type Category,
   type CompanySettings,
 } from '@livro-caixa/domain';
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { useSaveCompanySettings } from '@/features/company/api';
 import {
   isSettingsSaved,
+  mergeUntouched,
   settingsDraftOf,
   settingsFromDraft,
   settingsRequestOf,
@@ -43,12 +44,23 @@ export function CompanySection({ settings, categories }: CompanySectionProps) {
   const { mutate: save } = useSaveCompanySettings();
   const incomeCategories = categories.filter((category) => category.type === 'receita');
 
-  // The answer can carry what the server filled in (the categories created on enabling).
-  useEffect(() => setDraft(settingsDraftOf(settings, money)), [settings, money]);
+  const serverDraft = useRef(draft);
+
+  // The answer can carry what the server filled in (the categories created on enabling), but it must
+  // not overwrite a field the user is still typing in.
+  useEffect(() => {
+    const next = settingsDraftOf(settings, money);
+    const previous = serverDraft.current;
+    setDraft((current) => mergeUntouched(current, previous, next));
+    serverDraft.current = next;
+  }, [settings, money]);
 
   useEffect(() => {
     const parsed = settingsFromDraft(draft, settings, money);
-    if (isSettingsSaved(parsed, settings)) return;
+    if (isSettingsSaved(parsed, settings)) {
+      setError('');
+      return;
+    }
     const problem = validateSettings(parsed, categories, t);
     if (problem !== null) {
       setError(problem);

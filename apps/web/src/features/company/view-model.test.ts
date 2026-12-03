@@ -11,6 +11,7 @@ import {
   generateState,
   initialCompetencia,
   monthDraftOf,
+  mergeUntouched,
   monthValuesOf,
   parseRateBps,
   resultRows,
@@ -199,5 +200,12 @@ describe('generateState', () => {
       kind: 'blocked',
       reason: 'Escolha uma categoria de receita.',
     });
+  });
+});
+
+describe('mergeUntouched', () => {
+  test('takes the server value only for fields the user has not changed', () => {
+    const merged = mergeUntouched({ a: 'typed', b: 'old' }, { a: 'old', b: 'old' }, { a: 'new', b: 'new' });
+    expect(merged).toEqual({ a: 'typed', b: 'new' });
   });
 });

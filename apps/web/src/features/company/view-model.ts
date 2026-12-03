@@ -240,3 +240,15 @@ export function generateState(
   });
   return problem === null ? { kind: 'ready' } : { kind: 'blocked', reason: t(problem) };
 }
+
+/**
+ * A form synced with the server keeps what the user changed since the last answer: only the fields
+ * still equal to the previous server values take the new ones.
+ */
+export function mergeUntouched<Draft extends object>(current: Draft, previous: Draft, next: Draft): Draft {
+  const entries = (Object.keys(next) as (keyof Draft)[]).map((field) => [
+    field,
+    current[field] === previous[field] ? next[field] : current[field],
+  ]);
+  return Object.fromEntries(entries) as Draft;
+}

@@ -44,6 +44,8 @@ function setup(initial: CompanySettings = OFF, currency: 'BRL' | 'USD' = 'BRL') 
           body: { error: { code: 'invalid', message: 'Escolha a primeira competência.' } },
         };
       stored = { ...stored, ...body };
+      // Enabling creates the two categories on the server.
+      if (body.enabled) stored = { ...stored, proLaboreCategoryId: 'c-pro', dividendsCategoryId: 'c-div' };
       return { status: 200, body: stored };
     }
     return undefined;
@@ -114,5 +116,35 @@ describe('Empresa section of Configurações', () => {
     setup({ ...OFF, enabled: true, firstMonth: '2026-03' });
     fireEvent.change(await screen.findByLabelText('Meses iniciais'), { target: { value: '3' } });
     expect(await screen.findByRole('alert')).toHaveTextContent('Escolha uma categoria de receita.');
+  });
+
+  test('keeps what is being typed when an autosave answers', async () => {
+    const { user, writes } = setup({ ...OFF, dasRateBps: 500 });
+    const rate = await screen.findByLabelText('Alíquota efetiva do DAS');
+    await user.clear(rate);
+    await user.type(rate, '6');
+    await waitFor(() => expect(writes).toHaveLength(1));
+    expect((await screen.findAllByText('Configurações da empresa salvas.')).length).toBeGreaterThan(0);
+    expect(rate).toHaveValue('6');
+    await user.type(rate, ',5');
+    expect(rate).toHaveValue('6,5');
+  });
+
+  test('fills the categories the server created once enabling answers', async () => {
+    const { user } = setup({ ...OFF, firstMonth: '2026-03' });
+    await user.click(await screen.findByRole('switch', { name: 'Ativar área da empresa' }));
+    await waitFor(() =>
+      expect(screen.getByLabelText('Categoria do pró-labore')).toHaveDisplayValue('Pró-labore'),
+    );
+    expect(screen.getByLabelText('Categoria dos dividendos')).toHaveDisplayValue('Dividendos');
+  });
+
+  test('clears a stale alert when the typed value goes back to the saved one', async () => {
+    setup();
+    const rate = await screen.findByLabelText('Alíquota efetiva do DAS');
+    fireEvent.change(rate, { target: { value: '120,00' } });
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
+    fireEvent.change(rate, { target: { value: '6,00' } });
+    await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument());
   });
 });
