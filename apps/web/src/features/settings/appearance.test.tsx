@@ -24,6 +24,17 @@ function stubSystemScheme(prefersDark: boolean) {
   };
 }
 
+const COMPANY_DEFAULTS = {
+  enabled: false,
+  firstMonth: null,
+  minimumWageCents: 0,
+  initialMonths: 2,
+  dasRateBps: 0,
+  accountingCents: 0,
+  proLaboreCategoryId: null,
+  dividendsCategoryId: null,
+};
+
 function setup() {
   const writes: string[] = [];
   mockApi((url, init) => {
@@ -35,8 +46,8 @@ function setup() {
         status: 200,
         body: { settings: { partnerName: 'Bia', partnerShare: 40, language: 'pt-BR', currency: 'BRL' } },
       };
-    // The company section is not under test here; its absence keeps it out of the recorded requests.
-    if (url === '/api/company/settings') return { status: 404 };
+    // The company section is not under test here; its default (disabled) body keeps it out of the recorded writes.
+    if (method === 'GET' && url === '/api/company/settings') return { status: 200, body: COMPANY_DEFAULTS };
     writes.push(`${method} ${url}`);
     return undefined;
   });
