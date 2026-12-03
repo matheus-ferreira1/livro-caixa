@@ -1,6 +1,6 @@
 # Project status & roadmap
 
-_Last updated: 2026-12-03, after the simplified company area (US-15, Phase 10) was specified. Before it: 2026-11-29, after the Gerar recorrentes list scroll fix (PR #57). Before it: the API test clock fix (PR #58). Before it: the project site's recurring entries card and weekly demo series (PR #56). Before it: weekly recurring entries (US-14, Phase 9, PR #55). Before it: US-14 was written and planned. Before it: the project site's dark screenshots (PR #52). Before it: dark mode in the app (US-13, PR #51). Before it: the project site gained a dark mode that follows the OS (PR #50). Before it: the Configurações category lists stopped growing with the catalog (PR #49). Before it: the security hardening that followed an audit of the code and of a live instance (PR #48). Before it: the Visão geral chart's balance strip (PR #44). Before it: the HTTP error status and SPA fallback fixes (PR #43). Before it: the static serving fix for a path under a dot-directory (PR #42). Before it: the preferences and settings follow-ups (US-12, Phase 7): the preferences loading and retry behavior, and the selects showing the picked value. Before it: language and currency selection (US-12, Phase 7), then the project site (PR #37), the public GitHub Pages site in `apps/site`. Before it: the entry validation fix (PR #31), the login burst fix (PR #32), the sticky header (PRs #34, #35), the shared e2e helpers (PR #36), Phase 6 (PRs #20, #21, #22), the `parseMoney` fix (PR #23), the quote status on Patrimônio (PR #25), the closing's quote copy (PR #26), the MIT license (PR #27), the phone layout (PR #28) and the split of `CLAUDE.md` (PR #30). Phases 0 to 9 are built; Phase 10 is planned. See [What comes next](#what-comes-next)._
+_Last updated: 2026-12-03, after the Phase 10 execution plan and the review and CI workflow were recorded. Before it: the simplified company area (US-15, Phase 10) was specified. Before it: 2026-11-29, after the Gerar recorrentes list scroll fix (PR #57). Before it: the API test clock fix (PR #58). Before it: the project site's recurring entries card and weekly demo series (PR #56). Before it: weekly recurring entries (US-14, Phase 9, PR #55). Before it: US-14 was written and planned. Before it: the project site's dark screenshots (PR #52). Before it: dark mode in the app (US-13, PR #51). Before it: the project site gained a dark mode that follows the OS (PR #50). Before it: the Configurações category lists stopped growing with the catalog (PR #49). Before it: the security hardening that followed an audit of the code and of a live instance (PR #48). Before it: the Visão geral chart's balance strip (PR #44). Before it: the HTTP error status and SPA fallback fixes (PR #43). Before it: the static serving fix for a path under a dot-directory (PR #42). Before it: the preferences and settings follow-ups (US-12, Phase 7): the preferences loading and retry behavior, and the selects showing the picked value. Before it: language and currency selection (US-12, Phase 7), then the project site (PR #37), the public GitHub Pages site in `apps/site`. Before it: the entry validation fix (PR #31), the login burst fix (PR #32), the sticky header (PRs #34, #35), the shared e2e helpers (PR #36), Phase 6 (PRs #20, #21, #22), the `parseMoney` fix (PR #23), the quote status on Patrimônio (PR #25), the closing's quote copy (PR #26), the MIT license (PR #27), the phone layout (PR #28) and the split of `CLAUDE.md` (PR #30). Phases 0 to 9 are built; Phase 10 is planned. See [What comes next](#what-comes-next)._
 
 ## Summary
 
@@ -22,7 +22,7 @@ _Last updated: 2026-12-03, after the simplified company area (US-15, Phase 10) w
 
 ## What comes next
 
-**Phase 10 — Empresa (US-15) is planned.** The owner's first competência is 2026-11, with the minimum pró-labore and no revenue, so a competência must be recordable retroactively (opening the page in December for November). See the [Roadmap](#roadmap) and [US-15](user-stories.md). What else is left:
+**Phase 10 — Empresa (US-15) is planned.** The owner's first competência is 2026-11, with the minimum pró-labore and no revenue, so a competência must be recordable retroactively (opening the page in December for November). See the [Roadmap](#roadmap) and [US-15](user-stories.md). The spec is merged (PR #59); next is wave 2 of the execution plan (T2 domain and T3 i18n, in parallel). What else is left:
 
 - **Follow-ups of weekly recurrence (US-14)**, none of them blocking:
   - deleting the last occurrences of a month makes those dates candidates again (the known trade-off in US-14)
@@ -512,6 +512,21 @@ The design has no phone drawing beyond stacking, so everything here was decided 
 - [ ] i18n keys in pt-BR and en.
 - [ ] Unit, integration, component and e2e tests (enable → record a competência → generate → entries in Lançamentos).
 - [ ] Update this file: schema, endpoints, routes, domain modules, test counts and the decisions taken.
+
+**Execution plan (orchestrated).** The main session only plans, routes and verifies; subagents do the work, Haiku for mechanical tasks and Sonnet for anything that needs judgment (Opus only if a Sonnet task gets stuck). Parallel writers each get their own git worktree, reset to the integration branch's current commit, and each wave is merged before the next starts. Each wave ends in its own PR, reviewed and merged as in the Git workflow of `CLAUDE.md`, and the owner approves before the next wave starts.
+
+| ID | Task | Area | Depends on | Model | Wave |
+|---|---|---|---|---|---|
+| T2 | Domain, test first: computations, suggested pró-labore, Fator R, first business day, validation | `packages/domain/src/company/` | — | sonnet | 2 |
+| T3 | i18n keys for US-15 in pt-BR and en | `packages/domain/src/i18n/` | — | haiku | 2 |
+| T4 | Migration `007_company`, repositories, use cases, zod routes, integration tests | `apps/api/` | T2, T3 | sonnet | 3 |
+| T5 | Configurações "Empresa" section, `/empresa` page, nav item, component tests | `apps/web/` | T2, T3 (API contract from US-15) | sonnet | 3 |
+| T6 | E2E: enable → add revenue → generate → the two receitas in Lançamentos | `e2e/` | T4, T5 | sonnet | 4 |
+| V1 | `test`, `lint`, `typecheck`, `build` | — | all | haiku | 5 |
+| V2 | `code-review` at medium against US-15; UI at 1440px and 375px | — | V1 | sonnet | 5 |
+| T7 | Update this file: endpoints, schema, routes, test counts, story status | `docs/` | V2 | haiku | 5 |
+
+Wave 1 (the spec, PR #59) is done. Each wave's PR also updates this file, as the Definition of done requires: it ticks its own checklist items above and records its decisions. T7 is the final pass for endpoints, schema, routes, test counts and the story status.
 
 ### Phase 9 — Weekly recurring entries (US-14) (done, PR #55)
 
