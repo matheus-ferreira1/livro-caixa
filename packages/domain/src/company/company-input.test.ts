@@ -192,40 +192,32 @@ describe('validateGenerate', () => {
   };
 
   test('accepts a month with something to generate', () => {
-    expect(validateGenerate(ready, t)).toBeNull();
+    expect(validateGenerate(ready)).toBeNull();
   });
 
   test('refuses while the company is disabled', () => {
-    expect(validateGenerate({ ...ready, settings: aCompanySettings({ enabled: false }) }, t)).toBe(
-      t('company.disabled'),
-    );
+    expect(validateGenerate({ ...ready, settings: aCompanySettings({ enabled: false }) })).toBe('company.disabled');
   });
 
   test('refuses a month before the first competência', () => {
-    expect(validateGenerate({ ...ready, month: aCompanyMonth({ month: '2026-10' }) }, t)).toBe(
-      t('company.monthBeforeFirst'),
-    );
+    expect(validateGenerate({ ...ready, month: aCompanyMonth({ month: '2026-10' }) })).toBe('company.monthBeforeFirst');
   });
 
   test('refuses a month already generated', () => {
-    expect(validateGenerate({ ...ready, month: aCompanyMonth({ generatedAt: 1 }) }, t)).toBe(
-      t('company.alreadyGenerated'),
-    );
+    expect(validateGenerate({ ...ready, month: aCompanyMonth({ generatedAt: 1 }) })).toBe('company.alreadyGenerated');
   });
 
   test('refuses a missing or non-income category', () => {
     const settings = aCompanySettings({ dividendsCategoryId: 'c-moradia' });
-    expect(validateGenerate({ ...ready, settings }, t)).toBe(t('company.incomeCategoryRequired'));
+    expect(validateGenerate({ ...ready, settings })).toBe('company.incomeCategoryRequired');
   });
 
   test('refuses when both values are zero', () => {
-    expect(validateGenerate({ ...ready, netProLaboreCents: 0, dividendsCents: 0 }, t)).toBe(
-      t('company.nothingToGenerate'),
-    );
+    expect(validateGenerate({ ...ready, netProLaboreCents: 0, dividendsCents: 0 })).toBe('company.nothingToGenerate');
   });
 
   test('accepts when only the dividends are above zero', () => {
-    expect(validateGenerate({ ...ready, netProLaboreCents: 0, dividendsCents: 1 }, t)).toBeNull();
+    expect(validateGenerate({ ...ready, netProLaboreCents: 0, dividendsCents: 1 })).toBeNull();
   });
 });
 

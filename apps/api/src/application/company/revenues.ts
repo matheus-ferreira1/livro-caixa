@@ -26,7 +26,7 @@ function assertValid(
   if (problem) throw new ApplicationError('validation_error', problem);
   const others = company.listRevenuesOf(month).filter((revenue) => revenue.id !== replacedId);
   if (sumRevenue(others) + input.valueCents > MAX_MONTH_REVENUE_CENTS) {
-    throw new ApplicationError('validation_error', t('form.value'));
+    throw new ApplicationError('validation_error', t('company.invalidValue'));
   }
 }
 

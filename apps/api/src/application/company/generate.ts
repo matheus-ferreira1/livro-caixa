@@ -5,6 +5,7 @@ import {
   monthName,
   validateGenerate,
   type CompanyMonth,
+  type GenerateProblem,
   type MonthKey,
   type Transaction,
 } from '@livro-caixa/domain';
@@ -13,6 +14,11 @@ import type { CategoryRepository, Clock, CompanyRepository, TranslateProvider } 
 import { valuesOf } from './month-support';
 
 const YEAR_LENGTH = 4;
+
+const CODE_OF_PROBLEM: Partial<Record<GenerateProblem, ApplicationErrorCode>> = {
+  'company.disabled': 'not_found',
+  'company.alreadyGenerated': 'conflict',
+};
 
 interface PlannedEntry {
   description: string;
@@ -42,11 +48,14 @@ export class GenerateCompanyEntries {
       this.company.listRevenuesOf(month),
     );
 
-    const problem = validateGenerate(
-      { settings, categories: this.categories.list(), month: values, netProLaboreCents, dividendsCents },
-      t,
-    );
-    if (problem) throw new ApplicationError(this.codeOf(problem), problem);
+    const problem = validateGenerate({
+      settings,
+      categories: this.categories.list(),
+      month: values,
+      netProLaboreCents,
+      dividendsCents,
+    });
+    if (problem) throw new ApplicationError(CODE_OF_PROBLEM[problem] ?? 'validation_error', t(problem));
 
     const monthLabel = monthName(month, t);
     const year = month.slice(0, YEAR_LENGTH);
@@ -86,12 +95,5 @@ export class GenerateCompanyEntries {
       seriesId: null,
       recurrence: MONTHLY_RECURRENCE,
     };
-  }
-
-  private codeOf(problem: string): ApplicationErrorCode {
-    const t = this.translate();
-    if (problem === t('company.disabled')) return 'not_found';
-    if (problem === t('company.alreadyGenerated')) return 'conflict';
-    return 'validation_error';
   }
 }

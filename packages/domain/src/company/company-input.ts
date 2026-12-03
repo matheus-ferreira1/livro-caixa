@@ -112,14 +112,23 @@ export interface GenerateCheck {
   dividendsCents: Cents;
 }
 
+/** The stable reason "Gerar lançamentos" cannot run; the caller translates it and picks the HTTP status. */
+export type GenerateProblem =
+  | 'company.disabled'
+  | 'company.firstMonthRequired'
+  | 'company.monthBeforeFirst'
+  | 'company.alreadyGenerated'
+  | 'company.incomeCategoryRequired'
+  | 'company.nothingToGenerate';
+
 /** Why "Gerar lançamentos" cannot run, in the order the API checks; null when it can. */
-export function validateGenerate(check: GenerateCheck, t: Translate): string | null {
+export function validateGenerate(check: GenerateCheck): GenerateProblem | null {
   const { settings, categories, month, netProLaboreCents, dividendsCents } = check;
-  if (!settings.enabled) return t('company.disabled');
-  if (settings.firstMonth === null) return t('company.firstMonthRequired');
-  if (isMonthBefore(month.month, settings.firstMonth)) return t('company.monthBeforeFirst');
-  if (month.generatedAt !== null) return t('company.alreadyGenerated');
-  if (!hasIncomeCategories(settings, categories)) return t('company.incomeCategoryRequired');
-  if (netProLaboreCents <= 0 && dividendsCents <= 0) return t('company.nothingToGenerate');
+  if (!settings.enabled) return 'company.disabled';
+  if (settings.firstMonth === null) return 'company.firstMonthRequired';
+  if (isMonthBefore(month.month, settings.firstMonth)) return 'company.monthBeforeFirst';
+  if (month.generatedAt !== null) return 'company.alreadyGenerated';
+  if (!hasIncomeCategories(settings, categories)) return 'company.incomeCategoryRequired';
+  if (netProLaboreCents <= 0 && dividendsCents <= 0) return 'company.nothingToGenerate';
   return null;
 }

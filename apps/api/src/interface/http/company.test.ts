@@ -391,7 +391,7 @@ describe('company revenues', () => {
       .post('/api/company/months/2026-11/revenues')
       .send({ valueCents: MAX_ENTRY_CENTS })
       .expect(400);
-    expect(body.error.message).toBe(t('form.value'));
+    expect(body.error.message).toBe(t('company.invalidValue'));
   });
 
   test('applies the bound when editing an entry too', async () => {
@@ -406,10 +406,11 @@ describe('company revenues', () => {
       .post('/api/company/months/2026-11/revenues')
       .send({ valueCents: 1 })
       .expect(201);
-    await agent
+    const { body } = await agent
       .put(`/api/company/revenues/${small.body.id}`)
       .send({ valueCents: MAX_ENTRY_CENTS })
       .expect(400);
+    expect(body.error.message).toBe(t('company.invalidValue'));
   });
 
   test('answers 404 for an unknown revenue id', async () => {
@@ -475,6 +476,20 @@ describe('POST /api/company/months/:month/generate', () => {
     expect(body.error).toEqual({ code: 'conflict', message: t('company.alreadyGenerated') });
     const ledger = await agent.get('/api/transactions?month=2026-12').expect(200);
     expect(ledger.body.transactions).toHaveLength(2);
+  });
+
+  test('keeps the 409 and the 404 in English', async () => {
+    const { agent } = await withRevenue();
+    await agent.put('/api/settings').send({ language: 'en' }).expect(200);
+    await agent.post('/api/company/months/2026-11/generate').expect(201);
+    const conflict = await agent.post('/api/company/months/2026-11/generate').expect(409);
+    expect(conflict.body.error).toEqual({
+      code: 'conflict',
+      message: translator('en')('company.alreadyGenerated'),
+    });
+    await agent.put('/api/company/settings').send({ enabled: false }).expect(200);
+    const missing = await agent.post('/api/company/months/2026-11/generate').expect(404);
+    expect(missing.body.error).toEqual({ code: 'not_found', message: translator('en')('company.disabled') });
   });
 
   test('refuses a competência before the first', async () => {
