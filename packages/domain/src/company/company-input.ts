@@ -35,7 +35,12 @@ export interface RevenueInput {
 }
 
 export function validateRevenueInput(input: RevenueInput, t: Translate): string | null {
-  if (input.valueCents === null || input.valueCents <= 0 || input.valueCents > MAX_ENTRY_CENTS) {
+  if (
+    input.valueCents === null ||
+    !Number.isSafeInteger(input.valueCents) ||
+    input.valueCents <= 0 ||
+    input.valueCents > MAX_ENTRY_CENTS
+  ) {
     return t('form.value');
   }
   if (input.description.length > MAX_REVENUE_DESCRIPTION_LENGTH) return t('company.descriptionTooLong');

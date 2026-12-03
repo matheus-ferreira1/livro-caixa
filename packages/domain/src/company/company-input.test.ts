@@ -24,7 +24,7 @@ describe('validateRevenueInput', () => {
     expect(validateRevenueInput({ valueCents: 100, description: 'NF 12' }, t)).toBeNull();
   });
 
-  test.each([null, 0, -1])('refuses %p as a value', (valueCents) => {
+  test.each([null, 0, -1, Number.NaN, 1.5])('refuses %p as a value', (valueCents) => {
     expect(validateRevenueInput({ valueCents, description: '' }, t)).toBe(t('form.value'));
   });
 
