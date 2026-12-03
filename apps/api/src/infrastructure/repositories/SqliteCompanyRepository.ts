@@ -157,10 +157,16 @@ export class SqliteCompanyRepository implements CompanyRepository {
     return row ? toRevenue(row) : null;
   }
 
-  insertRevenue({ id, month, valueCents, description }: CompanyRevenue): void {
-    this.db
-      .query('INSERT INTO company_revenues (id, month, value_cents, description) VALUES (?, ?, ?, ?)')
-      .run(id, month, valueCents, description);
+  insertRevenue(
+    { id, month, valueCents, description }: CompanyRevenue,
+    newRecord: CompanyMonth | null,
+  ): void {
+    this.db.transaction(() => {
+      this.db
+        .query('INSERT INTO company_revenues (id, month, value_cents, description) VALUES (?, ?, ?, ?)')
+        .run(id, month, valueCents, description);
+      if (newRecord) this.saveMonth(newRecord);
+    })();
   }
 
   updateRevenue({ id, valueCents, description }: CompanyRevenue): void {

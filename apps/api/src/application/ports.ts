@@ -132,7 +132,8 @@ export interface CompanyRepository {
   listRevenues(): CompanyRevenue[];
   listRevenuesOf(month: MonthKey): CompanyRevenue[];
   findRevenue(id: string): CompanyRevenue | null;
-  insertRevenue(revenue: CompanyRevenue): void;
+  /** Adds the revenue and, when given, the competência's first record together or, on any failure, not at all. */
+  insertRevenue(revenue: CompanyRevenue, newRecord: CompanyMonth | null): void;
   updateRevenue(revenue: CompanyRevenue): void;
   deleteRevenue(id: string): boolean;
   /** Stores the generated competência and adds the ledger entries together or, on any failure, not at all. */

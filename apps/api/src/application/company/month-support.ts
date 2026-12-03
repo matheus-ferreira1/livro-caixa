@@ -9,6 +9,7 @@ import {
   unsavedMonthDefaults,
   type CompanyMonth,
   type CompanyMonthResponse,
+  type CompanyRevenue,
   type CompanySettings,
   type MonthKey,
 } from '@livro-caixa/domain';
@@ -32,11 +33,18 @@ export function assertWritable(
   }
 }
 
-const historyOf = (company: CompanyRepository) => monthTotalsOf(company.listMonths(), company.listRevenues());
+const historyOf = (company: CompanyRepository, added: readonly CompanyRevenue[] = []) =>
+  monthTotalsOf(company.listMonths(), [...company.listRevenues(), ...added]);
 
 /** The stored values, or what the first write would store: the settings and the current suggestion. */
-export function valuesOf(company: CompanyRepository, month: MonthKey): CompanyMonth {
-  return company.findMonth(month) ?? unsavedMonthDefaults(month, company.getSettings(), historyOf(company));
+export function valuesOf(
+  company: CompanyRepository,
+  month: MonthKey,
+  added: readonly CompanyRevenue[] = [],
+): CompanyMonth {
+  return (
+    company.findMonth(month) ?? unsavedMonthDefaults(month, company.getSettings(), historyOf(company, added))
+  );
 }
 
 /** Creates the competência's record on its first write; later writes leave the stored values alone. */

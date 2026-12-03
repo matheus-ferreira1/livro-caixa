@@ -8,7 +8,7 @@ import {
 } from '@livro-caixa/domain';
 import { ApplicationError } from '../errors';
 import type { CompanyRepository, TranslateProvider } from '../ports';
-import { assertWritable, ensureRecord, MAX_MONTH_REVENUE_CENTS } from './month-support';
+import { assertWritable, MAX_MONTH_REVENUE_CENTS, valuesOf } from './month-support';
 
 const notFound = (translate: TranslateProvider) =>
   new ApplicationError('not_found', translate()('api.routeNotFound'));
@@ -41,9 +41,9 @@ export class AddCompanyRevenue {
     assertWritable(this.company.getSettings(), month, this.translate);
     assertValid(this.company, month, input, null, this.translate);
     const revenue = { id: this.newId(), month, ...input };
-    this.company.insertRevenue(revenue);
-    // After the insert, so the record starts from the suggestion the page shows for this revenue.
-    ensureRecord(this.company, month);
+    // The first record starts from the suggestion the page shows once this revenue exists.
+    const newRecord = this.company.findMonth(month) ? null : valuesOf(this.company, month, [revenue]);
+    this.company.insertRevenue(revenue, newRecord);
     return revenue;
   }
 }
