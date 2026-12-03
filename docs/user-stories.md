@@ -416,3 +416,91 @@ The prototype has no weekly recurrence, so the rules and copy below are new. US-
   - "Choose at least one weekday."
   - "They are added as pending, with the latest occurrence's amount, for you to adjust."
   - "{n} occurrence(s)", "Show dates", "Hide dates"
+
+## Phase 10 — planned
+
+### US-15 Empresa (CNPJ) — 📋 Planned (Phase 10)
+As someone moving from MEI to ME (Simples Nacional) who runs a company next to the household, I want to record the company's monthly revenue and see the pró-labore, the dividends and the company costs, so the personal ledger receives only what reaches the personal account.
+
+The prototype has no company area, so the rules and copy below are new. This story is deliberately small: the company has no ledger of its own beyond revenue, and no tax is computed except the DAS and the INSS on the pró-labore, from rates the user types. US-03 to US-13 do not change: Visão geral, Resumo mensal, the acerto and Patrimônio ignore the company.
+
+Context: revenue belongs to the company, and the personal ledger receives only the net pró-labore and the dividends. Invoices are paid in the first business days of the month after the service month (the **competência**).
+
+- **Opt-in (US-11).** Configurações gets an "Empresa" section after "Divisão de contas", with a switch "Ativar área da empresa". While it is off, the `/empresa` route and the nav item "Empresa" (after "Patrimônio") are hidden. Turning it off keeps all data. There is one company per instance. Like the other sections, it saves only its own fields. Fields:
+  - "Primeira competência" (month, `YYYY-MM`), required to enable. It cannot change once any competência has data: 400 "A primeira competência não pode mudar depois de registrar uma competência."
+  - "Salário mínimo" (cents), the pró-labore floor. The user updates it every January; the code holds no table.
+  - "Meses iniciais" (integer 0–12, default 2): how many competências, counted from the first, use the minimum pró-labore.
+  - "Alíquota efetiva do DAS" (basis points, typed as a percentage such as `6,00`, given by the accountant) and "Honorários contábeis" (cents). Both are defaults for new competências.
+  - Two **receita** categories, "Categoria do pró-labore" and "Categoria dos dividendos". The first time the company is enabled, categories named "Pró-labore" and "Dividendos" are created when none with that name exists, and selected. A category selected here cannot be deleted in Configurações (409 with "{nome} está em uso e não pode ser excluída"), and generate returns 400 "Escolha uma categoria de receita." when either selected category is missing or is not a receita.
+  - When the instance currency is not BRL, the section shows a note: the rules assume BRL, and amounts only follow the instance currency for display.
+- **Page `/empresa`.** A competência selector (previous / next month, as in Lançamentos), bounded below by the first competência. Opening a month before it is not possible; the previous button is disabled there.
+- **Revenue ("Faturamento").** Any number of entries per competência, each with `valueCents > 0` and an optional description (max 200, for example an invoice number or a client). Add, edit and delete.
+- **Competência values.** The first write to a competência (saving its values, adding a revenue entry, or generating) creates its record from the settings and the current suggestion; until then `GET` returns those defaults unsaved. "Gerar lançamentos" always reads the stored values. They are then editable only for that competência:
+  - DAS rate (basis points) and accounting fee (cents).
+  - Gross pró-labore, prefilled with the suggestion. Any value ≥ 0 may be typed.
+  - IRRF (optional, default 0). It is typed, never computed.
+  - Receipt date, default the first business day (Mon–Fri) of the month after the competência. Holidays are ignored. It is editable.
+- **Computed (domain, integer cents, half-up rounding):**
+  - revenue = sum of the revenue entries
+  - DAS = revenue × DAS rate
+  - INSS = 11% of the gross pró-labore (no ceiling)
+  - net pró-labore = gross pró-labore − INSS − IRRF
+  - dividends = max(0, revenue − DAS − accounting fee − gross pró-labore)
+  - shortfall ("valor a cobrir") = the negative part when that subtraction is below 0, shown instead of the dividends
+  - total to the personal account = net pró-labore + dividends
+- **Fator R.** "Fator R atual" = sum of the gross pró-labore ÷ sum of the revenue over competências M−11 to M, using only what is in the app. It shows "—" when the revenue sum is 0. The target is a fixed 28% (a constant, not a setting), and the page says whether the Fator R is at or above it.
+- **Suggested pró-labore.** When M is within the first N competências counted from the first competência, it is the salário mínimo ("Salário mínimo — meses iniciais"). Otherwise it is `max(salário mínimo, ceil((28 × revenue(M−11..M) − 100 × proLabore(M−11..M−1)) / 100))`, the smallest value that keeps the accumulated Fator R at 28% or more ("Mínimo para manter o Fator R em 28%"). The 28 is the named constant `FATOR_R_TARGET_PERCENT`, and the computation runs on integer cents with no float math. It is only a suggestion.
+- **Company costs.** DAS, INSS, IRRF (shown only when > 0) and the accounting fee each have a "confirmado" toggle, as the personal entries' previsto / confirmado. They are never entries in the personal ledger and never count in personal totals.
+- **Gerar lançamentos.** In one database transaction it creates two pending (`confirmed = false`) receitas in the personal ledger, dated on the receipt date: "Pró-labore {Mês} {Ano}" (the net pró-labore, in the pró-labore category) and "Dividendos {Mês} {Ano}" (the dividends, in the dividends category). Each of the two is skipped when its value is 0; when both are 0, the API answers 400 "Não há valores para gerar." They are never split and never recurring. The competência stores `generatedAt`. Afterwards the button is replaced by "Lançamentos gerados em {data}" and cannot run again. Later edits to the competência do not propagate; corrections are made in Lançamentos. The descriptions are written in the instance language at creation and are user data afterwards.
+- **Validation.** Revenue and typed amounts: "Informe um valor maior que zero." (revenue entries); pró-labore, IRRF and accounting accept 0, and a negative or malformed amount is "Informe um valor válido." The IRRF cannot be more than the gross pró-labore minus the INSS: "O IRRF não pode passar do pró-labore menos o INSS." The settings need "Escolha a primeira competência." and "Escolha uma categoria de receita." (each of the two categories). A rate outside 0–100% is "Informe uma alíquota entre 0% e 100%." The description over 200 characters is "A descrição deve ter no máximo 200 caracteres." API errors use the existing `{ error: { code, message } }` shape.
+- **Data (migration `007_company`, planned).**
+  - `company_settings(id = 1, enabled, first_month, minimum_wage_cents, initial_months, das_rate_bps, accounting_cents, pro_labore_category_id, dividends_category_id)`
+  - `company_months(month PK, das_rate_bps, accounting_cents, pro_labore_cents, irrf_cents, receipt_date, das_confirmed, inss_confirmed, irrf_confirmed, accounting_confirmed, generated_at)`
+  - `company_revenues(id, month, value_cents > 0, description, created_at)`
+- **API (planned).** Every endpoint is behind the session, like the rest. While the company is disabled, everything except `GET` and `PUT /api/company/settings` is a 404.
+  - `GET /api/company/settings`, `PUT /api/company/settings` (partial)
+  - `GET /api/company/months/:month`: stored values or the defaults, the revenues, the computed values, the suggestion, the Fator R, the initial-period flag and `generatedAt`
+  - `PUT /api/company/months/:month` (the values), `PATCH /api/company/months/:month` (the confirmed flags)
+  - `POST /api/company/months/:month/revenues`, `PUT` and `DELETE /api/company/revenues/:id`
+  - `POST /api/company/months/:month/generate`: 201 `{ transactions }`; 409 when already generated; 400 when the month is before the first competência
+- **Domain (planned).** `packages/domain/src/company/`: pure functions for the computations above, the first business day, the suggestion and the Fator R, with unit tests.
+- Toasts: "Empresa ativada." / "Empresa desativada." / "Configurações da empresa salvas." / "Faturamento adicionado." / "Faturamento atualizado." / "Faturamento removido." / "Valores da competência salvos." / "Lançamentos gerados."
+- Out of scope: a company ledger with categories, company recurrence, Simples tax tables, an IRRF calculation, reopening or regenerating a competência, a reserve, fiscal warnings, a company dashboard or a yearly table.
+- Copy, pt-BR:
+  - nav "Empresa"; h1 "Empresa"; settings heading "Empresa"; switch "Ativar área da empresa"
+  - settings labels "Primeira competência", "Salário mínimo", "Meses iniciais", "Alíquota efetiva do DAS", "Honorários contábeis", "Categoria do pró-labore", "Categoria dos dividendos"
+  - settings note "As regras da empresa supõem reais (BRL). Os valores só seguem a moeda da instância na exibição."
+  - headings "Faturamento", "Valores da competência", "Resultado", "Custos da empresa"; button "Adicionar faturamento"; entry field "Descrição (opcional)"
+  - labels "Alíquota do DAS", "Honorários contábeis", "Pró-labore bruto", "IRRF", "Data de recebimento"
+  - results "Faturamento", "DAS", "INSS", "Pró-labore líquido", "Dividendos", "valor a cobrir", "Total para a conta pessoal"
+  - "Fator R atual", "—", "Meta de 28%: atingida" / "Meta de 28%: abaixo"
+  - hints "Salário mínimo — meses iniciais", "Mínimo para manter o Fator R em 28%"
+  - toggle "confirmado" on DAS, INSS, IRRF and "Honorários contábeis"
+  - button "Gerar lançamentos"; after it "Lançamentos gerados em {data}"
+  - generated descriptions "Pró-labore {Mês} {Ano}", "Dividendos {Mês} {Ano}"
+  - 409 "Os lançamentos deste mês já foram gerados."
+  - 400 "A competência é anterior à primeira competência."
+  - 404 "Área da empresa desativada."
+  - 400 "A primeira competência não pode mudar depois de registrar uma competência."
+  - 400 "Não há valores para gerar."
+  - 400 "O IRRF não pode passar do pró-labore menos o INSS."
+- Copy, en:
+  - nav "Company"; h1 "Company"; settings heading "Company"; switch "Turn on the company area"
+  - settings labels "First month", "Minimum wage", "Initial months", "Effective DAS rate", "Accounting fee", "Pro-labore category", "Dividends category"
+  - "The company rules assume reais (BRL). Amounts only follow the instance currency for display."
+  - headings "Revenue", "Month values", "Result", "Company costs"; button "Add revenue"; "Description (optional)"
+  - labels "DAS rate", "Accounting fee", "Gross pro-labore", "Income tax withheld (IRRF)", "Receipt date"
+  - results "Revenue", "DAS", "INSS", "Net pro-labore", "Dividends", "amount to cover", "Total to the personal account"
+  - "Current Fator R", "—", "28% target: met" / "28% target: below"
+  - "Minimum wage — initial months", "Minimum to keep the Fator R at 28%"
+  - toggle "confirmed"
+  - "Generate entries"; "Entries generated on {date}"
+  - "Pro-labore {Month} {Year}", "Dividends {Month} {Year}"
+  - "This month's entries were already generated."
+  - "The month is before the first month."
+  - "The first month cannot change after a month has been recorded."
+  - "There is nothing to generate."
+  - "The IRRF cannot be more than the pro-labore minus the INSS."
+  - "Company area is turned off."
+  - validation: "Enter a value greater than zero.", "Enter a valid amount.", "Enter a rate between 0% and 100%.", "The description must have at most 200 characters.", "Choose the first month.", "Choose an income category."
+  - toasts: "Company turned on.", "Company turned off.", "Company settings saved.", "Revenue added.", "Revenue updated.", "Revenue removed.", "Month values saved.", "Entries generated."
