@@ -478,6 +478,22 @@ describe('POST /api/company/months/:month/generate', () => {
     expect(ledger.body.transactions).toHaveLength(2);
   });
 
+  test('still accepts edits to a generated month without touching the ledger', async () => {
+    const { agent } = await withRevenue();
+    await agent.post('/api/company/months/2026-11/generate').expect(201);
+    const before = await agent.get('/api/transactions?month=2026-12').expect(200);
+
+    await agent
+      .put('/api/company/months/2026-11')
+      .send({ ...monthValues, irrfCents: 1_000 })
+      .expect(200);
+    await agent.post('/api/company/months/2026-11/revenues').send({ valueCents: 500_000 }).expect(201);
+
+    const after = await agent.get('/api/transactions?month=2026-12').expect(200);
+    expect(after.body.transactions).toEqual(before.body.transactions);
+    await agent.post('/api/company/months/2026-11/generate').expect(409);
+  });
+
   test('keeps the 409 and the 404 in English', async () => {
     const { agent } = await withRevenue();
     await agent.put('/api/settings').send({ language: 'en' }).expect(200);
