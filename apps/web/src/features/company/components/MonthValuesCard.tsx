@@ -85,7 +85,7 @@ function MonthValuesForm({ data }: { data: CompanyMonthResponse }) {
           {field(ids.proLabore, t('company.proLabore'), 'proLabore')}
           <span className="text-[13px] text-muted-foreground">
             {t(suggestionHintKey(data.suggestion.reason))}{' '}
-            <span className="font-mono">{money.format(data.suggestion.cents)}</span>
+            <span className="whitespace-nowrap font-mono">{money.format(data.suggestion.cents)}</span>
           </span>
         </div>
         {field(ids.irrf, t('company.irrf'), 'irrf')}

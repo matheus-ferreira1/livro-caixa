@@ -63,7 +63,10 @@ function RevenueForm({ month, revenue, onDone, valueInput }: RevenueFormProps) {
             inputMode="decimal"
             placeholder={money.toInput(0)}
             value={value}
-            onChange={(event) => setValue(event.target.value)}
+            onChange={(event) => {
+              setValue(event.target.value);
+              setError('');
+            }}
             className={`${settingsInputClass} text-right font-mono`}
           />
         </div>

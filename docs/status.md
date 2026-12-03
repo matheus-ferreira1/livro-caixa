@@ -1,6 +1,6 @@
 # Project status & roadmap
 
-_Last updated: 2026-12-03, after Phase 10 wave 4 (the company e2e, PR #64). Before it: 2026-12-03, after Phase 10 wave 3 (the company API and the Empresa page, PR #62) and its handoff notes. Before it: 2026-12-03, after Phase 10 wave 2 (the company domain and its i18n keys). Before it: the Phase 10 execution plan and the review and CI workflow were recorded. Before it: the simplified company area (US-15, Phase 10) was specified. Before it: 2026-11-29, after the Gerar recorrentes list scroll fix (PR #57). Before it: the API test clock fix (PR #58). Before it: the project site's recurring entries card and weekly demo series (PR #56). Before it: weekly recurring entries (US-14, Phase 9, PR #55). Before it: US-14 was written and planned. Before it: the project site's dark screenshots (PR #52). Before it: dark mode in the app (US-13, PR #51). Before it: the project site gained a dark mode that follows the OS (PR #50). Before it: the Configurações category lists stopped growing with the catalog (PR #49). Before it: the security hardening that followed an audit of the code and of a live instance (PR #48). Before it: the Visão geral chart's balance strip (PR #44). Before it: the HTTP error status and SPA fallback fixes (PR #43). Before it: the static serving fix for a path under a dot-directory (PR #42). Before it: the preferences and settings follow-ups (US-12, Phase 7): the preferences loading and retry behavior, and the selects showing the picked value. Before it: language and currency selection (US-12, Phase 7), then the project site (PR #37), the public GitHub Pages site in `apps/site`. Before it: the entry validation fix (PR #31), the login burst fix (PR #32), the sticky header (PRs #34, #35), the shared e2e helpers (PR #36), Phase 6 (PRs #20, #21, #22), the `parseMoney` fix (PR #23), the quote status on Patrimônio (PR #25), the closing's quote copy (PR #26), the MIT license (PR #27), the phone layout (PR #28) and the split of `CLAUDE.md` (PR #30). Phases 0 to 9 are built; Phase 10 is in progress. See [What comes next](#what-comes-next)._
+_Last updated: 2026-12-03, after Phase 10 wave 5 (final validation and the status pass, PR #65). Before it: 2026-12-03, after Phase 10 wave 4 (the company e2e, PR #64). Before it: 2026-12-03, after Phase 10 wave 3 (the company API and the Empresa page, PR #62) and its handoff notes. Before it: 2026-12-03, after Phase 10 wave 2 (the company domain and its i18n keys). Before it: the Phase 10 execution plan and the review and CI workflow were recorded. Before it: the simplified company area (US-15, Phase 10) was specified. Before it: 2026-11-29, after the Gerar recorrentes list scroll fix (PR #57). Before it: the API test clock fix (PR #58). Before it: the project site's recurring entries card and weekly demo series (PR #56). Before it: weekly recurring entries (US-14, Phase 9, PR #55). Before it: US-14 was written and planned. Before it: the project site's dark screenshots (PR #52). Before it: dark mode in the app (US-13, PR #51). Before it: the project site gained a dark mode that follows the OS (PR #50). Before it: the Configurações category lists stopped growing with the catalog (PR #49). Before it: the security hardening that followed an audit of the code and of a live instance (PR #48). Before it: the Visão geral chart's balance strip (PR #44). Before it: the HTTP error status and SPA fallback fixes (PR #43). Before it: the static serving fix for a path under a dot-directory (PR #42). Before it: the preferences and settings follow-ups (US-12, Phase 7): the preferences loading and retry behavior, and the selects showing the picked value. Before it: language and currency selection (US-12, Phase 7), then the project site (PR #37), the public GitHub Pages site in `apps/site`. Before it: the entry validation fix (PR #31), the login burst fix (PR #32), the sticky header (PRs #34, #35), the shared e2e helpers (PR #36), Phase 6 (PRs #20, #21, #22), the `parseMoney` fix (PR #23), the quote status on Patrimônio (PR #25), the closing's quote copy (PR #26), the MIT license (PR #27), the phone layout (PR #28) and the split of `CLAUDE.md` (PR #30). Phases 0 to 10 are built. See [What comes next](#what-comes-next)._
 
 ## Summary
 
@@ -17,12 +17,18 @@ _Last updated: 2026-12-03, after Phase 10 wave 4 (the company e2e, PR #64). Befo
 | 7 — Language and currency | US-12 `en` and pt-BR, BRL, USD, EUR and GBP, chosen in Configurações | ✅ Done (PRs #38, #39, #40, #41) |
 | 8 — Dark mode | US-13 Light, dark or system theme per device, chosen in Configurações; the project site follows the system | ✅ Done (PRs #50, #51, #52) |
 | 9 — Weekly recurrence | US-14 Recurring entries that repeat on chosen weekdays, generated per date | ✅ Done |
-| 10 — Empresa | US-15 Opt-in company area: monthly revenue, DAS, pró-labore, Fator R and dividends, generating the personal receitas | 🚧 In progress |
+| 10 — Empresa | US-15 Opt-in company area: monthly revenue, DAS, pró-labore, Fator R and dividends, generating the personal receitas | ✅ Done (PRs #59, #61, #62, #64, #65) |
 | Project site | Public site for contributors and self-hosters in `apps/site`, deployed to GitHub Pages at https://matheus-ferreira1.github.io/livro-caixa/ | ✅ Built (PR #37); live once Pages is enabled |
 
 ## What comes next
 
-**Phase 10 — Empresa (US-15) is in progress.** The owner's first competência is 2026-11, with the minimum pró-labore and no revenue, so a competência must be recordable retroactively (opening the page in December for November). See the [Roadmap](#roadmap) and [US-15](user-stories.md). The spec is merged (PR #59), wave 2 is done (the domain and the i18n keys), wave 3 is done (the API and the Empresa page) and wave 4 is done (the company e2e, PR #64); next is wave 5 (final validation and the status pass), with the owner approving before it starts. What else is left:
+**Phase 10 — Empresa (US-15) is done (PRs #59, #61, #62, #64, #65), and no phase is planned next.** See the [Roadmap](#roadmap) and [US-15](user-stories.md). What else is left:
+
+- **Follow-ups of the company area (US-15)**, none of them blocking:
+  - reopening or regenerating a generated competência is out of scope (generating again is 409)
+  - on `/empresa`, `RevenueCard` moves focus after a delete through a per-call `mutate` `onSuccess`, which TanStack skips if the row unmounts first; moving the focus into the parent is sturdier
+  - `mergeUntouched` keeps a typed value the server normalized (e.g. "6," shown while the stored value is "6,00") until the user edits it again
+  - money inputs are prefilled without a thousands separator (`money.toInput`, app-wide, like every other money field)
 
 - **Follow-ups of weekly recurrence (US-14)**, none of them blocking:
   - deleting the last occurrences of a month makes those dates candidates again (the known trade-off in US-14)
@@ -250,7 +256,7 @@ Migrations are append-only and tracked in `schema_migrations`.
 |---|---|---|
 | Domain unit | 576 | `bun run --filter '@livro-caixa/domain' test` |
 | API integration | 391 | `bun run --filter '@livro-caixa/api' test` |
-| Web component | 520 in 34 files (of them 80 check that no component uses a raw color and 59 check token contrast in both themes) | `bun run --filter '@livro-caixa/web' test` |
+| Web component | 521 in 34 files (of them 80 check that no component uses a raw color and 59 check token contrast in both themes) | `bun run --filter '@livro-caixa/web' test` |
 | Project site | 28: every screenshot with a dark version chosen before any light source, and the hero's phone source with its dark twin first; the page (one h1, landmarks and skip link, every in-page anchor has a target, external links only to the repository or brapi, the quick-start commands equal the README's across its steps, every copy button named for what it copies, no copy target with a prompting or long-running command before another command, the hero's phone image, every image sized and present, every picture source present, screenshots described and lazy below the hero, no external script, style or font, meta and absolute Open Graph image, the app's favicon unchanged, no hyphen before `R$`), the color themes (WCAG contrast for every drawn pair in light and dark, the ink band and mint unchanged in dark, `color-scheme`, no fixed white, no surface painted with ink) and the copy button (hidden without the clipboard API, copies, reports a failure) | `bun run --filter '@livro-caixa/site' test` |
 | E2E | 22 tests: the theme (a dark system from the first paint, on the sign-in page too; Claro kept across a reload while the system is dark, and back to Sistema) and language and currency (switch to English and USD, an amount typed and shown that way, the choice kept across a reload and the sign-in page in English) and the top navigation while scrolling (sticky at 1440px and 768px, the header as tall as its scroll padding at both, scrolling away at 844×390 and at 375px with the bottom bar kept) and the phone layout (every screen and the two table dialogs at 375px, with nothing scrolling sideways or cut off and the nav on one line) and a chart tooltip staying on the screen for every month and a toast staying above the nav bar at 700px and the entry form scrolling to its last option on a short screen and the portfolio (add an asset → first closing → waiting banner → remove the asset) and the ledger (login error → login → create → confirm → edit → Todos → register and delete an acerto → delete → logout) and recorrentes (create a recurring entry → next month's banner → review → generate) and the recurring review scrolling to its last row with 14 series at 1440px and 375px and recorrentes semanais (a Monday+Friday weekly entry → next month's banner with 8 occurrences → uncheck one date → generate 7) and the summary (create a pending split bill → Resumo in both modes → open the month) and the dashboard (land after sign-in → pending split bill in both modes → the viewed month's cell of the chart's balance strip → "Confirmar") and the company (enable in Configurações → record a competência with a revenue → "Gerar lançamentos" → the pró-labore and dividendos receitas in Lançamentos, then clean up) | `bun run test:e2e` |
 
@@ -524,7 +530,7 @@ The design has no phone drawing beyond stacking, so everything here was decided 
 
 ## Roadmap
 
-### Phase 10 — Empresa (US-15) (in progress)
+### Phase 10 — Empresa (US-15) (done, PRs #59, #61, #62, #64, #65)
 
 - [x] Domain (`packages/domain/src/company/`): revenue, DAS, INSS (11%), net pró-labore, dividends and shortfall (half-up cents); first business day; suggested pró-labore; Fator R (M−11..M, target 28%).
 - [x] Migration `007_company`: `company_settings(id = 1, enabled, first_month, minimum_wage_cents, initial_months, das_rate_bps, accounting_cents, pro_labore_category_id, dividends_category_id)`, `company_months(month PK, das_rate_bps, accounting_cents, pro_labore_cents, irrf_cents, receipt_date, das_confirmed, inss_confirmed, irrf_confirmed, accounting_confirmed, generated_at)`, `company_revenues(id, month, value_cents > 0, description, created_at)`.
@@ -533,7 +539,7 @@ The design has no phone drawing beyond stacking, so everything here was decided 
 - [x] `/empresa` page: competência selector, revenue entries, month values, results, Fator R, costs with "confirmado" toggles, "Gerar lançamentos"; nav item hidden while disabled.
 - [x] i18n keys in pt-BR and en.
 - [x] Unit, integration, component and e2e tests (enable → record a competência → generate → entries in Lançamentos). (unit, integration and component done in waves 2–3; e2e done in wave 4)
-- [ ] Update this file: schema, endpoints, routes, domain modules, test counts and the decisions taken.
+- [x] Update this file: schema, endpoints, routes, domain modules, test counts and the decisions taken.
 
 **Execution plan (orchestrated).** The main session only plans, routes and verifies; subagents do the work, Haiku for mechanical tasks and Sonnet for anything that needs judgment (Opus only if a Sonnet task gets stuck). Parallel writers each get their own git worktree, reset to the integration branch's current commit, and each wave is merged before the next starts. Each wave ends in its own PR, reviewed and merged as in the Git workflow of `CLAUDE.md`, and the owner approves before the next wave starts.
 
@@ -548,7 +554,7 @@ The design has no phone drawing beyond stacking, so everything here was decided 
 | V2 | `code-review` at medium against US-15; UI at 1440px and 375px | — | V1 | sonnet | 5 |
 | T7 | Update this file: endpoints, schema, routes, test counts, story status | `docs/` | V2 | haiku | 5 |
 
-Waves 1 (the spec, PR #59), 2 (domain and i18n, PR #61), 3 (API and web, PR #62) and 4 (the e2e, PR #64) are done. Each wave's PR also updates this file, as the Definition of done requires: it ticks its own checklist items above and records its decisions. T7 is the final pass for endpoints, schema, routes, test counts and the story status.
+Waves 1 (the spec, PR #59), 2 (domain and i18n, PR #61), 3 (API and web, PR #62), 4 (the e2e, PR #64) and 5 (final validation and the status pass, PR #65) are done, so Phase 10 is complete. Each wave's PR also updates this file, as the Definition of done requires: it ticks its own checklist items above and records its decisions. T7 is the final pass for endpoints, schema, routes, test counts and the story status.
 
 **Wave 2 decisions.**
 
@@ -584,11 +590,16 @@ Waves 1 (the spec, PR #59), 2 (domain and i18n, PR #61), 3 (API and web, PR #62)
 - The settings autosave is awaited through its `PUT /api/company/settings` response, not a fixed sleep; the switch is clicked, not checked.
 - The e2e instance is shared by every spec, and the suite runs alphabetically. The company enabled (nav item "Empresa") and the two receitas broke the idioma-moeda, lançamentos and resumo specs, so an `afterEach` deletes the receitas (found by description in `GET /api/transactions?month=2028-03`) and switches the company off (`PUT /api/company/settings`) through the page's request context, so it runs even when the test fails and is a no-op when nothing was created. The "Pró-labore" and "Dividendos" categories it created stay.
 
-**Notes for wave 5 and later.**
+**Wave 5 decisions.**
 
-- How the waves ran: wave 2 ran T3 before T2, because the domain's messages need T3's keys. Wave 3 first added the shared contract (`company-request.ts`) on the integration branch, then ran T4 and T5 in worktrees reset to it, so their branches merged cleanly.
-- For the e2e (T6, done in wave 4; the suite now has 22 tests): the "Ativar área da empresa" switch is a controlled checkbox, so Playwright's `.check()` fails and `.click()` works. Fill "Primeira competência" before enabling. The salário mínimo and DAS rate default to 0, so set them to see non-zero results. A competência's receitas are dated in the next month (e.g. 2026-12 → January 2027 in Lançamentos).
-- Open review notes, not blocking: on `/empresa`, `RevenueCard` moves focus after a delete through a per-call `mutate` `onSuccess`, which TanStack skips if the row unmounts first (the test passes today; moving the focus into the parent is sturdier). `mergeUntouched` keeps a typed value the server normalized (e.g. "6," shown while the stored value is "6,00") until the user edits it again.
+- V1 is all green: domain 576 tests, API 391, web 521, site 28, e2e 22; `typecheck`, `build` and `build:site` pass.
+- V2 (`code-review` at medium, and the UI at 1440px and 375px in light and dark, with no horizontal scroll) found no bugs or spec mismatches. Two fixes came out of it: the revenue value error clears when the value changes, and the suggested pró-labore amount in the hint no longer wraps.
+- Kept as is, on purpose: the "Ativar área da empresa" control stays a native checkbox with `role="switch"`, because the design system has no switch component and it is the app's only on/off control. Money inputs prefill without a thousands separator, like every other money field.
+- Web tests need Node 24 or lower locally: under Node 26, happy-dom has no `localStorage`. CI is unaffected.
+
+**How the waves ran.**
+
+- Wave 2 ran T3 before T2, because the domain's messages need T3's keys. Wave 3 first added the shared contract (`company-request.ts`) on the integration branch, then ran T4 and T5 in worktrees reset to it, so their branches merged cleanly. Waves 4 and 5 each had a single writer.
 
 ### Phase 9 — Weekly recurring entries (US-14) (done, PR #55)
 
