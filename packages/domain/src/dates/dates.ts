@@ -53,10 +53,17 @@ export const monthShortName = (key: MonthKey, t: Translate): string =>
 export const monthLabel = (key: MonthKey, t: Translate): string =>
   `${monthName(key, t)} ${splitMonth(key)[0]}`;
 
-export function shiftMonth(key: MonthKey, delta: number): MonthKey {
+const MONTHS_PER_YEAR = 12;
+
+/** Months since year 0, so two months compare and subtract as plain numbers. */
+export function monthIndex(key: MonthKey): number {
   const [y, m] = splitMonth(key);
-  const index = y * 12 + (m - 1) + delta;
-  return `${Math.floor(index / 12)}-${pad2((index % 12) + 1)}`;
+  return y * MONTHS_PER_YEAR + (m - 1);
+}
+
+export function shiftMonth(key: MonthKey, delta: number): MonthKey {
+  const index = monthIndex(key) + delta;
+  return `${Math.floor(index / MONTHS_PER_YEAR)}-${pad2((index % MONTHS_PER_YEAR) + 1)}`;
 }
 
 export function lastDayOfMonth(key: MonthKey): number {

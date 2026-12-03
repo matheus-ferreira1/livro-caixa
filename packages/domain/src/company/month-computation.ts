@@ -15,6 +15,10 @@ const roundedHalfUpDivision = (numerator: number, divisor: number): number => {
 export const sumRevenue = (revenues: readonly Pick<CompanyRevenue, 'valueCents'>[]): Cents =>
   revenues.reduce((total, { valueCents }) => total + valueCents, 0);
 
+/**
+ * Safe-integer bound: each entry is capped at MAX_ENTRY_CENTS (1e11) and a rate is at most 1e4 bps, so one
+ * entry times the rate stays far below 2^53; the API keeps a month's total in range too.
+ */
 /** DAS is the revenue times the effective rate the accountant gives, in basis points. */
 export const dasOf = (revenueCents: Cents, dasRateBps: number): Cents =>
   roundedHalfUpDivision(revenueCents * dasRateBps, BASIS_POINTS_PER_UNIT);

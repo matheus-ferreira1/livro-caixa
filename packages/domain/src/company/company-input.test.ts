@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { localization } from '../i18n/localization';
+import { MAX_ENTRY_CENTS } from '../transactions/transaction-input';
 import { aCompanyMonth, aCompanySettings } from '../test/builders';
 import type { Category } from '../transactions/transaction';
 import {
@@ -225,5 +226,60 @@ describe('validateGenerate', () => {
 
   test('accepts when only the dividends are above zero', () => {
     expect(validateGenerate({ ...ready, netProLaboreCents: 0, dividendsCents: 1 }, t)).toBeNull();
+  });
+});
+
+describe('amount and rate bounds', () => {
+  const monthValues = {
+    dasRateBps: 600,
+    accountingCents: 30_000,
+    proLaboreCents: 162_100,
+    irrfCents: 0,
+    receiptDate: '2026-12-01',
+  };
+
+  test('refuses a month amount above the ledger ceiling', () => {
+    expect(validateMonthValues({ ...monthValues, accountingCents: MAX_ENTRY_CENTS + 1 }, t)).toBe(
+      t('company.invalidValue'),
+    );
+  });
+
+  test('refuses a NaN month amount', () => {
+    expect(validateMonthValues({ ...monthValues, proLaboreCents: Number.NaN }, t)).toBe(
+      t('company.invalidValue'),
+    );
+  });
+
+  test('refuses a NaN month rate', () => {
+    expect(validateMonthValues({ ...monthValues, dasRateBps: Number.NaN }, t)).toBe(
+      t('company.dasRateRange'),
+    );
+  });
+
+  test('refuses a settings amount above the ledger ceiling', () => {
+    expect(validateSettings(aCompanySettings({ minimumWageCents: MAX_ENTRY_CENTS + 1 }), categories, t)).toBe(
+      t('company.invalidValue'),
+    );
+  });
+
+  test('refuses a NaN or fractional settings amount', () => {
+    expect(validateSettings(aCompanySettings({ accountingCents: Number.NaN }), categories, t)).toBe(
+      t('company.invalidValue'),
+    );
+    expect(validateSettings(aCompanySettings({ minimumWageCents: 1.5 }), categories, t)).toBe(
+      t('company.invalidValue'),
+    );
+  });
+
+  test('refuses a NaN settings rate', () => {
+    expect(validateSettings(aCompanySettings({ dasRateBps: Number.NaN }), categories, t)).toBe(
+      t('company.dasRateRange'),
+    );
+  });
+
+  test('refuses a revenue value above the ledger ceiling', () => {
+    expect(validateRevenueInput({ valueCents: MAX_ENTRY_CENTS + 1, description: '' }, t)).toBe(
+      t('form.value'),
+    );
   });
 });

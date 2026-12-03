@@ -1,15 +1,9 @@
-import { pad2, shiftMonth, weekdayOf, type IsoDate, type MonthKey } from '../dates/dates';
+import { monthIndex, pad2, shiftMonth, weekdayOf, type IsoDate, type MonthKey } from '../dates/dates';
 
 const SATURDAY = 6;
 const SUNDAY = 0;
 const DAYS_TO_MONDAY_FROM_SATURDAY = 2;
 const DAYS_TO_MONDAY_FROM_SUNDAY = 1;
-
-/** Months since year 0, so two months compare and subtract as plain numbers. */
-const monthIndex = (key: MonthKey): number => {
-  const [year = 0, month = 1] = key.split('-').map(Number);
-  return year * 12 + (month - 1);
-};
 
 export const monthsBetween = (from: MonthKey, to: MonthKey): number => monthIndex(to) - monthIndex(from);
 

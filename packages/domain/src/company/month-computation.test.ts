@@ -106,3 +106,15 @@ describe('computeCompanyMonth', () => {
     expect(result.dividendsCents).toBe(4_999);
   });
 });
+
+describe('computeCompanyMonth with IRRF', () => {
+  test('a typed IRRF lowers the net pró-labore and leaves dividends and shortfall alone', () => {
+    const base = aCompanyMonth({ dasRateBps: 600, accountingCents: 30_000, proLaboreCents: 162_100 });
+    const without = computeCompanyMonth({ ...base, irrfCents: 0 }, revenues(1_000_000));
+    const withIrrf = computeCompanyMonth({ ...base, irrfCents: 5_000 }, revenues(1_000_000));
+    expect(withIrrf.netProLaboreCents).toBe(without.netProLaboreCents - 5_000);
+    expect(withIrrf.dividendsCents).toBe(without.dividendsCents);
+    expect(withIrrf.shortfallCents).toBe(without.shortfallCents);
+    expect(withIrrf.totalToPersonalCents).toBe(without.totalToPersonalCents - 5_000);
+  });
+});

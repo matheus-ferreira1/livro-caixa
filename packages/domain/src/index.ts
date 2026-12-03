@@ -3,6 +3,7 @@ export * from './auth/login-request';
 export * from './auth/user-display';
 export * from './categories/categories';
 export * from './company/company';
+export * from './company/company-defaults';
 export * from './company/company-input';
 export * from './company/fator-r';
 export * from './company/month-computation';
