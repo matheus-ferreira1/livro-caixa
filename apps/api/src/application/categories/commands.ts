@@ -6,7 +6,12 @@ import {
   type CategoryPatch,
 } from '@livro-caixa/domain';
 import { ApplicationError } from '../errors';
-import type { CategoryRepository, TransactionRepository, TranslateProvider } from '../ports';
+import type {
+  CategoryRepository,
+  CompanyRepository,
+  TransactionRepository,
+  TranslateProvider,
+} from '../ports';
 
 const notFound = (translate: TranslateProvider) =>
   new ApplicationError('not_found', translate()('category.notFound'));
@@ -58,13 +63,16 @@ export class DeleteCategory {
   constructor(
     private readonly categories: CategoryRepository,
     private readonly transactions: TransactionRepository,
+    private readonly company: CompanyRepository,
     private readonly translate: TranslateProvider,
   ) {}
 
   execute(id: string): void {
     const category = this.categories.findById(id);
     if (!category) throw notFound(this.translate);
-    const inUse = this.transactions.listAll().some((t) => t.categoryId === id);
+    const { proLaboreCategoryId, dividendsCategoryId } = this.company.getSettings();
+    const selectedByCompany = id === proLaboreCategoryId || id === dividendsCategoryId;
+    const inUse = selectedByCompany || this.transactions.listAll().some((t) => t.categoryId === id);
     if (inUse) throw new ApplicationError('conflict', this.translate()('category.inUse', category.name));
     this.categories.delete(id);
   }

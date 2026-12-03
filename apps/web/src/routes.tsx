@@ -45,6 +45,12 @@ export const routes: RouteObject[] = [
                 }),
               },
               {
+                path: 'empresa',
+                lazy: async () => ({
+                  Component: (await import('@/features/company/CompanyPage')).CompanyPage,
+                }),
+              },
+              {
                 path: 'resumo',
                 lazy: async () => ({
                   Component: (await import('@/features/summary/SummaryPage')).SummaryPage,

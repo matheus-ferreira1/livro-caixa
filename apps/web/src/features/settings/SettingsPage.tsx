@@ -1,6 +1,8 @@
 import { usePreferences } from '@/shared/i18n/PreferencesProvider';
+import { useCompanySettings } from '@/features/company/api';
 import { useCategoryCatalog, useSettings } from './api';
 import { CategoriesSection } from './components/CategoriesSection';
+import { CompanySection } from './components/CompanySection';
 import { PartnerSplitSection } from './components/PartnerSplitSection';
 import { AppearanceSection } from './components/AppearanceSection';
 import { PreferencesSection } from './components/PreferencesSection';
@@ -8,6 +10,7 @@ import { PreferencesSection } from './components/PreferencesSection';
 export function SettingsPage() {
   const { data: catalog } = useCategoryCatalog();
   const { data: settings } = useSettings();
+  const { data: companySettings } = useCompanySettings();
   const { t } = usePreferences();
 
   return (
@@ -20,6 +23,9 @@ export function SettingsPage() {
       </div>
       {catalog && <CategoriesSection categories={catalog.categories} usage={catalog.usage} />}
       {settings && <PartnerSplitSection settings={settings} />}
+      {companySettings && catalog && (
+        <CompanySection settings={companySettings} categories={catalog.categories} />
+      )}
       <PreferencesSection />
       <AppearanceSection />
     </div>

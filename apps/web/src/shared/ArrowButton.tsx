@@ -4,10 +4,12 @@ import type { ReactNode } from 'react';
 export function ArrowButton({
   label,
   onClick,
+  disabled = false,
   children,
 }: {
   label: string;
   onClick: () => void;
+  disabled?: boolean;
   children: ReactNode;
 }) {
   return (
@@ -15,7 +17,8 @@ export function ArrowButton({
       type="button"
       onClick={onClick}
       aria-label={label}
-      className="flex size-11 items-center justify-center rounded-[10px] border bg-card text-ink hover:bg-accent"
+      disabled={disabled}
+      className="flex size-11 items-center justify-center rounded-[10px] border bg-card text-ink hover:bg-accent disabled:cursor-not-allowed disabled:text-disabled-text disabled:hover:bg-card"
     >
       {children}
     </button>

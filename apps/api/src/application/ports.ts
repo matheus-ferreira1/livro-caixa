@@ -2,6 +2,9 @@ import type {
   Asset,
   AutoAsset,
   Category,
+  CompanyMonth,
+  CompanyRevenue,
+  CompanySettings,
   MonthKey,
   PublicUser,
   Settings,
@@ -115,4 +118,25 @@ export interface SnapshotRepository {
   insert(snapshot: Snapshot): void;
   /** Adds the closing and updates its assets together or, on any failure, not at all. */
   registerClosing(snapshot: Snapshot, assets: Asset[]): void;
+}
+
+/** The company area's storage: its single settings row, the competências and their revenue entries. */
+export interface CompanyRepository {
+  getSettings(): CompanySettings;
+  /** Saves the settings and the categories created for them together or, on any failure, not at all. */
+  saveSettings(settings: CompanySettings, newCategories?: Category[]): void;
+  findMonth(month: MonthKey): CompanyMonth | null;
+  listMonths(): CompanyMonth[];
+  /** Inserts the competência or replaces its stored values. */
+  saveMonth(month: CompanyMonth): void;
+  /** Oldest first. */
+  listRevenues(): CompanyRevenue[];
+  listRevenuesOf(month: MonthKey): CompanyRevenue[];
+  findRevenue(id: string): CompanyRevenue | null;
+  /** Adds the revenue and, when given, the competência's first record together or, on any failure, not at all. */
+  insertRevenue(revenue: CompanyRevenue, newRecord: CompanyMonth | null): void;
+  updateRevenue(revenue: CompanyRevenue): void;
+  deleteRevenue(id: string): boolean;
+  /** Stores the generated competência and adds the ledger entries together or, on any failure, not at all. */
+  saveGenerated(month: CompanyMonth, entries: Transaction[]): void;
 }

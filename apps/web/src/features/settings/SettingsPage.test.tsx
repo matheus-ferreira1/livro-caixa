@@ -18,6 +18,17 @@ interface SetupOptions {
   categories?: { id: string; name: string; type: string; color: string }[];
 }
 
+const COMPANY_DEFAULTS = {
+  enabled: false,
+  firstMonth: null,
+  minimumWageCents: 0,
+  initialMonths: 2,
+  dasRateBps: 0,
+  accountingCents: 0,
+  proLaboreCategoryId: null,
+  dividendsCategoryId: null,
+};
+
 function setup({ preferences, categories = CATEGORIES }: SetupOptions = {}) {
   const writes: Write[] = [];
   const catalog = [...categories];
@@ -33,6 +44,8 @@ function setup({ preferences, categories = CATEGORIES }: SetupOptions = {}) {
     if (method === 'GET' && url === '/api/categories')
       return { status: 200, body: { categories: catalog, usage: { 'c-mercado': 3, 'c-salario': 1 } } };
     if (method === 'GET' && url === '/api/settings') return { status: 200, body: { settings: stored } };
+    // The company section is not under test here; its default (disabled) body keeps it out of the recorded writes.
+    if (method === 'GET' && url === '/api/company/settings') return { status: 200, body: COMPANY_DEFAULTS };
     writes.push({ method, url, body });
     if (method === 'POST') {
       const category = { id: 'new', ...(body as { name: string; type: string; color: string }) };
