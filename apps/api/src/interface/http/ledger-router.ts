@@ -2,6 +2,7 @@ import { isIsoDate, isMonthKey, PAGE_SIZES, transactionInputSchema } from '@livr
 import { Router } from 'express';
 import { z } from 'zod';
 import type { Container } from '../../container';
+import { companyRouter } from './company-router';
 import { dashboardRouter } from './dashboard-router';
 import { recurringRouter } from './recurring-router';
 import { requireAuth } from './require-auth';
@@ -44,6 +45,7 @@ export function ledgerRouter(container: Container): Router {
   router.use(summaryRouter(container));
   router.use(dashboardRouter(container));
   router.use(wealthRouter(container));
+  router.use(companyRouter(container));
 
   router.get('/transactions', (req, res) => {
     const { month } = monthQuery.parse(req.query);

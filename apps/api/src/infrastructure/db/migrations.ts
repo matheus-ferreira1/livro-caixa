@@ -134,4 +134,44 @@ export const MIGRATIONS: Migration[] = [
       ALTER TABLE transactions ADD COLUMN recurrence_weekdays TEXT;
     `,
   },
+  {
+    // The company area (US-15): one company per instance, so its settings are a single row.
+    // The category columns are not foreign keys: the delete use case refuses a selected category.
+    id: '007_company',
+    sql: `
+      CREATE TABLE company_settings (
+        id INTEGER PRIMARY KEY CHECK (id = 1),
+        enabled INTEGER NOT NULL DEFAULT 0,
+        first_month TEXT,
+        minimum_wage_cents INTEGER NOT NULL DEFAULT 0,
+        initial_months INTEGER NOT NULL DEFAULT 2,
+        das_rate_bps INTEGER NOT NULL DEFAULT 0,
+        accounting_cents INTEGER NOT NULL DEFAULT 0,
+        pro_labore_category_id TEXT,
+        dividends_category_id TEXT
+      );
+      INSERT INTO company_settings (id) VALUES (1);
+      CREATE TABLE company_months (
+        month TEXT PRIMARY KEY,
+        das_rate_bps INTEGER NOT NULL,
+        accounting_cents INTEGER NOT NULL,
+        pro_labore_cents INTEGER NOT NULL,
+        irrf_cents INTEGER NOT NULL DEFAULT 0,
+        receipt_date TEXT NOT NULL,
+        das_confirmed INTEGER NOT NULL DEFAULT 0,
+        inss_confirmed INTEGER NOT NULL DEFAULT 0,
+        irrf_confirmed INTEGER NOT NULL DEFAULT 0,
+        accounting_confirmed INTEGER NOT NULL DEFAULT 0,
+        generated_at INTEGER
+      );
+      CREATE TABLE company_revenues (
+        id TEXT PRIMARY KEY,
+        month TEXT NOT NULL,
+        value_cents INTEGER NOT NULL CHECK (value_cents > 0),
+        description TEXT NOT NULL DEFAULT '',
+        created_at INTEGER NOT NULL DEFAULT (unixepoch() * 1000)
+      );
+      CREATE INDEX company_revenues_month ON company_revenues (month);
+    `,
+  },
 ];
