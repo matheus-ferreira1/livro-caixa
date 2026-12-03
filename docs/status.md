@@ -226,7 +226,7 @@ Migrations are append-only and tracked in `schema_migrations`.
 
 | Suite | Count | Command |
 |---|---|---|
-| Domain unit | 557 | `bun run --filter '@livro-caixa/domain' test` |
+| Domain unit | 559 | `bun run --filter '@livro-caixa/domain' test` |
 | API integration | 323 | `bun run --filter '@livro-caixa/api' test` |
 | Web component | 467 in 31 files (of them 80 check that no component uses a raw color and 59 check token contrast in both themes) | `bun run --filter '@livro-caixa/web' test` |
 | Project site | 28: every screenshot with a dark version chosen before any light source, and the hero's phone source with its dark twin first; the page (one h1, landmarks and skip link, every in-page anchor has a target, external links only to the repository or brapi, the quick-start commands equal the README's across its steps, every copy button named for what it copies, no copy target with a prompting or long-running command before another command, the hero's phone image, every image sized and present, every picture source present, screenshots described and lazy below the hero, no external script, style or font, meta and absolute Open Graph image, the app's favicon unchanged, no hyphen before `R$`), the color themes (WCAG contrast for every drawn pair in light and dark, the ink band and mint unchanged in dark, `color-scheme`, no fixed white, no surface painted with ink) and the copy button (hidden without the clipboard API, copies, reports a failure) | `bun run --filter '@livro-caixa/site' test` |
