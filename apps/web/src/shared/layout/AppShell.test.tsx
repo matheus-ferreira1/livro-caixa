@@ -133,4 +133,33 @@ describe('AppShell', () => {
     expect(document.documentElement.lang).toBe('en');
     expect(queryClient.getQueryData(PREFERENCES_KEY)).toEqual({ language: 'en', currency: 'USD' });
   });
+
+  describe('Empresa nav item', () => {
+    const open = (enabled: boolean) => {
+      mockApi((url) => {
+        if (url === '/api/auth/me') return { status: 200, body: { user: USER } };
+        if (url === '/api/company/settings') return { status: 200, body: { enabled } };
+        // The page behind the nav is not under test, so its own requests fail.
+        return { status: 500 };
+      });
+      renderRoutes(routes, '/configuracoes');
+    };
+
+    test('shows after Patrimônio while the company is on', async () => {
+      open(true);
+      const nav = await screen.findByRole('navigation', { name: 'Principal' });
+      await within(nav).findByRole('link', { name: 'Empresa' });
+      const names = within(nav)
+        .getAllByRole('link')
+        .map((link) => link.textContent);
+      expect(names.indexOf('Empresa')).toBe(names.indexOf('Patrimônio') + 1);
+    });
+
+    test('is hidden while the company is off', async () => {
+      open(false);
+      const nav = await screen.findByRole('navigation', { name: 'Principal' });
+      await within(nav).findByRole('link', { name: 'Patrimônio' });
+      expect(within(nav).queryByRole('link', { name: 'Empresa' })).not.toBeInTheDocument();
+    });
+  });
 });

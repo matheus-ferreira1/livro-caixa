@@ -33,6 +33,8 @@ function setup({ preferences, categories = CATEGORIES }: SetupOptions = {}) {
     if (method === 'GET' && url === '/api/categories')
       return { status: 200, body: { categories: catalog, usage: { 'c-mercado': 3, 'c-salario': 1 } } };
     if (method === 'GET' && url === '/api/settings') return { status: 200, body: { settings: stored } };
+    // The company section is not under test here; its absence keeps it out of the recorded requests.
+    if (url === '/api/company/settings') return { status: 404 };
     writes.push({ method, url, body });
     if (method === 'POST') {
       const category = { id: 'new', ...(body as { name: string; type: string; color: string }) };

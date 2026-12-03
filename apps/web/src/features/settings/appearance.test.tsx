@@ -35,6 +35,8 @@ function setup() {
         status: 200,
         body: { settings: { partnerName: 'Bia', partnerShare: 40, language: 'pt-BR', currency: 'BRL' } },
       };
+    // The company section is not under test here; its absence keeps it out of the recorded requests.
+    if (url === '/api/company/settings') return { status: 404 };
     writes.push(`${method} ${url}`);
     return undefined;
   });
