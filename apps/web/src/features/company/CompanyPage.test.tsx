@@ -106,8 +106,8 @@ describe('CompanyPage', () => {
     expect(within(result).getByText('Dividendos')).toBeInTheDocument();
     expect(within(result).getByText(reais('6.521,69'))).toBeInTheDocument();
     expect(screen.getByText('Meta de 28%: abaixo')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'INSS confirmado' })).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.queryByRole('button', { name: 'IRRF confirmado' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'INSS Confirmado' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.queryByRole('button', { name: 'IRRF Confirmado' })).not.toBeInTheDocument();
   });
 
   test('the previous month is disabled at the first competência', async () => {
@@ -227,7 +227,7 @@ describe('CompanyPage', () => {
   test('toggles a cost as confirmed', async () => {
     const { user, writes } = setup();
     await screen.findByText('NF 12');
-    await user.click(screen.getByRole('button', { name: 'DAS confirmado' }));
+    await user.click(screen.getByRole('button', { name: 'DAS Previsto' }));
     await waitFor(() =>
       expect(writes).toContainEqual({
         method: 'PATCH',

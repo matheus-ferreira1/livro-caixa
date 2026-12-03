@@ -41,7 +41,6 @@ export const companyEn: typeof companyPtBR = {
   'company.initialMonthsHint': 'Minimum wage — initial months',
   'company.suggestionHint': 'Minimum to keep the Fator R at 28%',
 
-  'company.confirmed': 'confirmed',
   'company.generate': 'Generate entries',
   'company.generatedOn': (date) => `Entries generated on ${date}`,
   'company.proLaboreEntry': (month, year) => `Pro-labore ${month} ${year}`,

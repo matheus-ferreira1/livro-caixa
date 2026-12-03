@@ -165,12 +165,7 @@ export function RevenueCard({ month, revenues }: { month: MonthKey; revenues: Co
           ))}
         </ul>
       )}
-      <RevenueForm
-        key={month}
-        month={month}
-        revenue={null}
-        onDone={() => undefined}
-      />
+      <RevenueForm key={month} month={month} revenue={null} onDone={() => undefined} />
     </section>
   );
 }

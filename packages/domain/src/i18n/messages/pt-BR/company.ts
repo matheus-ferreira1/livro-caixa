@@ -40,7 +40,6 @@ export const companyPtBR = {
   'company.initialMonthsHint': 'Salário mínimo — meses iniciais',
   'company.suggestionHint': 'Mínimo para manter o Fator R em 28%',
 
-  'company.confirmed': 'confirmado',
   'company.generate': 'Gerar lançamentos',
   'company.generatedOn': (date: string) => `Lançamentos gerados em ${date}`,
   'company.proLaboreEntry': (month: string, year: string) => `Pró-labore ${month} ${year}`,

@@ -1,4 +1,5 @@
 import type { Category, CompanyMonthResponse, CompanySettings } from '@livro-caixa/domain';
+import { Check, Clock } from 'lucide-react';
 import { useId } from 'react';
 import { usePreferences } from '@/shared/i18n/PreferencesProvider';
 import { cn } from '@/shared/lib/utils';
@@ -74,13 +75,18 @@ function CostItem({
         aria-labelledby={`${labelId} ${buttonId}`}
         onClick={() => onToggle(row.flag, !row.confirmed)}
         className={cn(
-          'min-h-11 rounded-full border-[1.5px] px-3.5 text-sm font-semibold',
+          'flex min-h-11 items-center gap-1.5 rounded-full border-[1.5px] px-3.5 text-sm font-semibold',
           row.confirmed
             ? 'border-income-border bg-income-bg text-income'
             : 'border-dashed border-pending-border bg-pending-bg text-pending',
         )}
       >
-        {t('company.confirmed')}
+        {row.confirmed ? (
+          <Check className="size-[15px]" strokeWidth={2.4} aria-hidden="true" />
+        ) : (
+          <Clock className="size-[15px]" aria-hidden="true" />
+        )}
+        {t(row.confirmed ? 'transactions.status.confirmed' : 'transactions.status.pending')}
       </button>
     </li>
   );
