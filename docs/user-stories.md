@@ -417,9 +417,9 @@ The prototype has no weekly recurrence, so the rules and copy below are new. US-
   - "They are added as pending, with the latest occurrence's amount, for you to adjust."
   - "{n} occurrence(s)", "Show dates", "Hide dates"
 
-## Phase 10 — planned
+## Phase 10 — done
 
-### US-15 Empresa (CNPJ) — 📋 Planned (Phase 10)
+### US-15 Empresa (CNPJ) — ✅ Done (Phase 10, PRs #59, #61, #62, #64, #65)
 As someone moving from MEI to ME (Simples Nacional) who runs a company next to the household, I want to record the company's monthly revenue and see the pró-labore, the dividends and the company costs, so the personal ledger receives only what reaches the personal account.
 
 The prototype has no company area, so the rules and copy below are new. This story is deliberately small: the company has no ledger of its own beyond revenue, and no tax is computed except the DAS and the INSS on the pró-labore, from rates the user types. US-03 to US-13 do not change: Visão geral, Resumo mensal, the acerto and Patrimônio ignore the company.
@@ -453,17 +453,17 @@ Context: revenue belongs to the company, and the personal ledger receives only t
 - **Company costs.** DAS, INSS, IRRF (shown only when > 0) and the accounting fee each have a "confirmado" toggle, as the personal entries' previsto / confirmado. They are never entries in the personal ledger and never count in personal totals.
 - **Gerar lançamentos.** In one database transaction it creates two pending (`confirmed = false`) receitas in the personal ledger, dated on the receipt date: "Pró-labore {Mês} {Ano}" (the net pró-labore, in the pró-labore category) and "Dividendos {Mês} {Ano}" (the dividends, in the dividends category). Each of the two is skipped when its value is 0; when both are 0, the API answers 400 "Não há valores para gerar." They are never split and never recurring. The competência stores `generatedAt`. Afterwards the button is replaced by "Lançamentos gerados em {data}" and cannot run again. Later edits to the competência do not propagate; corrections are made in Lançamentos. The descriptions are written in the instance language at creation and are user data afterwards.
 - **Validation.** Revenue and typed amounts: "Informe um valor maior que zero." (revenue entries); pró-labore, IRRF and accounting accept 0, and a negative or malformed amount is "Informe um valor válido." The IRRF cannot be more than the gross pró-labore minus the INSS: "O IRRF não pode passar do pró-labore menos o INSS." The settings need "Escolha a primeira competência." and "Escolha uma categoria de receita." (each of the two categories). A rate outside 0–100% is "Informe uma alíquota entre 0% e 100%." The description over 200 characters is "A descrição deve ter no máximo 200 caracteres." API errors use the existing `{ error: { code, message } }` shape.
-- **Data (migration `007_company`, planned).**
+- **Data (migration `007_company`).**
   - `company_settings(id = 1, enabled, first_month, minimum_wage_cents, initial_months, das_rate_bps, accounting_cents, pro_labore_category_id, dividends_category_id)`
   - `company_months(month PK, das_rate_bps, accounting_cents, pro_labore_cents, irrf_cents, receipt_date, das_confirmed, inss_confirmed, irrf_confirmed, accounting_confirmed, generated_at)`
   - `company_revenues(id, month, value_cents > 0, description, created_at)`
-- **API (planned).** Every endpoint is behind the session, like the rest. While the company is disabled, everything except `GET` and `PUT /api/company/settings` is a 404.
+- **API.** Every endpoint is behind the session, like the rest. While the company is disabled, everything except `GET` and `PUT /api/company/settings` is a 404.
   - `GET /api/company/settings`, `PUT /api/company/settings` (partial)
   - `GET /api/company/months/:month`: stored values or the defaults, the revenues, the computed values, the suggestion, the Fator R, the initial-period flag and `generatedAt`
   - `PUT /api/company/months/:month` (the values), `PATCH /api/company/months/:month` (the confirmed flags)
   - `POST /api/company/months/:month/revenues`, `PUT` and `DELETE /api/company/revenues/:id`
   - `POST /api/company/months/:month/generate`: 201 `{ transactions }`; 409 when already generated; 400 when the month is before the first competência
-- **Domain (planned).** `packages/domain/src/company/`: pure functions for the computations above, the first business day, the suggestion and the Fator R, with unit tests.
+- **Domain.** `packages/domain/src/company/`: pure functions for the computations above, the first business day, the suggestion and the Fator R, with unit tests.
 - Toasts: "Empresa ativada." / "Empresa desativada." / "Configurações da empresa salvas." / "Faturamento adicionado." / "Faturamento atualizado." / "Faturamento removido." / "Valores da competência salvos." / "Lançamentos gerados."
 - Out of scope: a company ledger with categories, company recurrence, Simples tax tables, an IRRF calculation, reopening or regenerating a competência, a reserve, fiscal warnings, a company dashboard or a yearly table.
 - Copy, pt-BR:
