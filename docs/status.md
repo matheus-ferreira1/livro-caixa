@@ -23,7 +23,7 @@ _Last updated: 2026-12-08, after Phase 11 wave 3 (the company ledger API, the Co
 
 ## What comes next
 
-**Phase 11 — Empresa v2 (US-16) is in progress: waves 1 to 3 are done (the US-16 spec, the domain and i18n, the API, and the Competência and Lançamentos tabs with Configurações › Empresa); wave 4 (Visão geral) is next, then the e2e and the final validation.** It replaces the US-15 company area, which a live instance showed to be stuck once generated, a month off from the accountant's competência, and blind to the company account. See [Phase 11](#phase-11--empresa-v2-company-cash-book-us-16-in-progress-waves-13-done). Phase 10 (US-15) is done (PRs #59, #61, #62, #64, #65). What else is left:
+**Phase 11 — Empresa v2 (US-16) is in progress: waves 1 to 3 are done (the US-16 spec, the domain and i18n, the API, and the Competência and Lançamentos tabs with Configurações › Empresa); wave 4 (Visão geral) is next, then the e2e and the final validation.** It replaces the US-15 company area, which a live instance showed to be stuck once generated, a month off from the accountant's competência, and blind to the company account. See [Phase 11](#phase-11--empresa-v2-company-cash-book-us-16). Phase 10 (US-15) is done (PRs #59, #61, #62, #64, #65). What else is left:
 
 - **Follow-ups of the company area (US-15)**, none of them blocking:
   - reopening or regenerating a generated competência is out of scope (generating again is 409); Phase 11 replaces generation with the sync
@@ -547,7 +547,9 @@ The design has no phone drawing beyond stacking, so everything here was decided 
 
 ## Roadmap
 
-### Phase 11 — Empresa v2: company cash book (US-16) (in progress, waves 1–3 done)
+### Phase 11 — Empresa v2: company cash book (US-16)
+
+_In progress: waves 1–3 done, wave 4 (Visão geral) next._
 
 **Why.** Using US-15 on a live instance showed three gaps. First, a generated competência could not be undone: deleting the generated receitas left `generated_at` set, with no way back. Second, the app's competência was the service month, while the accountant and the Simples Nacional use the month the invoice is issued (the PA), so the default receipt date fell a month late. Third, there was no view of the company account: what came in, what is due on which day, and what is free to move to the personal account. US-16 replaces US-15. The owner chose to start the company data from scratch: the migration drops the US-15 month and revenue tables and keeps the settings.
 
