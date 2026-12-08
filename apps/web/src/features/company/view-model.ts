@@ -1,9 +1,11 @@
 import {
   MAX_DAS_RATE_BPS,
+  MAX_MONTHS_AHEAD,
   isMonthBefore,
   isMonthKey,
   monthLabel,
   monthOf,
+  todayIso,
   shiftMonth,
   type CompanyEntryResponse,
   type CompanyFatorRResponse,
@@ -242,6 +244,15 @@ export function shortDate(date: string): string {
 export function initialCompetencia(today: string, firstMonth: MonthKey | null): MonthKey {
   const current = monthOf(today);
   return firstMonth !== null && isMonthBefore(current, firstMonth) ? firstMonth : current;
+}
+
+/** The API refuses a competência past this one, so a linked month beyond it shows this one instead. */
+export const lastViewableMonth = (): MonthKey => shiftMonth(monthOf(todayIso()), MAX_MONTHS_AHEAD);
+
+/** The month limited to the first competência and to the API horizon. */
+export function clampMonth(month: MonthKey, firstMonth: MonthKey | null): MonthKey {
+  const afterFirst = firstMonth !== null && isMonthBefore(month, firstMonth) ? firstMonth : month;
+  return isMonthBefore(lastViewableMonth(), afterFirst) ? lastViewableMonth() : afterFirst;
 }
 
 /** The `mes` search parameter, when it is a valid month. */

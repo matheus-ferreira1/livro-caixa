@@ -18,7 +18,7 @@ import { usePreferences } from '@/shared/i18n/PreferencesProvider';
 import { cn } from '@/shared/lib/utils';
 import { Segmented } from '@/shared/Segmented';
 import { useCompanyCategories, useCompanyMonth, useCompanySettings, useDeleteCompanyEntry } from '../api';
-import { kindLabelKey } from '../view-model';
+import { kindLabelKey, lastViewableMonth } from '../view-model';
 import { useCompanyEntries, useRecreatePersonal, useSetEntryConfirmed } from './api';
 import { EntriesTable } from './EntriesTable';
 import { EntryFormSheet, type EntryFormTarget } from './EntryFormSheet';
@@ -79,6 +79,7 @@ export default function CompanyEntriesTab() {
     update({ mode, sort: 'date', dir: defaultSortDirection('date', mode) });
   const nextSortDirection = (key: typeof state.sort) =>
     state.sort === key ? (state.dir === 'asc' ? 'desc' : 'asc') : defaultSortDirection(key, state.mode);
+  const atLastMonth = !isMonthBefore(state.month, lastViewableMonth());
   const atFirstMonth = firstMonth !== null && !isMonthBefore(firstMonth, state.month);
 
   const filtersActive = state.kind !== 'all' || state.status !== 'all' || state.query.trim() !== '';
@@ -149,6 +150,7 @@ export default function CompanyEntriesTab() {
               </h2>
               <ArrowButton
                 label={t('transactions.nextMonth')}
+                disabled={atLastMonth}
                 onClick={() => update({ month: shiftMonth(state.month, 1) })}
               >
                 <ChevronRight className="size-[18px]" aria-hidden="true" />

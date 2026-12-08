@@ -179,6 +179,7 @@ export const companyLedgerPtBR = {
   'companyLedger.api.confirmProLaboreToFix': 'Confirme o pró-labore para fixar o valor.',
   'companyLedger.api.dateBeforeOpening': 'A data é anterior ao saldo inicial.',
   'companyLedger.errors.tooFarAhead': 'A data está muito distante.',
+  'companyLedger.errors.tooFarBehind': 'A data está muito no passado.',
   'companyLedger.api.derivedOnlyEditable':
     'Este lançamento é calculado: só data, valor e descrição podem mudar.',
   'companyLedger.api.proLaboreAlreadyConfirmed': 'O pró-labore desta competência já foi confirmado.',

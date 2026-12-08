@@ -1,4 +1,4 @@
-import type { CompanyEntryResponse } from '@livro-caixa/domain';
+import { MAX_MONTHS_AHEAD, shiftMonth, type CompanyEntryResponse } from '@livro-caixa/domain';
 import { screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, test } from 'vitest';
 import { mockApi, renderRoutes } from '@/test/render';
@@ -152,6 +152,13 @@ describe('Lançamentos tab: paging and months', () => {
     const { calls } = setup([INVOICE], '?mes=2000-01');
     await screen.findByText('Nota 12');
     expect(lastEntriesQuery(calls).get('month')).toBe(THIS_MONTH);
+  });
+
+  test('lands on the last month the API accepts when the link names one past the horizon', async () => {
+    const { calls } = setup([INVOICE], `?mes=${shiftMonth(THIS_MONTH, MAX_MONTHS_AHEAD + 6)}`);
+    await screen.findByText('Nota 12');
+    expect(lastEntriesQuery(calls).get('month')).toBe(shiftMonth(THIS_MONTH, MAX_MONTHS_AHEAD));
+    expect(screen.getByRole('button', { name: 'Próximo mês' })).toBeDisabled();
   });
 });
 

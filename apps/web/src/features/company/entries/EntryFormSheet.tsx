@@ -85,7 +85,10 @@ function EntryForm({
   const submit = handleSubmit((draft) => {
     const valueCents = money.parse(draft.value);
     const problem = derived
-      ? validateDerivedEntryInput({ date: draft.date, valueCents, description: draft.description })
+      ? validateDerivedEntryInput(
+          { date: draft.date, valueCents, description: draft.description },
+          openingDateOf(settings),
+        )
       : validateEntryInput(
           {
             kind: draft.kind,

@@ -249,6 +249,25 @@ describe('the month horizon', () => {
     await agent.get(`/api/company/months/${monthsAhead(26)}`).expect(400);
   });
 
+  describe('far in the past', () => {
+    const TOO_OLD = 'A data está muito no passado.';
+
+    test('refuses a first competência and an opening date that would make the sync store thousands of months', async () => {
+      const { agent } = await withCompany();
+      const first = await agent.put('/api/company/settings').send({ firstMonth: '0001-01' });
+      expect(first.status).toBe(400);
+      expect(first.body.error.message).toBe(TOO_OLD);
+      await agent.put('/api/company/settings').send({ openingBalanceDate: '1900-01-01' }).expect(400);
+    });
+
+    test('refuses a month long ago, which no entry rule bounds', async () => {
+      const { agent } = await withCompany();
+      const month = await agent.get('/api/company/months/1990-01');
+      expect(month.status).toBe(400);
+      expect(month.body.error.message).toBe(TOO_OLD);
+    });
+  });
+
   test('refuses an opening balance date far ahead', async () => {
     const { agent } = await withCompany();
     await agent.put('/api/company/settings').send({ openingBalanceDate: '2062-01-01' }).expect(400);

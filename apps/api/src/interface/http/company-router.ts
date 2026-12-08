@@ -50,6 +50,7 @@ export function companyRouter(container: Container): Router {
     res.json(container.syncCompany.execute(companySyncRequestSchema.parse(req.body).today));
   });
 
+  // The contract's `today` is not read: relative due labels come from the client.
   router.get('/company/overview', (req, res) => {
     res.json(container.getCompanyOverview.execute(companyOverviewQuerySchema.parse(req.query).month));
   });

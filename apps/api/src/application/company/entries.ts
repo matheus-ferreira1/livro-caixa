@@ -99,7 +99,6 @@ function validatedManualFields(
 export class CreateCompanyEntry {
   constructor(
     private readonly deps: CompanyWriteDependencies,
-    private readonly clock: Clock,
     private readonly newId: () => string = randomUUID,
   ) {}
 
@@ -120,7 +119,7 @@ export class CreateCompanyEntry {
         personalSyncedCents: null,
         personalSyncedDate: null,
         personalConfirmedBySync: false,
-        createdAt: this.clock.now(),
+        createdAt: this.deps.clock.now(),
       };
       company.insertEntry(entry);
       sync.run();

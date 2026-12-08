@@ -2,6 +2,7 @@ import {
   derivedEntryStatuses,
   isMonthBefore,
   isTooFarAhead,
+  isTooFarBehind,
   monthOf,
   openingOf,
   planOf,
@@ -35,11 +36,14 @@ export function refusal(problem: MessageKey, translate: TranslateProvider): Appl
  */
 const CLIENT_CLOCK_SLACK_MONTHS = 1;
 
-/** The sync plans every competência up to the one asked for, so a month far ahead is refused at the boundary. */
+/** The sync stores every competência from the first to the one asked for, so a month far off is refused at the boundary. */
 export function assertWithinHorizon(month: MonthKey, clock: Clock, translate: TranslateProvider): void {
   const currentMonth = shiftMonth(monthOf(new Date(clock.now()).toISOString()), CLIENT_CLOCK_SLACK_MONTHS);
   if (isTooFarAhead(month, currentMonth)) {
     throw new ApplicationError('validation_error', translate()('companyLedger.errors.tooFarAhead'));
+  }
+  if (isTooFarBehind(month, currentMonth)) {
+    throw new ApplicationError('validation_error', translate()('companyLedger.errors.tooFarBehind'));
   }
 }
 

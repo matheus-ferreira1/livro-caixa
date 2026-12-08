@@ -2,7 +2,6 @@ import {
   COMPANY_ENTRY_KINDS,
   PAGE_SIZES,
   defaultSortDirection,
-  isMonthBefore,
   todayIso,
   type CompanyEntriesQuery,
   type ListMode,
@@ -11,7 +10,7 @@ import {
 import { useCallback, useMemo } from 'react';
 import { useSearchParams } from 'react-router';
 import { useCompanySettings } from '../api';
-import { initialCompetencia, monthParam } from '../view-model';
+import { clampMonth, initialCompetencia, monthParam } from '../view-model';
 
 type KindFilter = CompanyEntriesQuery['kind'];
 type StatusFilter = CompanyEntriesQuery['status'];
@@ -60,7 +59,7 @@ function parse(params: URLSearchParams, defaultMonth: MonthKey, firstMonth: Mont
   const sort = oneOf(params.get('ordem'), ['date', 'description', 'value'] as const, 'date');
   return {
     mode,
-    month: clampToFirst(monthParam(params.get('mes')) ?? defaultMonth, firstMonth),
+    month: clampMonth(monthParam(params.get('mes')) ?? defaultMonth, firstMonth),
     kind: oneOf(params.get('tipo'), ['all', ...COMPANY_ENTRY_KINDS] as const, 'all'),
     status: oneOf(params.get('status'), ['all', 'confirmed', 'pending'] as const, 'all'),
     query: params.get('busca') ?? '',
@@ -70,10 +69,6 @@ function parse(params: URLSearchParams, defaultMonth: MonthKey, firstMonth: Mont
     pageSize: pageSizeOf(Number(params.get('itens'))),
   };
 }
-
-/** A month before the first competência has no data, so a link to one lands on the first. */
-const clampToFirst = (month: MonthKey, firstMonth: MonthKey | null): MonthKey =>
-  firstMonth !== null && isMonthBefore(month, firstMonth) ? firstMonth : month;
 
 function sheetOf(params: URLSearchParams): SheetTarget {
   const editId = params.get(EDIT_PARAM);

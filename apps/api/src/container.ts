@@ -148,7 +148,7 @@ export function createContainer({
     syncCompany: new SyncCompany(company, unitOfWork, sync, translate, clock),
     getCompanyOverview: new GetCompanyOverview(company, translate, clock),
     listCompanyEntries: new ListCompanyEntries(company, translate),
-    createCompanyEntry: new CreateCompanyEntry(writes, clock),
+    createCompanyEntry: new CreateCompanyEntry(writes),
     updateCompanyEntry: new UpdateCompanyEntry(writes),
     deleteCompanyEntry: new DeleteCompanyEntry(writes),
     setCompanyEntryConfirmed: new SetCompanyEntryConfirmed(writes),
