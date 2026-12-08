@@ -5,6 +5,7 @@ import type {
   CompanyEntryKind,
   CompanyLedgerMonth,
   CompanyLedgerSettings,
+  MonthKey,
 } from '@livro-caixa/domain';
 import type {
   CategoryRepository,
@@ -201,6 +202,13 @@ export class SqliteCompanyRepository implements CompanyRepository {
 
   listMonths(): CompanyLedgerMonth[] {
     return this.db.query<MonthRow, []>('SELECT * FROM company_months ORDER BY month').all().map(toMonth);
+  }
+
+  listLegacyGeneratedMonths(): MonthKey[] {
+    return this.db
+      .query<{ month: string }, []>('SELECT month FROM company_legacy_generated ORDER BY month')
+      .all()
+      .map((row) => row.month);
   }
 
   saveMonth(month: CompanyLedgerMonth): void {

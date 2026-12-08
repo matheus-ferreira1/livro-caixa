@@ -1,3 +1,4 @@
+import type { Database } from 'bun:sqlite';
 import request from 'supertest';
 import { DEFAULT_TRUST_PROXY, type TrustProxy } from '../config';
 import { createContainer, type Container } from '../container';
@@ -45,15 +46,17 @@ export async function buildTestApp({
   quotes = null,
   hasher,
   secureCookies = false,
+  db = openDatabase(':memory:'),
 }: {
   trustProxy?: TrustProxy;
   quotes?: QuoteProvider | null;
   hasher?: PasswordHasher;
   secureCookies?: boolean;
+  db?: Database;
 } = {}) {
   const clock = new FakeClock();
   const container: Container = createContainer({
-    db: openDatabase(':memory:'),
+    db,
     clock,
     hasher,
     secureCookies,

@@ -177,7 +177,9 @@ export const MIGRATIONS: Migration[] = [
   {
     // The company cash book (US-16). The US-15 month and revenue data are dropped on purpose and the
     // settings stay. Ids are UUID text. revenue_id has no foreign key: an orphaned dividend keeps it,
-    // so its key stays unique and an invoice id is never reused.
+    // so its key stays unique and an invoice id is never reused. The months whose personal receitas US-15
+    // had generated are kept in company_legacy_generated: those receitas stay in the personal ledger, so
+    // the sync must not send the same months to it again.
     id: '008_company_ledger',
     sql: `
       ALTER TABLE company_settings ADD COLUMN opening_balance_cents INTEGER NOT NULL DEFAULT 0;
@@ -185,6 +187,8 @@ export const MIGRATIONS: Migration[] = [
       ALTER TABLE company_settings ADD COLUMN pro_labore_day INTEGER NOT NULL DEFAULT 5;
       ALTER TABLE company_settings ADD COLUMN accounting_day INTEGER NOT NULL DEFAULT 10;
       ALTER TABLE company_settings ADD COLUMN dividends_delay_days INTEGER NOT NULL DEFAULT 2;
+      CREATE TABLE company_legacy_generated (month TEXT PRIMARY KEY);
+      INSERT INTO company_legacy_generated (month) SELECT month FROM company_months WHERE generated_at IS NOT NULL;
       DROP TABLE company_months;
       DROP TABLE company_revenues;
       CREATE TABLE company_months (

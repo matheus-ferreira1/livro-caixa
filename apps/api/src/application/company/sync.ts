@@ -33,6 +33,21 @@ const hasPersonalReceita = (entry: CompanyEntry): boolean =>
   (PERSONAL_KINDS as readonly string[]).includes(entry.kind);
 
 /**
+ * A pró-labore or dividend of a month whose receitas US-15 already generated starts in the state of a deleted
+ * receita (synced once, no link), so the sync does not duplicate it and "Recriar na PF" can still add it.
+ */
+function detachedFromPersonal(
+  planned: Pick<PlannedEntry, 'kind' | 'month' | 'date' | 'valueCents'>,
+  legacyMonths: ReadonlySet<MonthKey>,
+): Pick<CompanyEntry, 'personalSyncedCents' | 'personalSyncedDate'> {
+  const detached =
+    (planned.kind === 'pro_labore' || planned.kind === 'dividendos') && legacyMonths.has(planned.month);
+  return detached
+    ? { personalSyncedCents: planned.valueCents, personalSyncedDate: planned.date }
+    : { personalSyncedCents: null, personalSyncedDate: null };
+}
+
+/**
  * The company sync (US-16): plans the competências, reconciles the stored derived entries with the plan and
  * keeps the personal receitas of the pró-labore and the dividends in step. Callers run it inside the
  * transaction of the write that asked for it.
@@ -144,6 +159,7 @@ export class LedgerSync {
   private applyReconciliation(stored: readonly CompanyEntry[], planned: readonly PlannedEntry[]): void {
     const t = this.translate();
     const { creates, updates, removals } = reconcileDerived(stored, planned);
+    const legacyMonths = new Set(this.company.listLegacyGeneratedMonths());
     const byId = new Map(stored.map((entry) => [entry.id, entry]));
     for (const id of removals) {
       const entry = byId.get(id);
@@ -179,8 +195,7 @@ export class LedgerSync {
         adjusted: false,
         dismissed: false,
         personalTransactionId: null,
-        personalSyncedCents: null,
-        personalSyncedDate: null,
+        ...detachedFromPersonal(create, legacyMonths),
         personalConfirmedBySync: false,
         createdAt: this.clock.now(),
       });

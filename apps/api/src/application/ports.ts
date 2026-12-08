@@ -133,6 +133,8 @@ export interface CompanyRepository {
   ): void;
   /** Oldest first. */
   listMonths(): CompanyLedgerMonth[];
+  /** The competências whose personal receitas US-15 generated before the ledger rewrite. */
+  listLegacyGeneratedMonths(): MonthKey[];
   /** Inserts the competência or replaces its stored values. */
   saveMonth(month: CompanyLedgerMonth): void;
   /** In creation order, dismissed entries included. */

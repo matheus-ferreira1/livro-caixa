@@ -241,8 +241,7 @@ describe('the month horizon', () => {
     const { agent, clock } = await withCompany();
     const utcMonth = new Date(clock.now()).toISOString().slice(0, 7);
     const monthsAhead = (count: number) => {
-      const [year, month] = utcMonth.split('-').map(Number);
-      const index = year * 12 + (month - 1) + count;
+      const index = Number(utcMonth.slice(0, 4)) * 12 + (Number(utcMonth.slice(5)) - 1) + count;
       return `${Math.floor(index / 12)}-${String((index % 12) + 1).padStart(2, '0')}`;
     };
 

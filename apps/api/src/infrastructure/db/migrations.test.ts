@@ -112,6 +112,23 @@ describe('008_company_ledger', () => {
     ).run(...Object.values(row));
   };
 
+  test('remembers the months US-15 generated personal receitas for', () => {
+    const db = upTo007();
+    const insertMonth = (month: string, generatedAt: number | null) =>
+      db
+        .query(
+          `INSERT INTO company_months (month, das_rate_bps, accounting_cents, pro_labore_cents, receipt_date, generated_at)
+           VALUES (?, 600, 100, 100, '2026-12-03', ?)`,
+        )
+        .run(month, generatedAt);
+    insertMonth('2026-10', 1);
+    insertMonth('2026-11', null);
+
+    db.exec(sqlOf('008_company_ledger'));
+
+    expect(db.query('SELECT month FROM company_legacy_generated').all()).toEqual([{ month: '2026-10' }]);
+  });
+
   test('keeps the settings, adds the ledger defaults and drops the US-15 month and revenue data', () => {
     const db = upTo007();
     db.exec(`UPDATE company_settings SET enabled = 1, first_month = '2026-11', das_rate_bps = 600`);
