@@ -54,7 +54,7 @@ describe('reconcileDerived', () => {
       date: '2027-01-06',
     });
     expect(result.creates.some((c) => c.kind === 'dividendos')).toBe(false);
-    expect(result.removals).not.toContain(dividend?.id);
+    expect(result.removals).not.toContain(dividend?.id ?? '');
   });
 
   test('never touches a confirmed or an adjusted entry', () => {
@@ -94,13 +94,13 @@ describe('reconcileDerived', () => {
     const dividend = stored.find((e) => e.kind === 'dividendos');
     const withoutInvoice = planWith([]);
     const pending = reconcileDerived(stored, withoutInvoice.entries);
-    expect(pending.removals).toContain(dividend?.id);
+    expect(pending.removals).toContain(dividend?.id ?? '');
 
     const dismissed = stored.map((e) => (e.kind === 'dividendos' ? { ...e, dismissed: true } : e));
-    expect(reconcileDerived(dismissed, withoutInvoice.entries).removals).toContain(dividend?.id);
+    expect(reconcileDerived(dismissed, withoutInvoice.entries).removals).toContain(dividend?.id ?? '');
 
     const confirmed = stored.map((e) => (e.kind === 'dividendos' ? { ...e, confirmed: true } : e));
-    expect(reconcileDerived(confirmed, withoutInvoice.entries).removals).not.toContain(dividend?.id);
+    expect(reconcileDerived(confirmed, withoutInvoice.entries).removals).not.toContain(dividend?.id ?? '');
   });
 });
 
