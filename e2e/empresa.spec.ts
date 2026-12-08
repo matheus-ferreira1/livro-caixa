@@ -8,6 +8,7 @@ const INVOICE_MONTH = '2028-04';
 const TODAY = new Date('2028-04-08T12:00:00');
 
 const INVOICE = 'Nota 1 cliente';
+const PHONE = { width: 375, height: 812 };
 
 /** Every field saves on its own after a short delay, like the rest of Configurações. */
 async function fillCompanySettings(page: Page) {
@@ -43,6 +44,18 @@ async function addInvoice(page: Page) {
   await expect(page.getByText('Lançamento adicionado.')).toBeVisible();
 }
 
+/** At 375px the invoice row once pushed its delete button onto a line of its own, away from the edit button. */
+async function expectInvoiceActionsOnOneLineOnPhone(page: Page) {
+  const desktop = page.viewportSize();
+  await page.setViewportSize(PHONE);
+  await page.goto(`/empresa/competencia?mes=${INVOICE_MONTH}`);
+  const edit = await page.getByRole('link', { name: `Editar ${INVOICE}` }).boundingBox();
+  const remove = await page.getByRole('button', { name: `Excluir ${INVOICE}` }).boundingBox();
+  expect(edit?.y).toBeDefined();
+  expect(remove?.y).toBe(edit?.y);
+  if (desktop) await page.setViewportSize(desktop);
+}
+
 test.beforeEach(async ({ page }) => {
   await page.clock.setFixedTime(TODAY);
 });
@@ -51,6 +64,7 @@ test('runs the company cash book from the invoice to the personal receitas', asy
   await signIn(page);
   await fillCompanySettings(page);
   await addInvoice(page);
+  await expectInvoiceActionsOnOneLineOnPhone(page);
 
   // The derived entries land on their due dates: the March costs in April, the April DAS on 20/05 (a Saturday,
   // so the previous business day) and the invoice's dividends two days after it is received.
