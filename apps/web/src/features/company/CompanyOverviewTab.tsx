@@ -1,63 +1,68 @@
-import { relativeDue, todayIso, type CompanyOverviewResponse } from '@livro-caixa/domain';
-import { useQuery } from '@tanstack/react-query';
-import { apiFetch } from '@/shared/api/client';
+import { isMonthBefore, monthLabel, shiftMonth, todayIso } from '@livro-caixa/domain';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ArrowButton } from '@/shared/ArrowButton';
 import { usePreferences } from '@/shared/i18n/PreferencesProvider';
-import { cn } from '@/shared/lib/utils';
-import { COMPANY_KEY } from './api';
+import { SummaryTiles } from '@/shared/SummaryTiles';
+import { useCompanyOverview } from './overview/api';
+import { CashChart } from './overview/CashChart';
+import { CashFlowCard } from './overview/CashFlowCard';
+import { UpcomingDuesCard } from './overview/UpcomingDuesCard';
+import {
+  cashFlowView,
+  chartView,
+  moreLink,
+  nothingInMonth,
+  overviewTiles,
+  upcomingRows,
+} from './overview/view-model';
 import { useCompanyMonthParam } from './useCompanyMonthParam';
-import { shortDate } from './view-model';
+import { lastViewableMonth } from './view-model';
 
-/** The Visão geral tab; for now only the upcoming dues, the tiles, cash flow and chart come in a later wave. */
+/** The Visão geral tab, built on the personal overview: tiles, upcoming dues, the month's cash flow and the chart. */
 export function CompanyOverviewTab() {
-  const { t, money } = usePreferences();
-  const { month } = useCompanyMonthParam();
+  const l10n = usePreferences();
+  const { t } = l10n;
+  const { month, setMonth, firstMonth } = useCompanyMonthParam();
   const today = todayIso();
-  const { data } = useQuery({
-    queryKey: [...COMPANY_KEY, 'overview', month, today],
-    queryFn: () => apiFetch<CompanyOverviewResponse>(`/api/company/overview?month=${month}&today=${today}`),
-  });
-  const items = data?.upcoming.items ?? [];
+  const { data } = useCompanyOverview(month, today, firstMonth !== null);
+  const atFirstMonth = firstMonth === null || !isMonthBefore(firstMonth, month);
+  const atLastMonth = !isMonthBefore(month, lastViewableMonth());
 
   return (
-    <section
-      aria-labelledby="overview-title"
-      className="flex flex-col gap-3 rounded-[14px] border bg-card p-5"
-    >
-      <h2 id="overview-title" className="m-0 text-lg font-bold">
-        {t('companyLedger.overview.upcomingHeading')}
-      </h2>
-      {data && items.length === 0 && (
-        <p className="m-0 text-muted-foreground">{t('companyLedger.overview.upcomingEmpty')}</p>
+    <div className="flex flex-col gap-6">
+      <div className="flex items-center gap-2">
+        <ArrowButton
+          label={t('transactions.previousMonth')}
+          disabled={atFirstMonth}
+          onClick={() => setMonth(shiftMonth(month, -1))}
+        >
+          <ChevronLeft className="size-[18px]" aria-hidden="true" />
+        </ArrowButton>
+        <h2 className="m-0 min-w-0 text-center text-[clamp(20px,6vw,24px)] font-bold whitespace-nowrap sm:min-w-[220px]">
+          {monthLabel(month, t)}
+        </h2>
+        <ArrowButton
+          label={t('transactions.nextMonth')}
+          disabled={atLastMonth}
+          onClick={() => setMonth(shiftMonth(month, 1))}
+        >
+          <ChevronRight className="size-[18px]" aria-hidden="true" />
+        </ArrowButton>
+      </div>
+      {data && (
+        <>
+          <SummaryTiles tiles={overviewTiles(data, l10n)} />
+          <div className="grid items-start gap-6 lg:grid-cols-2">
+            <UpcomingDuesCard
+              rows={upcomingRows(data.upcoming.items, today, l10n)}
+              moreCount={data.upcoming.moreCount}
+              moreHref={moreLink(month)}
+            />
+            <CashFlowCard view={cashFlowView(data, l10n)} emptyText={nothingInMonth(month, l10n)} />
+          </div>
+          <CashChart {...chartView(data.series, l10n)} />
+        </>
       )}
-      <ul className="m-0 flex list-none flex-col p-0">
-        {items.map((item) => {
-          const due = relativeDue(item.date, today, t);
-          return (
-            <li
-              key={item.id}
-              className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-divider py-2.5 last:border-b-0"
-            >
-              <div className="flex min-w-0 flex-col">
-                <span className="font-semibold">{item.description}</span>
-                <span className="text-[13px] text-muted-foreground">
-                  <span
-                    className={cn(
-                      due.tone === 'late' && 'text-expense',
-                      due.tone === 'soon' && 'text-pending',
-                    )}
-                  >
-                    {due.label}
-                  </span>{' '}
-                  · {shortDate(item.date)}
-                </span>
-              </div>
-              <span className="font-mono font-semibold whitespace-nowrap">
-                {money.format(item.valueCents)}
-              </span>
-            </li>
-          );
-        })}
-      </ul>
-    </section>
+    </div>
   );
 }

@@ -11,6 +11,10 @@ export interface TileSpec {
   label: string;
   value: string;
   sub?: string;
+  /** Colors the sub-line as bad news (a projection below zero). */
+  subNegative?: boolean;
+  /** A second sub-line, under the first. */
+  extraSub?: string;
   /** A line under the label. Tiles with one use the ink label and larger value of Visão geral. */
   hint?: string;
   /** A comparison under the value, colored by whether it is good news. */
@@ -59,7 +63,19 @@ const VALUE_TEXT_ON_DARK: Record<TileDelta['tone'], string> = {
   neutral: 'text-on-strong',
 };
 
-function Tile({ label, value, sub, hint, delta, tone, dark, negative, valueTone }: TileSpec) {
+function Tile({
+  label,
+  value,
+  sub,
+  subNegative,
+  extraSub,
+  hint,
+  delta,
+  tone,
+  dark,
+  negative,
+  valueTone,
+}: TileSpec) {
   const toneClasses = tone ? TONE[tone] : null;
   return (
     <section
@@ -96,8 +112,18 @@ function Tile({ label, value, sub, hint, delta, tone, dark, negative, valueTone 
         {value}
       </span>
       {sub && (
-        <span className={cn('text-[13px]', dark ? 'text-on-dark-muted' : 'text-muted-foreground')}>
+        <span
+          className={cn(
+            'text-[13px]',
+            dark ? 'text-on-dark-muted' : subNegative ? 'text-expense' : 'text-muted-foreground',
+          )}
+        >
           {sub}
+        </span>
+      )}
+      {extraSub && (
+        <span className={cn('text-[13px]', dark ? 'text-on-dark-muted' : 'text-muted-foreground')}>
+          {extraSub}
         </span>
       )}
       {delta?.label && <DeltaLine {...delta} onDark={dark} />}

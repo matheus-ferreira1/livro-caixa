@@ -194,8 +194,10 @@ describe('chartSeries', () => {
       taxesAndCostsCents: 0,
     });
     const expenseBefore = expense({ date: '2026-10-20', month: '2026-10', valueCents: 700 });
-    expect(chartSeries([expenseBefore], '2026-12', opening).find((p) => p.month === '2026-10')).toMatchObject({
-      taxesAndCostsCents: 0,
-    });
+    expect(chartSeries([expenseBefore], '2026-12', opening).find((p) => p.month === '2026-10')).toMatchObject(
+      {
+        taxesAndCostsCents: 0,
+      },
+    );
   });
 });
