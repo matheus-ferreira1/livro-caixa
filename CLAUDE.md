@@ -11,7 +11,7 @@ The source design is the Design canvas "Livro-caixa — Lançamentos e acerto": 
 Read these when the task needs them; they are not loaded automatically.
 
 - [docs/status.md](docs/status.md): status by phase, what comes next, web routes, API endpoints, database schema, domain modules, test counts, the decisions taken in each phase, and the roadmap. Read it before changing behavior a past decision may cover.
-- [docs/user-stories.md](docs/user-stories.md): the user stories (US-01 to US-15) with the exact pt-BR UI copy. Read it before touching a screen or its strings.
+- [docs/user-stories.md](docs/user-stories.md): the user stories (US-01 to US-16) with the exact pt-BR UI copy. Read it before touching a screen or its strings.
 - `apps/site`: the public project site (static HTML + Tailwind, no framework, English copy) at https://matheus-ferreira1.github.io/livro-caixa/, deployed by `.github/workflows/pages.yml`. It is not part of the Docker image.
 - [apps/web/CLAUDE.md](apps/web/CLAUDE.md): the design system (fonts, color tokens, radii, shadcn mapping, accessibility rules). It loads on its own when working under `apps/web`.
 
@@ -38,8 +38,9 @@ Read these when the task needs them; they are not loaded automatically.
 | moeda | `Currency` (`'BRL'`, `'USD'`, `'EUR'`, `'GBP'`), `settings.currency` | Display-only: it changes how amounts are formatted and typed. Nothing is converted and stored cents never change. |
 | fechamento | monthly net-worth closing / `Snapshot` | |
 | empresa | company / `Company` (`company_*` tables) | Opt-in, one per instance (US-15) |
-| competência | `month` of a company record | The service month, `YYYY-MM` |
-| faturamento | company revenue / `CompanyRevenue` | |
+| competência | `month` of a company record | The month the invoice is issued (the Simples PA), `YYYY-MM` |
+| faturamento | company revenue / a `CompanyEntry` of kind `'faturamento'` | |
+| lançamento da empresa | `CompanyEntry` (`company_entries`) | One entry in the company cash book; kinds keep pt-BR enum values |
 | pró-labore | `proLabore` | Owner's salary from the company |
 | dividendos | dividends | Company profit paid to the owner |
 | DAS, Fator R | `das`, `fatorR` | Simples Nacional terms keep their Brazilian names in code |

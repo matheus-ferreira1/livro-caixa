@@ -1,6 +1,6 @@
 # Project status & roadmap
 
-_Last updated: 2026-12-07, after Phase 11 (Empresa v2, US-16) was planned with the owner. Before it: 2026-12-04, after US-15 was marked done in the user stories (PR #66). Before it: 2026-12-03, after Phase 10 wave 5 (final validation and the status pass, PR #65). Before it: 2026-12-03, after Phase 10 wave 4 (the company e2e, PR #64). Before it: 2026-12-03, after Phase 10 wave 3 (the company API and the Empresa page, PR #62) and its handoff notes. Before it: 2026-12-03, after Phase 10 wave 2 (the company domain and its i18n keys). Before it: the Phase 10 execution plan and the review and CI workflow were recorded. Before it: the simplified company area (US-15, Phase 10) was specified. Before it: 2026-11-29, after the Gerar recorrentes list scroll fix (PR #57). Before it: the API test clock fix (PR #58). Before it: the project site's recurring entries card and weekly demo series (PR #56). Before it: weekly recurring entries (US-14, Phase 9, PR #55). Before it: US-14 was written and planned. Before it: the project site's dark screenshots (PR #52). Before it: dark mode in the app (US-13, PR #51). Before it: the project site gained a dark mode that follows the OS (PR #50). Before it: the Configurações category lists stopped growing with the catalog (PR #49). Before it: the security hardening that followed an audit of the code and of a live instance (PR #48). Before it: the Visão geral chart's balance strip (PR #44). Before it: the HTTP error status and SPA fallback fixes (PR #43). Before it: the static serving fix for a path under a dot-directory (PR #42). Before it: the preferences and settings follow-ups (US-12, Phase 7): the preferences loading and retry behavior, and the selects showing the picked value. Before it: language and currency selection (US-12, Phase 7), then the project site (PR #37), the public GitHub Pages site in `apps/site`. Before it: the entry validation fix (PR #31), the login burst fix (PR #32), the sticky header (PRs #34, #35), the shared e2e helpers (PR #36), Phase 6 (PRs #20, #21, #22), the `parseMoney` fix (PR #23), the quote status on Patrimônio (PR #25), the closing's quote copy (PR #26), the MIT license (PR #27), the phone layout (PR #28) and the split of `CLAUDE.md` (PR #30). Phases 0 to 10 are built; Phase 11 is planned. See [What comes next](#what-comes-next)._
+_Last updated: 2026-12-08, after Phase 11 wave 1 (the US-16 spec). Before it: 2026-12-07, after Phase 11 (Empresa v2, US-16) was planned with the owner. Before it: 2026-12-04, after US-15 was marked done in the user stories (PR #66). Before it: 2026-12-03, after Phase 10 wave 5 (final validation and the status pass, PR #65). Before it: 2026-12-03, after Phase 10 wave 4 (the company e2e, PR #64). Before it: 2026-12-03, after Phase 10 wave 3 (the company API and the Empresa page, PR #62) and its handoff notes. Before it: 2026-12-03, after Phase 10 wave 2 (the company domain and its i18n keys). Before it: the Phase 10 execution plan and the review and CI workflow were recorded. Before it: the simplified company area (US-15, Phase 10) was specified. Before it: 2026-11-29, after the Gerar recorrentes list scroll fix (PR #57). Before it: the API test clock fix (PR #58). Before it: the project site's recurring entries card and weekly demo series (PR #56). Before it: weekly recurring entries (US-14, Phase 9, PR #55). Before it: US-14 was written and planned. Before it: the project site's dark screenshots (PR #52). Before it: dark mode in the app (US-13, PR #51). Before it: the project site gained a dark mode that follows the OS (PR #50). Before it: the Configurações category lists stopped growing with the catalog (PR #49). Before it: the security hardening that followed an audit of the code and of a live instance (PR #48). Before it: the Visão geral chart's balance strip (PR #44). Before it: the HTTP error status and SPA fallback fixes (PR #43). Before it: the static serving fix for a path under a dot-directory (PR #42). Before it: the preferences and settings follow-ups (US-12, Phase 7): the preferences loading and retry behavior, and the selects showing the picked value. Before it: language and currency selection (US-12, Phase 7), then the project site (PR #37), the public GitHub Pages site in `apps/site`. Before it: the entry validation fix (PR #31), the login burst fix (PR #32), the sticky header (PRs #34, #35), the shared e2e helpers (PR #36), Phase 6 (PRs #20, #21, #22), the `parseMoney` fix (PR #23), the quote status on Patrimônio (PR #25), the closing's quote copy (PR #26), the MIT license (PR #27), the phone layout (PR #28) and the split of `CLAUDE.md` (PR #30). Phases 0 to 10 are built. Phase 11 is in progress: wave 1 (the spec) done, wave 2 next. See [What comes next](#what-comes-next)._
 
 ## Summary
 
@@ -18,12 +18,12 @@ _Last updated: 2026-12-07, after Phase 11 (Empresa v2, US-16) was planned with t
 | 8 — Dark mode | US-13 Light, dark or system theme per device, chosen in Configurações; the project site follows the system | ✅ Done (PRs #50, #51, #52) |
 | 9 — Weekly recurrence | US-14 Recurring entries that repeat on chosen weekdays, generated per date | ✅ Done |
 | 10 — Empresa | US-15 Opt-in company area: monthly revenue, DAS, pró-labore, Fator R and dividends, generating the personal receitas | ✅ Done (PRs #59, #61, #62, #64, #65); superseded by Phase 11 |
-| 11 — Empresa v2 | US-16 Company cash book: the competência is the invoice month, derived entries on their due dates, company Lançamentos and Visão geral, the account balance, personal receitas kept in step | 📝 Planned (wave 1, the spec, is next) |
+| 11 — Empresa v2 | US-16 Company cash book: the competência is the invoice month, derived entries on their due dates, company Lançamentos and Visão geral, the account balance, personal receitas kept in step | 📝 In progress (wave 1, the spec, is written; wave 2, domain and i18n, is next) |
 | Project site | Public site for contributors and self-hosters in `apps/site`, deployed to GitHub Pages at https://matheus-ferreira1.github.io/livro-caixa/ | ✅ Built (PR #37); live once Pages is enabled |
 
 ## What comes next
 
-**Phase 11 — Empresa v2 (US-16) is planned, and its wave 1 (the US-16 spec with the exact copy) is next.** It replaces the US-15 company area, which a live instance showed to be stuck once generated, a month off from the accountant's competência, and blind to the company account. See [Phase 11](#phase-11--empresa-v2-company-cash-book-us-16-planned). Phase 10 (US-15) is done (PRs #59, #61, #62, #64, #65). What else is left:
+**Phase 11 — Empresa v2 (US-16) is in progress: wave 1 (the US-16 spec with the exact copy, in `docs/user-stories.md`) is written, and wave 2 (domain and i18n, tasks D1 and D2) is next.** It replaces the US-15 company area, which a live instance showed to be stuck once generated, a month off from the accountant's competência, and blind to the company account. See [Phase 11](#phase-11--empresa-v2-company-cash-book-us-16-in-progress-wave-1-done). Phase 10 (US-15) is done (PRs #59, #61, #62, #64, #65). What else is left:
 
 - **Follow-ups of the company area (US-15)**, none of them blocking:
   - reopening or regenerating a generated competência is out of scope (generating again is 409); Phase 11 replaces generation with the sync
@@ -531,7 +531,7 @@ The design has no phone drawing beyond stacking, so everything here was decided 
 
 ## Roadmap
 
-### Phase 11 — Empresa v2: company cash book (US-16) (planned)
+### Phase 11 — Empresa v2: company cash book (US-16) (in progress, wave 1 done)
 
 **Why.** Using US-15 on a live instance showed three gaps. First, a generated competência could not be undone: deleting the generated receitas left `generated_at` set, with no way back. Second, the app's competência was the service month, while the accountant and the Simples Nacional use the month the invoice is issued (the PA), so the default receipt date fell a month late. Third, there was no view of the company account: what came in, what is due on which day, and what is free to move to the personal account. US-16 replaces US-15. The owner chose to start the company data from scratch: the migration drops the US-15 month and revenue tables and keeps the settings.
 
@@ -553,6 +553,19 @@ The design has no phone drawing beyond stacking, so everything here was decided 
 | Left out | A safety-reserve target and a CSV export for the accountant |
 | Existing data | Start from scratch: drop the US-15 month and revenue data and keep the settings |
 | Navigation | One "Empresa" nav item with tabs, each its own route: Visão geral, Lançamentos, Competência |
+
+**Wave 1 decisions (S1, the US-16 spec).**
+
+- Lançamentos in month mode lists entries by their **date** (the cash view); the Competência tab groups by competência `month`. A despesa or aporte takes the month of its date.
+- Defaults chosen: pró-labore day 5, honorários day 10, dividends +2 days; days 1–31 are clamped to the month's end. Entries dated before the opening balance date are not counted in any balance.
+- Pró-labore: the user may type a value, and "Confirmar pró-labore" freezes what is shown; after that `PUT` can still correct it, and there is no unconfirm.
+- Free to transfer = current balance − reserved, where reserved is what received invoices charged (DAS shares and covered fixed costs) minus what was already paid for it, never below zero per competência. "A pagar no mês" excludes pró-labore and dividends (transfers to the personal account).
+- Review fixes (V1): same-date order is incoming before outgoing, then `created_at`, then id; a dividend's key is its invoice and it moves with it while pending; confirmed or adjusted derived entries never change (orphaned when the invoice is deleted); `reserved` is a formula over competências; "Próximos vencimentos" is relative to today and the chart ends at the viewed month; the Fator R target line falls back to the projection.
+- Orchestrator decision: honorários and dividends that fall on a weekend move to the next business day, like the pró-labore (INSS and IRRF to the previous one).
+- A derived entry deleted by the user is kept as `dismissed`; a confirmed derived entry is never recomputed and shows "Valor calculado". Unconfirming a company entry returns its personal receita to pending only if the propagation confirmed it and it is unchanged; a confirmed DAS that the plan later raises gets one pending "DAS complementar" entry for the difference.
+- Added endpoints beyond the plan's sketch: `POST /api/company/entries/:id/personal` ("Recriar na PF") and the extra fields of the months response (`firstMonth`, `lastMonth`, `entries`). The competência tab is bounded by the first and the last competência.
+- The owner's example checks out except March: 2.170,90 needs a fourth invoice of 7.753,20 in March; with three invoices the formula gives 0 and the minimum 1.621,00 applies. The spec states both.
+- The DAS weekend rule stays open (`DAS_WEEKEND_RULE = 'previous'`); the Competência result card carries a note that the app does not check the IR exemption on dividends.
 
 **Model.**
 
@@ -584,7 +597,7 @@ The design has no phone drawing beyond stacking, so everything here was decided 
   - A projected balance below zero is flagged.
 - **When the sync runs**: after every company write (an entry, the competência values, the settings), on the changed month and every later month that still has pending entries not adjusted by hand. That includes months whose pró-labore is confirmed, since on a cash basis a later invoice's dividends depend on the fixed costs carried over from earlier months. `POST /api/company/sync { today }` runs when the area opens and creates the competências from the first one up to today's month or the last invoice's month, whichever is later. It is idempotent, and the client supplies "today", as everywhere else.
 
-**Screens (copy to be written in US-16, pt-BR and en, before any code).**
+**Screens.** _Superseded by US-16, which has the final screens and copy._ The planning notes follow.
 
 - **Visão geral** (`/empresa`), built on US-09:
   - month navigation
@@ -615,23 +628,23 @@ The design has no phone drawing beyond stacking, so everything here was decided 
 - `company_settings` gains `opening_balance_cents`, `opening_balance_date`, `pro_labore_day`, `accounting_day` and `dividends_delay_days`.
 - `company_months` is recreated as `(month PK, das_rate_bps, accounting_cents, pro_labore_cents, pro_labore_confirmed, irrf_cents)`.
 - `company_revenues` is dropped.
-- `company_entries(id, kind, month, date, issue_date NULL, value_cents > 0, description, category_id NULL, confirmed, derived, revenue_id NULL, adjusted, dismissed, personal_transaction_id NULL REFERENCES transactions ON DELETE SET NULL, personal_synced_cents NULL, personal_synced_date NULL, created_at)`, with a partial unique index `(month, kind, COALESCE(revenue_id, ''))` where `derived = 1` (SQLite treats NULLs in a plain `UNIQUE` as distinct, so a plain index would allow two `das` rows). An orphaned confirmed dividend keeps its `revenue_id`, with no FK to the invoice, so its key stays unique. Plain indexes on `month`, `date` and `kind`.
+- `company_entries(id TEXT, kind, month, date, issue_date NULL, value_cents > 0, description, category_id NULL, confirmed, derived, revenue_id NULL, adjusted, dismissed, complement, personal_transaction_id NULL REFERENCES transactions ON DELETE SET NULL, personal_synced_cents NULL, personal_synced_date NULL, personal_confirmed_by_sync DEFAULT 0, created_at)`, with two partial unique indexes: `(month, kind, complement) WHERE derived = 1 AND kind <> 'dividendos'` and `(revenue_id) WHERE derived = 1 AND kind = 'dividendos'` (a dividend follows its invoice's competência; `complement` flags a complementary DAS; SQLite treats NULLs in a plain `UNIQUE` as distinct). Ids are TEXT UUIDs. An orphaned confirmed dividend keeps its `revenue_id`, with no FK to the invoice, so its key stays unique. Plain indexes on `month`, `date` and `kind`.
 - `company_categories(id, name, color)`.
 
-**API (sketch; final in US-16).**
+**API (sketch).** _Superseded by US-16, which has the final contract._
 
 - `GET/PUT /api/company/settings` (extended)
 - `POST /api/company/sync`
 - `GET /api/company/overview?month=&today=`
 - `GET /api/company/entries` (month or all, filters, sort, page), `POST`, `PUT`, `DELETE /api/company/entries/:id`, `PATCH /api/company/entries/:id/confirmed`
 - `GET/PUT /api/company/months/:month`, `POST /api/company/months/:month/confirm-pro-labore`, `POST /api/company/months/:month/recalculate`
-- `GET/POST/PUT/DELETE /api/company/categories`
+- `GET/POST/PATCH/DELETE /api/company/categories`, plus `POST /api/company/entries/:id/personal` ("Recriar na PF")
 
 **Execution plan.** The waves are as in Phase 10, each wave is its own PR, and the owner approves before the next wave.
 
 | ID | Task | Area | Depends on | Wave |
 |---|---|---|---|---|
-| S1 | US-16 spec with the exact pt-BR and en copy, API contract and schema; US-15 marked superseded | `docs/` | — | 1 |
+| S1 ✅ | US-16 spec with the exact pt-BR and en copy, API contract and schema; US-15 marked superseded | `docs/` | — | 1 |
 | D1 | Domain, test first: due dates (business-day rules), planner with per-invoice dividends and DAS allocation, legal Fator R with the start-of-activity rule, reconciliation, balance projection and free to transfer | `packages/domain/src/company/` | S1 | 2 |
 | D2 | i18n keys for US-16 (pt-BR and en); old US-15 keys removed | `packages/domain/src/i18n/` | S1 | 2 |
 | A1 | Migration `008_company_ledger`, repositories, the sync use case (one transaction per write), entry/month/category use cases, routes, integration tests | `apps/api/` | D1, D2 | 3 |
@@ -644,7 +657,7 @@ The design has no phone drawing beyond stacking, so everything here was decided 
 
 **After the deploy (owner).** The migration drops the November and December company data, but not the receitas US-15 already generated in the personal ledger. Delete those receitas in Lançamentos before re-entering November and December, or the new sync will add duplicates. Then confirm what was already paid: the November pró-labore and its INSS, and the December dividends.
 
-**Open points for S1.**
+**Open points for S1.** _Superseded by US-16's "Open points"; the DAS weekend rule stays open._
 
 - Check the DAS weekend rule (previous or next business day).
 - Dividends are free of IR in the Simples only up to the presumed profit, unless the accountant keeps full bookkeeping. The app does not check this, and its copy must not say that dividends are tax-free.
