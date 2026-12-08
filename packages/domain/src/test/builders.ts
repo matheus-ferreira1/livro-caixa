@@ -1,4 +1,5 @@
 import type { CompanyMonth, CompanyRevenue, CompanySettings } from '../company/company';
+import type { CompanyEntry, CompanyLedgerMonth, CompanyLedgerSettings } from '../company/ledger';
 import type { Transaction } from '../transactions/transaction';
 import type { AutoAsset, ManualAsset, Snapshot } from '../wealth/asset';
 
@@ -107,4 +108,79 @@ export function aCompanyRevenue(overrides: Partial<CompanyRevenue> = {}): Compan
     description: '',
     ...overrides,
   };
+}
+
+/** Test-data builder: the acceptance example's settings (US-16): minimum 1.621,00, 6% DAS, 159,00 fee, days 3 / 10 / +2. */
+export function aLedgerSettings(overrides: Partial<CompanyLedgerSettings> = {}): CompanyLedgerSettings {
+  return {
+    ...aCompanySettings({ minimumWageCents: 162_100, accountingCents: 15_900 }),
+    openingBalanceCents: 0,
+    openingBalanceDate: null,
+    proLaboreDay: 3,
+    accountingDay: 10,
+    dividendsDelayDays: 2,
+    ...overrides,
+  };
+}
+
+/** Test-data builder: a stored competência with the example's rate, fee and minimum pró-labore. */
+export function aLedgerMonth(overrides: Partial<CompanyLedgerMonth> = {}): CompanyLedgerMonth {
+  return {
+    month: '2026-11',
+    dasRateBps: 600,
+    accountingCents: 15_900,
+    proLaboreCents: 162_100,
+    proLaboreConfirmed: false,
+    irrfCents: 0,
+    ...overrides,
+  };
+}
+
+let entrySequence = 0;
+
+/** Test-data builder: a confirmed manual despesa; ids and creation times grow with each call. */
+export function aCompanyEntry(overrides: Partial<CompanyEntry> = {}): CompanyEntry {
+  entrySequence += 1;
+  return {
+    id: `e${String(entrySequence).padStart(4, '0')}`,
+    kind: 'despesa',
+    month: '2026-12',
+    date: '2026-12-10',
+    issueDate: null,
+    valueCents: 10_000,
+    description: 'Lançamento',
+    categoryId: 'cc-outros',
+    confirmed: false,
+    derived: false,
+    complement: false,
+    revenueId: null,
+    adjusted: false,
+    dismissed: false,
+    personalTransactionId: null,
+    personalSyncedCents: null,
+    personalSyncedDate: null,
+    personalConfirmedBySync: false,
+    createdAt: entrySequence,
+    ...overrides,
+  };
+}
+
+/** Test-data builder: a faturamento whose competência follows its issue date. */
+export function anInvoice(overrides: Partial<CompanyEntry> & { issueDate?: string } = {}): CompanyEntry {
+  const issueDate = overrides.issueDate ?? '2026-12-01';
+  return aCompanyEntry({
+    kind: 'faturamento',
+    issueDate,
+    date: issueDate,
+    month: issueDate.slice(0, 7),
+    valueCents: 775_320,
+    description: '',
+    categoryId: null,
+    ...overrides,
+  });
+}
+
+/** Test-data builder: a derived entry of one competência. */
+export function aDerivedEntry(overrides: Partial<CompanyEntry> = {}): CompanyEntry {
+  return aCompanyEntry({ kind: 'das', derived: true, categoryId: null, ...overrides });
 }
