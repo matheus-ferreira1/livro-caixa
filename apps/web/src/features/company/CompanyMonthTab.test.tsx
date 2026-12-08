@@ -1,4 +1,4 @@
-import type { CompanyLedgerMonthResponse } from '@livro-caixa/domain';
+import { MAX_MONTHS_AHEAD, shiftMonth, type CompanyLedgerMonthResponse } from '@livro-caixa/domain';
 import { screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, test } from 'vitest';
 import { mockApi, renderRoutes } from '@/test/render';
@@ -15,6 +15,9 @@ function setup(initial: CompanyLedgerMonthResponse = aCompanyMonth(), search = '
     const body = init.body ? JSON.parse(String(init.body)) : undefined;
     if (url === '/api/company/settings') return { status: 200, body: aCompanySettings() };
     if (url === `/api/company/months/${THIS_MONTH}` && method === 'GET') return { status: 200, body: month };
+    if (url === `/api/company/months/${shiftMonth(THIS_MONTH, MAX_MONTHS_AHEAD)}` && method === 'GET') {
+      return { status: 200, body: { ...month, month: shiftMonth(THIS_MONTH, MAX_MONTHS_AHEAD) } };
+    }
     if (url.startsWith('/api/transactions')) return { status: 200, body: { items: [] } };
     if (method === 'GET') return undefined;
     writes.push({ method, url, body });
@@ -55,6 +58,11 @@ const confirmedMonth = (overrides: Partial<CompanyLedgerMonthResponse['values']>
   });
 
 describe('Competência tab', () => {
+  test('shows the last month the API accepts when the URL asks for one past the horizon', async () => {
+    setup(aCompanyMonth(), `?mes=${shiftMonth(THIS_MONTH, MAX_MONTHS_AHEAD + 6)}`);
+    expect(await screen.findByLabelText('Pró-labore bruto')).toBeInTheDocument();
+  });
+
   test('prefills the pró-labore with the suggestion and explains it', async () => {
     setup();
     expect(await screen.findByLabelText('Pró-labore bruto')).toHaveValue('1621,00');
