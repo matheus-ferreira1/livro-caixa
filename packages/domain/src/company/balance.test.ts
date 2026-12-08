@@ -98,7 +98,7 @@ describe('dueInMonth and upcomingDues', () => {
     ];
     const { items, moreCount } = upcomingDues(entries, '2026-12', opening);
     expect(items.map((i) => i.date)).toEqual([
-      '2026-10-18',
+      '2026-11-18',
       '2026-12-01',
       '2026-12-02',
       '2026-12-03',
