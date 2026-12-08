@@ -196,15 +196,21 @@ describe('validateGenerate', () => {
   });
 
   test('refuses while the company is disabled', () => {
-    expect(validateGenerate({ ...ready, settings: aCompanySettings({ enabled: false }) })).toBe('company.disabled');
+    expect(validateGenerate({ ...ready, settings: aCompanySettings({ enabled: false }) })).toBe(
+      'company.disabled',
+    );
   });
 
   test('refuses a month before the first competência', () => {
-    expect(validateGenerate({ ...ready, month: aCompanyMonth({ month: '2026-10' }) })).toBe('company.monthBeforeFirst');
+    expect(validateGenerate({ ...ready, month: aCompanyMonth({ month: '2026-10' }) })).toBe(
+      'company.monthBeforeFirst',
+    );
   });
 
   test('refuses a month already generated', () => {
-    expect(validateGenerate({ ...ready, month: aCompanyMonth({ generatedAt: 1 }) })).toBe('company.alreadyGenerated');
+    expect(validateGenerate({ ...ready, month: aCompanyMonth({ generatedAt: 1 }) })).toBe(
+      'company.alreadyGenerated',
+    );
   });
 
   test('refuses a missing or non-income category', () => {
@@ -213,7 +219,9 @@ describe('validateGenerate', () => {
   });
 
   test('refuses when both values are zero', () => {
-    expect(validateGenerate({ ...ready, netProLaboreCents: 0, dividendsCents: 0 })).toBe('company.nothingToGenerate');
+    expect(validateGenerate({ ...ready, netProLaboreCents: 0, dividendsCents: 0 })).toBe(
+      'company.nothingToGenerate',
+    );
   });
 
   test('accepts when only the dividends are above zero', () => {

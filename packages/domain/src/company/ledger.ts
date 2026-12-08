@@ -91,7 +91,9 @@ export interface CompanyLedgerMonth {
 }
 
 /** The date balances start at; without a first competência nothing is counted before the beginning of time. */
-export const openingDateOf = (settings: Pick<CompanyLedgerSettings, 'openingBalanceDate' | 'firstMonth'>): IsoDate =>
+export const openingDateOf = (
+  settings: Pick<CompanyLedgerSettings, 'openingBalanceDate' | 'firstMonth'>,
+): IsoDate =>
   settings.openingBalanceDate ?? (settings.firstMonth ? `${settings.firstMonth}-01` : '0000-01-01');
 
 export const signedEntryCents = (entry: Pick<CompanyEntry, 'kind' | 'valueCents'>): Cents =>

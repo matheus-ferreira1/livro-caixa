@@ -10,7 +10,10 @@ export interface CostMonth {
   fixedCostsCents: Cents;
 }
 
-export type AllocationInvoice = Pick<CompanyEntry, 'id' | 'kind' | 'month' | 'date' | 'valueCents' | 'createdAt'>;
+export type AllocationInvoice = Pick<
+  CompanyEntry,
+  'id' | 'kind' | 'month' | 'date' | 'valueCents' | 'createdAt'
+>;
 
 export interface AllocatedInvoice {
   id: string;

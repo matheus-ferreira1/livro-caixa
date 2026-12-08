@@ -9,12 +9,17 @@ export interface DerivedDescriptionSpec {
   month: MonthKey;
 }
 
-export function derivedDescription({ kind, complement, month }: DerivedDescriptionSpec, t: Translate): string {
+export function derivedDescription(
+  { kind, complement, month }: DerivedDescriptionSpec,
+  t: Translate,
+): string {
   const name = monthName(month, t);
   const year = month.slice(0, 4);
   switch (kind) {
     case 'das':
-      return complement ? t('companyLedger.derived.dasComplement', name, year) : t('companyLedger.derived.das', name, year);
+      return complement
+        ? t('companyLedger.derived.dasComplement', name, year)
+        : t('companyLedger.derived.das', name, year);
     case 'inss':
       return t('companyLedger.derived.inss', name, year);
     case 'irrf':
@@ -27,4 +32,3 @@ export function derivedDescription({ kind, complement, month }: DerivedDescripti
       return t('company.dividendsEntry', name, year);
   }
 }
-

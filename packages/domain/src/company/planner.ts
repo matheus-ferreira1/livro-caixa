@@ -1,6 +1,11 @@
 import { monthOf, shiftMonth, type IsoDate, type MonthKey } from '../dates/dates';
 import type { Cents } from '../money/money';
-import { allocateCashBasis, type AllocatedInvoice, type CashAllocation, type CostMonth } from './cash-allocation';
+import {
+  allocateCashBasis,
+  type AllocatedInvoice,
+  type CashAllocation,
+  type CostMonth,
+} from './cash-allocation';
 import type { DerivedDescriptionSpec } from './derived-description';
 import {
   accountingDueDate,
@@ -156,7 +161,7 @@ function resolveMonths(
   return resolved;
 }
 
-const planned = (
+export const makePlannedEntry = (
   entry: Omit<PlannedEntry, 'key' | 'description' | 'complement' | 'revenueId'> &
     Partial<Pick<PlannedEntry, 'complement' | 'revenueId'>>,
 ): PlannedEntry => {
@@ -242,7 +247,7 @@ export function planLedger(input: PlanInput): LedgerPlan {
   const entries: PlannedEntry[] = [
     ...months.flatMap((plannedMonth) => entriesOf(plannedMonth, settings)),
     ...allocation.invoices.map((invoice) =>
-      planned({
+      makePlannedEntry({
         kind: 'dividendos',
         month: invoice.month,
         date: dividendDueDate(invoice.date, settings.dividendsDelayDays),
@@ -258,16 +263,21 @@ export function planLedger(input: PlanInput): LedgerPlan {
 function entriesOf(month: PlannedMonth, settings: CompanyLedgerSettings): PlannedEntry[] {
   const key = month.month;
   return [
-    planned({ kind: 'das', month: key, date: dasDueDate(key), valueCents: month.dasCents }),
-    planned({ kind: 'inss', month: key, date: inssDueDate(key), valueCents: month.inssCents }),
-    planned({ kind: 'irrf', month: key, date: irrfDueDate(key), valueCents: month.values.irrfCents }),
-    planned({
+    makePlannedEntry({ kind: 'das', month: key, date: dasDueDate(key), valueCents: month.dasCents }),
+    makePlannedEntry({ kind: 'inss', month: key, date: inssDueDate(key), valueCents: month.inssCents }),
+    makePlannedEntry({
+      kind: 'irrf',
+      month: key,
+      date: irrfDueDate(key),
+      valueCents: month.values.irrfCents,
+    }),
+    makePlannedEntry({
       kind: 'honorarios',
       month: key,
       date: accountingDueDate(key, settings.accountingDay),
       valueCents: month.values.accountingCents,
     }),
-    planned({
+    makePlannedEntry({
       kind: 'pro_labore',
       month: key,
       date: proLaboreDueDate(key, settings.proLaboreDay),
