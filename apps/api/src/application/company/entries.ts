@@ -5,6 +5,7 @@ import {
   monthOf,
   openingDateOf,
   validateDerivedEntryInput,
+  MAX_MONTH_REVENUE_CENTS,
   validateEntryDeletion,
   validateEntryInput,
   type CompanyEntry,
@@ -50,10 +51,28 @@ function findVisibleEntry(
   return entry;
 }
 
+/** The DAS is revenue times a rate, so a competência's total is capped across all of its faturamentos. */
+function assertRevenueWithinCap(
+  company: CompanyRepository,
+  month: string,
+  valueCents: number,
+  ownId: string | null,
+  translate: TranslateProvider,
+): void {
+  const others = company
+    .listEntries()
+    .filter((entry) => entry.kind === 'faturamento' && entry.month === month && entry.id !== ownId)
+    .reduce((sum, entry) => sum + entry.valueCents, 0);
+  if (others + valueCents > MAX_MONTH_REVENUE_CENTS) {
+    throw new ApplicationError('validation_error', translate()('company.invalidValue'));
+  }
+}
+
 function validatedManualFields(
   { company, translate, clock }: CompanyWriteDependencies,
   kind: ManualEntryKind,
   request: Omit<CompanyEntryUpdate, 'kind'>,
+  ownId: string | null,
 ) {
   const settings = company.getSettings();
   const fields = {
@@ -72,10 +91,9 @@ function validatedManualFields(
   if (problem) throw refusal(problem, translate);
   assertWithinHorizon(monthOf(fields.date), clock, translate);
   if (fields.issueDate !== null) assertWithinHorizon(monthOf(fields.issueDate), clock, translate);
-  return {
-    ...fields,
-    month: monthOf(kind === 'faturamento' ? (fields.issueDate ?? '') : fields.date),
-  };
+  const month = monthOf(kind === 'faturamento' ? (fields.issueDate ?? '') : fields.date);
+  if (kind === 'faturamento') assertRevenueWithinCap(company, month, fields.valueCents, ownId, translate);
+  return { ...fields, month };
 }
 
 export class CreateCompanyEntry {
@@ -88,7 +106,7 @@ export class CreateCompanyEntry {
   execute(request: CompanyEntryRequest): CompanyEntryResponse {
     const { company, unitOfWork, sync } = this.deps;
     return unitOfWork.run(() => {
-      const fields = validatedManualFields(this.deps, request.kind, request);
+      const fields = validatedManualFields(this.deps, request.kind, request, null);
       const entry: CompanyEntry = {
         ...fields,
         id: this.newId(),
@@ -155,7 +173,7 @@ export class UpdateCompanyEntry {
     const kind = entry.kind as ManualEntryKind;
     return {
       ...entry,
-      ...validatedManualFields(this.deps, kind, request),
+      ...validatedManualFields(this.deps, kind, request, entry.id),
       confirmed: request.confirmed ?? entry.confirmed,
     };
   }

@@ -378,3 +378,45 @@ describe('GET /api/company/entries', () => {
     expect((await listEntries(agent)).some((entry) => entry.id === das.id)).toBe(false);
   });
 });
+
+describe('the month revenue cap', () => {
+  const CAP_MESSAGE = 'Informe um valor válido.';
+  const NEAR_MAX = 100_000_000_000;
+
+  async function fillMonth(agent: Agent, count: number): Promise<void> {
+    for (let index = 0; index < count; index += 1) {
+      await agent
+        .post('/api/company/entries')
+        .send(invoice('2026-12-01', { valueCents: NEAR_MAX }))
+        .expect(201);
+    }
+  }
+
+  test('refuses a faturamento that takes the month past what keeps the DAS exact', async () => {
+    const { agent } = await withCompany();
+    await fillMonth(agent, 9);
+
+    const { status, body } = await agent
+      .post('/api/company/entries')
+      .send(invoice('2026-12-20', { valueCents: NEAR_MAX }));
+
+    expect(status).toBe(400);
+    expect(body.error.message).toBe(CAP_MESSAGE);
+  });
+
+  test('counts only the issue month, and refuses an edit that raises the total past the cap', async () => {
+    const { agent } = await withCompany();
+    await fillMonth(agent, 9);
+    await agent.post('/api/company/entries').send(invoice('2027-01-02', { valueCents: NEAR_MAX })).expect(201);
+    const small = await agent
+      .post('/api/company/entries')
+      .send(invoice('2026-12-05', { valueCents: 1_000 }))
+      .expect(201);
+
+    const { status } = await agent
+      .put(`/api/company/entries/${small.body.entry.id}`)
+      .send(invoice('2026-12-05', { valueCents: NEAR_MAX }));
+
+    expect(status).toBe(400);
+  });
+});

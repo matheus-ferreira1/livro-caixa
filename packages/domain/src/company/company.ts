@@ -20,3 +20,9 @@ export interface CompanySettings {
 export const MIN_INITIAL_MONTHS = 0;
 export const MAX_INITIAL_MONTHS = 12;
 export const MAX_DAS_RATE_BPS = 10_000;
+
+/**
+ * The most revenue a competência may hold. The DAS multiplies the total by a rate of up to
+ * MAX_DAS_RATE_BPS, and that product has to stay a safe integer for the cents to stay exact.
+ */
+export const MAX_MONTH_REVENUE_CENTS = Math.floor(Number.MAX_SAFE_INTEGER / MAX_DAS_RATE_BPS);
