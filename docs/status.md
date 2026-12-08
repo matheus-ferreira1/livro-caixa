@@ -26,7 +26,7 @@ _Last updated: 2026-12-07, after Phase 11 (Empresa v2, US-16) was planned with t
 **Phase 11 — Empresa v2 (US-16) is planned, and its wave 1 (the US-16 spec with the exact copy) is next.** It replaces the US-15 company area, which a live instance showed to be stuck once generated, a month off from the accountant's competência, and blind to the company account. See [Phase 11](#phase-11--empresa-v2-company-cash-book-us-16-planned). Phase 10 (US-15) is done (PRs #59, #61, #62, #64, #65). What else is left:
 
 - **Follow-ups of the company area (US-15)**, none of them blocking:
-  - reopening or regenerating a generated competência is out of scope (generating again is 409)
+  - reopening or regenerating a generated competência is out of scope (generating again is 409); Phase 11 replaces generation with the sync
   - on `/empresa`, `RevenueCard` moves focus after a delete through a per-call `mutate` `onSuccess`, which TanStack skips if the row unmounts first; moving the focus into the parent is sturdier
   - `mergeUntouched` keeps a typed value the server normalized (e.g. "6," shown while the stored value is "6,00") until the user edits it again
   - money inputs are prefilled without a thousands separator (`money.toInput`, app-wide, like every other money field)
@@ -535,7 +535,7 @@ The design has no phone drawing beyond stacking, so everything here was decided 
 
 **Why.** Using US-15 on a live instance showed three gaps. First, a generated competência could not be undone: deleting the generated receitas left `generated_at` set, with no way back. Second, the app's competência was the service month, while the accountant and the Simples Nacional use the month the invoice is issued (the PA), so the default receipt date fell a month late. Third, there was no view of the company account: what came in, what is due on which day, and what is free to move to the personal account. US-16 replaces US-15. The owner chose to start the company data from scratch: the migration drops the US-15 month and revenue tables and keeps the settings.
 
-**The flow it models (the owner's December 2026).** The November competência has no revenue: the accountant's payslip has the minimum pró-labore (1.621,00), and its INSS (178,31) is due on 20/12. On 01/12 an invoice of 7.753,20 is issued and received, so it belongs to the December competência. On 03/12 the net November pró-labore (1.442,69) and the December dividends (5.508,01 = 7.753,20 − DAS 465,19 − honorários 159,00 − gross pró-labore 1.621,00) go to the personal account. On 20/01 the December DAS (465,19) is due, together with the December INSS and honorários.
+**The flow it models (the owner's December 2026).** The November competência has no revenue: the accountant's payslip has the minimum pró-labore (1.621,00), and its INSS (178,31) is due on 20/12. On 01/12 an invoice of 7.753,20 is issued and received, so it belongs to the December competência. On 03/12 the net November pró-labore (1.442,69) and the December dividends (5.508,01 = 7.753,20 − DAS 465,19 − honorários 159,00 − gross pró-labore 1.621,00) go to the personal account. On 20/01 the December DAS (465,19) and the December INSS are due. The December honorários are due on their configured day of January.
 
 **Owner decisions (interview of 2026-12-07).**
 
@@ -566,7 +566,7 @@ The design has no phone drawing beyond stacking, so everything here was decided 
     - The fixed costs of competência C (its gross pró-labore and its honorários) are charged to invoices received from C+1 on, in date order.
     - What one invoice does not cover moves on to the next invoice.
     - For December: 7.753,20 − 465,19 − 159,00 (the November honorários) − 1.621,00 (the November pró-labore) = 5.508,01.
-  - Fixed costs still uncovered after the last invoice are shown as "a cobrir na próxima nota". They are flagged only when the projected balance would fall below zero before they are due; an aporte is the way out.
+  - Fixed costs still uncovered after the last invoice are shown as "a cobrir pela próxima nota". They are flagged only when the projected balance would fall below zero before they are due; an aporte is the way out.
 - **Reconciliation** (pure domain): compares the stored entries with the planned ones and returns what to create, update or remove.
   - Confirmed entries are never changed. When the plan differs from one, the entry shows the computed amount next to it.
   - An entry edited by hand is marked `adjusted` and leaves the sync until "Recalcular" is used.
@@ -582,7 +582,7 @@ The design has no phone drawing beyond stacking, so everything here was decided 
   - Free to transfer = the current balance − the pending costs already charged to invoices received (their DAS shares and the fixed costs they covered). Fixed costs no invoice has covered yet are shown apart, as "a cobrir pela próxima nota". Subtracting every pending outgoing entry would show the one-month float as a deficit every month, which is wrong on a cash basis.
   - The pró-labore payment day should fall after the usual receipt day. Otherwise the projected balance dips below zero between the payment and the invoice, and the flag shows it.
   - A projected balance below zero is flagged.
-- **When the sync runs**: after every company write (an entry, the competência values, the settings), on the changed month and every later month whose pró-labore is not confirmed. `POST /api/company/sync { today }` runs when the area opens and creates the competências from the first one up to today's month or the last invoice's month, whichever is later. It is idempotent, and the client supplies "today", as everywhere else.
+- **When the sync runs**: after every company write (an entry, the competência values, the settings), on the changed month and every later month that still has pending entries not adjusted by hand. That includes months whose pró-labore is confirmed, since on a cash basis a later invoice's dividends depend on the fixed costs carried over from earlier months. `POST /api/company/sync { today }` runs when the area opens and creates the competências from the first one up to today's month or the last invoice's month, whichever is later. It is idempotent, and the client supplies "today", as everywhere else.
 
 **Screens (copy to be written in US-16, pt-BR and en, before any code).**
 
@@ -615,7 +615,7 @@ The design has no phone drawing beyond stacking, so everything here was decided 
 - `company_settings` gains `opening_balance_cents`, `opening_balance_date`, `pro_labore_day`, `accounting_day` and `dividends_delay_days`.
 - `company_months` is recreated as `(month PK, das_rate_bps, accounting_cents, pro_labore_cents, pro_labore_confirmed, irrf_cents)`.
 - `company_revenues` is dropped.
-- `company_entries(id, kind, month, date, issue_date NULL, value_cents > 0, description, category_id NULL, confirmed, derived, revenue_id NULL, adjusted, dismissed, personal_transaction_id NULL REFERENCES transactions ON DELETE SET NULL, personal_synced_cents NULL, personal_synced_date NULL, created_at)`, with a partial unique index `(month, kind, COALESCE(revenue_id, ''))` where `derived = 1` (SQLite treats NULLs in a plain `UNIQUE` as distinct, so a plain index would allow two `das` rows). An orphaned confirmed dividend keeps its `revenue_id`, with no FK to the invoice, so its key stays unique and indexes on `month`, `date` and `kind`.
+- `company_entries(id, kind, month, date, issue_date NULL, value_cents > 0, description, category_id NULL, confirmed, derived, revenue_id NULL, adjusted, dismissed, personal_transaction_id NULL REFERENCES transactions ON DELETE SET NULL, personal_synced_cents NULL, personal_synced_date NULL, created_at)`, with a partial unique index `(month, kind, COALESCE(revenue_id, ''))` where `derived = 1` (SQLite treats NULLs in a plain `UNIQUE` as distinct, so a plain index would allow two `das` rows). An orphaned confirmed dividend keeps its `revenue_id`, with no FK to the invoice, so its key stays unique. Plain indexes on `month`, `date` and `kind`.
 - `company_categories(id, name, color)`.
 
 **API (sketch; final in US-16).**
