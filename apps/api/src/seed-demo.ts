@@ -1,5 +1,6 @@
 /**
- * Loads the design prototype's sample ledger (Nov 2025 – Oct 2026) for development.
+ * Loads the design prototype's sample ledger (Nov 2025 – Oct 2026), a portfolio and a company that ran over the
+ * same year, for development.
  * Usage: bun run seed:demo   (refuses to touch a database that already has entries)
  */
 import {
@@ -18,6 +19,7 @@ import {
 } from '@livro-caixa/domain';
 import { bootstrap } from './bootstrap';
 import { loadConfig } from './config';
+import { seedDemoCompany } from './seed-demo-company';
 
 const reais = (value: number) => Math.round(value * 100);
 
@@ -346,6 +348,8 @@ if (ledgerIsEmpty) {
   const rows = [...history(), ...OCTOBER, ...cleanerVisits()];
   for (const row of rows) container.transactions.insert(row);
   console.info(`Loaded ${rows.length} demo entries.`);
+  // Only next to the demo ledger: the company writes pró-labore and dividend receitas into the personal ledger.
+  if (seedDemoCompany(container)) console.info('Loaded the demo company.');
 }
 if (portfolioIsEmpty) {
   for (const asset of ASSETS) container.assets.insert(asset);

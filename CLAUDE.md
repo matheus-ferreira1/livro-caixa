@@ -51,7 +51,7 @@ Read these when the task needs them; they are not loaded automatically.
 ```bash
 bun install
 bun run dev            # api on :3000 and web on :5173 (proxying /api)
-bun run seed:demo      # loads the prototype's sample ledger (Nov 2025 – Oct 2026) and portfolio (assets and 12 closings) into a dev database, each only if it is empty
+bun run seed:demo      # loads the prototype's sample ledger (Nov 2025 – Oct 2026), portfolio (assets and 12 closings) and, with the ledger, a company over the same year, into a dev database, each only if it is empty
 bun run test           # all unit + integration tests
 bun run test:e2e       # Playwright: builds the SPA and serves it from the API on :4173 with an in-memory DB
 bun run lint
