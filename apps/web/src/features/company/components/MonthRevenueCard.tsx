@@ -48,8 +48,8 @@ function RevenueRow({
   }
 
   return (
-    <li className="flex items-center gap-2 border-b border-divider py-2.5 last:border-b-0">
-      <div className="flex min-w-0 flex-1 flex-col">
+    <li className="flex flex-wrap items-center gap-x-2 gap-y-1 border-b border-divider py-2.5 last:border-b-0">
+      <div className="flex min-w-0 flex-[1_1_100%] flex-col sm:flex-[1_1_0%]">
         <span className="truncate font-semibold">{label}</span>
         <span className="text-[13px] text-muted-foreground">
           {t(

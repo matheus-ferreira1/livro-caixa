@@ -11,7 +11,7 @@ import type { EntryRowView } from './view-model';
  * Below that each entry stacks into three lines: description and value, date and kind, then status and actions.
  */
 const GRID =
-  'grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 px-4 md:grid-cols-[76px_minmax(220px,1fr)_150px_96px_136px_140px_92px] md:gap-3 md:px-5';
+  'grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 px-4 md:grid-cols-[76px_minmax(220px,1fr)_170px_96px_136px_140px_92px] md:gap-3 md:px-5';
 
 const STACKED = {
   description: '[grid-area:1/1/2/3] md:[grid-area:auto]',
@@ -200,7 +200,7 @@ function EntryRow({
         <span
           className={cn(
             STACKED.kind,
-            'justify-self-start rounded-full px-2.5 py-[3px] text-[13px] font-semibold max-md:bg-transparent!',
+            'justify-self-start rounded-full px-2.5 py-[3px] text-[13px] font-semibold whitespace-nowrap max-md:bg-transparent!',
             row.kindText,
             row.kindBg,
           )}
