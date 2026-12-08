@@ -229,6 +229,7 @@ Migrations are append-only and tracked in `schema_migrations`.
 - `008_company_ledger`:
   - `company_settings` gains `opening_balance_cents`, `opening_balance_date`, `pro_labore_day`, `accounting_day` and `dividends_delay_days`
   - `company_months` is recreated as `(month PK, das_rate_bps, accounting_cents, pro_labore_cents, pro_labore_confirmed, irrf_cents)`; `company_revenues` is dropped
+  - `company_legacy_generated(month PK)` keeps the months whose personal receitas US-15 generated (`generated_at` not null), so the sync does not send them to the personal ledger again
   - `company_entries(id TEXT, kind, month, date, issue_date, value_cents > 0, description, category_id, confirmed, derived, revenue_id, adjusted, dismissed, complement, personal_transaction_id REFERENCES transactions ON DELETE SET NULL, personal_synced_cents, personal_synced_date, personal_confirmed_by_sync, created_at)`, with two partial unique indexes: one per competência and kind (a complementary DAS has its own key) and one per invoice for dividends
   - `company_categories(id, name, color)`, seeded by the first enable rather than by the migration
 
@@ -271,9 +272,9 @@ Migrations are append-only and tracked in `schema_migrations`.
 
 | Suite | Count | Command |
 |---|---|---|
-| Domain unit | 618 | `bun run --filter '@livro-caixa/domain' test` |
-| API integration | 458 | `bun run --filter '@livro-caixa/api' test` |
-| Web component | 554 in 37 files (of them 80 check that no component uses a raw color and 59 check token contrast in both themes) | `bun run --filter '@livro-caixa/web' test` |
+| Domain unit | 619 | `bun run --filter '@livro-caixa/domain' test` |
+| API integration | 465 | `bun run --filter '@livro-caixa/api' test` |
+| Web component | 555 in 37 files (of them 80 check that no component uses a raw color and 59 check token contrast in both themes) | `bun run --filter '@livro-caixa/web' test` |
 | Project site | 28: every screenshot with a dark version chosen before any light source, and the hero's phone source with its dark twin first; the page (one h1, landmarks and skip link, every in-page anchor has a target, external links only to the repository or brapi, the quick-start commands equal the README's across its steps, every copy button named for what it copies, no copy target with a prompting or long-running command before another command, the hero's phone image, every image sized and present, every picture source present, screenshots described and lazy below the hero, no external script, style or font, meta and absolute Open Graph image, the app's favicon unchanged, no hyphen before `R$`), the color themes (WCAG contrast for every drawn pair in light and dark, the ink band and mint unchanged in dark, `color-scheme`, no fixed white, no surface painted with ink) and the copy button (hidden without the clipboard API, copies, reports a failure) | `bun run --filter '@livro-caixa/site' test` |
 | E2E | 21 tests: the theme (a dark system from the first paint, on the sign-in page too; Claro kept across a reload while the system is dark, and back to Sistema) and language and currency (switch to English and USD, an amount typed and shown that way, the choice kept across a reload and the sign-in page in English) and the top navigation while scrolling (sticky at 1440px and 768px, the header as tall as its scroll padding at both, scrolling away at 844×390 and at 375px with the bottom bar kept) and the phone layout (every screen and the two table dialogs at 375px, with nothing scrolling sideways or cut off and the nav on one line) and a chart tooltip staying on the screen for every month and a toast staying above the nav bar at 700px and the entry form scrolling to its last option on a short screen and the portfolio (add an asset → first closing → waiting banner → remove the asset) and the ledger (login error → login → create → confirm → edit → Todos → register and delete an acerto → delete → logout) and recorrentes (create a recurring entry → next month's banner → review → generate) and the recurring review scrolling to its last row with 14 series at 1440px and 375px and recorrentes semanais (a Monday+Friday weekly entry → next month's banner with 8 occurrences → uncheck one date → generate 7) and the summary (create a pending split bill → Resumo in both modes → open the month) and the dashboard (land after sign-in → pending split bill in both modes → the viewed month's cell of the chart's balance strip → "Confirmar") | `bun run test:e2e` |
 
@@ -606,6 +607,7 @@ _In progress: waves 1–3 done, wave 4 (Visão geral) next._
 - Web: `/empresa` is a layout with a tab nav ("Seções da empresa", links with `aria-current`) and three child routes; `?mes` is carried across tabs; the area calls the sync once per visit and renders the tabs after it settles. The Visão geral tab is a placeholder until wave 4.
 - Lançamentos keeps its state in the URL (`mes`, `modo`, `tipo`, `status`, `busca`, `ordem`, `direcao`, `pagina`, `itens`); `novo=faturamento` and `editar=<id>` open the sheet from the Competência tab. "Recalcular" lives only on the Competência tab. Deleting a confirmed derived entry is refused in the client before the request.
 - US-15 leftovers removed: the old page, components and e2e spec, the US-15 domain types, validators and computations (`validateFirstMonthChange` and `validateSettings` stay), and 13 unused `company.*` keys.
+- Upgrade from US-15: migration 008 copies the months with `generated_at` into `company_legacy_generated(month PK)` before dropping `company_months`. A pró-labore or dividend the sync creates for one of those months starts detached from the personal ledger (no link, synced values set, like a receita the user deleted), so the receitas US-15 generated are not duplicated and "Recriar na PF" still works. A manual faturamento is refused (400 "Informe um valor válido.") when the issue month's faturamentos would total more than `MAX_MONTH_REVENUE_CENTS`; the server's horizon check gives one month of slack past UTC, and the web clamps `?mes` to the horizon.
 
 **Model.**
 
@@ -668,6 +670,7 @@ _In progress: waves 1–3 done, wave 4 (Visão geral) next._
 - `company_settings` gains `opening_balance_cents`, `opening_balance_date`, `pro_labore_day`, `accounting_day` and `dividends_delay_days`.
 - `company_months` is recreated as `(month PK, das_rate_bps, accounting_cents, pro_labore_cents, pro_labore_confirmed, irrf_cents)`.
 - `company_revenues` is dropped.
+- `company_legacy_generated(month PK)` is created from the `company_months` rows with `generated_at` not null before they are dropped.
 - `company_entries(id TEXT, kind, month, date, issue_date NULL, value_cents > 0, description, category_id NULL, confirmed, derived, revenue_id NULL, adjusted, dismissed, complement, personal_transaction_id NULL REFERENCES transactions ON DELETE SET NULL, personal_synced_cents NULL, personal_synced_date NULL, personal_confirmed_by_sync DEFAULT 0, created_at)`, with two partial unique indexes: `(month, kind, complement) WHERE derived = 1 AND kind <> 'dividendos'` and `(revenue_id) WHERE derived = 1 AND kind = 'dividendos'` (a dividend follows its invoice's competência; `complement` flags a complementary DAS; SQLite treats NULLs in a plain `UNIQUE` as distinct). Ids are TEXT UUIDs. An orphaned confirmed dividend keeps its `revenue_id`, with no FK to the invoice, so its key stays unique. Plain indexes on `month`, `date` and `kind`.
 - `company_categories(id, name, color)`.
 
@@ -695,7 +698,7 @@ _In progress: waves 1–3 done, wave 4 (Visão geral) next._
 | V1 | `test`, `lint`, `typecheck`, `build`; `code-review` at medium; UI at 1440px and 375px, light and dark; demo seed for the company; site screenshots if a captured screen changed | — | all | 5 |
 | T1 | Update this file and the user stories | `docs/` | V1 | 5 |
 
-**After the deploy (owner).** The migration drops the November and December company data, but not the receitas US-15 already generated in the personal ledger. Delete those receitas in Lançamentos before re-entering November and December, or the new sync will add duplicates. Then confirm what was already paid: the November pró-labore and its INSS, and the December dividends.
+**After the deploy (owner).** The migration drops the November and December company data, but the receitas US-15 already generated stay in the personal ledger, and their months are not sent to it again: the new pró-labore and dividend entries of those months start without a link, with "Recriar na PF" available. Re-enter the invoices, then confirm what was already paid: the November pró-labore and its INSS, and the December dividends.
 
 **Open points for S1.** _Superseded by US-16's "Open points"; the DAS weekend rule stays open._
 
