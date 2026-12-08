@@ -46,25 +46,25 @@ export function CashFlowCard({ view, emptyText }: { view: CashFlowView; emptyTex
                 <tr
                   key={row.id}
                   className={cn(
-                    'border-t border-divider max-md:grid max-md:grid-cols-[minmax(0,1fr)_auto] max-md:gap-x-3 max-md:px-5 max-md:py-2.5',
+                    'border-t border-divider max-md:flex max-md:flex-wrap max-md:items-baseline max-md:gap-x-3 max-md:gap-y-0.5 max-md:px-5 max-md:py-2.5',
                     row.negative && 'bg-expense-bg text-expense',
                   )}
                 >
-                  <td className="font-mono text-[13px] whitespace-nowrap max-md:col-start-1 max-md:row-start-2 max-md:text-muted-foreground md:px-5 md:py-2.5">
+                  <td className="font-mono text-[13px] whitespace-nowrap max-md:order-2 max-md:text-muted-foreground md:px-5 md:py-2.5">
                     {row.day}
                   </td>
-                  <td className="font-semibold max-md:col-start-1 max-md:row-start-1 max-md:break-words md:py-2.5 md:pr-3">
+                  <td className="font-semibold max-md:order-1 max-md:basis-full max-md:break-words md:py-2.5 md:pr-3">
                     {row.description}
                   </td>
                   <td
                     className={cn(
-                      'text-right font-mono text-sm font-semibold whitespace-nowrap max-md:col-start-2 max-md:row-start-1 md:py-2.5 md:pr-6',
+                      'text-right font-mono text-sm font-semibold whitespace-nowrap max-md:order-3 md:py-2.5 md:pr-6',
                       row.tone,
                     )}
                   >
                     {row.value}
                   </td>
-                  <td className="text-right font-mono text-sm whitespace-nowrap max-md:col-start-2 max-md:row-start-2 max-md:text-[13px] md:py-2.5 md:pr-5">
+                  <td className="text-right font-mono text-sm whitespace-nowrap max-md:order-4 max-md:ml-auto max-md:text-[13px] md:py-2.5 md:pr-5">
                     <span className="md:hidden">{t('companyLedger.columns.projectedBalance')}: </span>
                     {row.balance}
                     {row.negative && (
