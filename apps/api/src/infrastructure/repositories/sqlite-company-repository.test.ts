@@ -1,77 +1,138 @@
 import { describe, expect, test } from 'bun:test';
-import type { Category, CompanyMonth, CompanyRevenue, CompanySettings } from '@livro-caixa/domain';
+import { MONTHLY_RECURRENCE, type CompanyEntry, type Transaction } from '@livro-caixa/domain';
 import { openDatabase } from '../db/database';
+import { SqliteCompanyRepository, SqliteUnitOfWork } from './SqliteCompanyRepository';
 import { SqliteCategoryRepository } from './SqliteLedgerSetupRepositories';
-import { SqliteCompanyRepository } from './SqliteCompanyRepository';
 import { SqliteTransactionRepository } from './SqliteTransactionRepository';
 
-const MONTH = '2026-11';
-
-const revenue: CompanyRevenue = { id: 'r1', month: MONTH, valueCents: 100_000, description: 'NF 1' };
-
-const record: CompanyMonth = {
-  month: MONTH,
-  dasRateBps: 600,
-  accountingCents: 20_000,
-  proLaboreCents: 162_100,
-  irrfCents: 0,
-  receiptDate: '2026-12-01',
-  dasConfirmed: false,
-  inssConfirmed: false,
-  irrfConfirmed: false,
-  accountingConfirmed: false,
-  generatedAt: null,
-};
-
-function aRepository() {
+function build() {
   const db = openDatabase(':memory:');
-  const categories = new SqliteCategoryRepository(db);
   return {
-    repository: new SqliteCompanyRepository(db, new SqliteTransactionRepository(db), categories),
-    categories,
+    db,
+    company: new SqliteCompanyRepository(db, new SqliteCategoryRepository(db)),
+    transactions: new SqliteTransactionRepository(db),
+    unitOfWork: new SqliteUnitOfWork(db),
   };
 }
 
-describe('SqliteCompanyRepository.insertRevenue', () => {
-  test('stores the revenue and the new competência record together', () => {
-    const { repository } = aRepository();
-    repository.insertRevenue(revenue, record);
-    expect(repository.listRevenuesOf(MONTH)).toEqual([revenue]);
-    expect(repository.findMonth(MONTH)).toEqual(record);
+const anEntry = (overrides: Partial<CompanyEntry> = {}): CompanyEntry => ({
+  id: 'e1',
+  kind: 'despesa',
+  month: '2026-12',
+  date: '2026-12-10',
+  issueDate: null,
+  valueCents: 5_000,
+  description: 'Tarifa',
+  categoryId: null,
+  confirmed: false,
+  derived: false,
+  complement: false,
+  revenueId: null,
+  adjusted: false,
+  dismissed: false,
+  personalTransactionId: null,
+  personalSyncedCents: null,
+  personalSyncedDate: null,
+  personalConfirmedBySync: false,
+  createdAt: 1,
+  ...overrides,
+});
+
+const aReceita = (id: string): Transaction => ({
+  id,
+  date: '2026-12-03',
+  description: 'Pró-labore',
+  note: '',
+  type: 'receita',
+  categoryId: 'c-salario',
+  valueCents: 100,
+  split: false,
+  confirmed: false,
+  recurring: false,
+  seriesId: null,
+  recurrence: MONTHLY_RECURRENCE,
+});
+
+describe('SqliteCompanyRepository settings', () => {
+  test('starts with the ledger defaults', () => {
+    expect(build().company.getSettings()).toMatchObject({
+      enabled: false,
+      openingBalanceCents: 0,
+      openingBalanceDate: null,
+      proLaboreDay: 5,
+      accountingDay: 10,
+      dividendsDelayDays: 2,
+    });
   });
 
-  test('stores the revenue alone when the record already exists', () => {
-    const { repository } = aRepository();
-    repository.saveMonth(record);
-    repository.insertRevenue(revenue, null);
-    expect(repository.listRevenuesOf(MONTH)).toEqual([revenue]);
-  });
+  test('round-trips the saved settings and creates the categories with them', () => {
+    const { company } = build();
+    const settings = { ...company.getSettings(), enabled: true, firstMonth: '2026-11', openingBalanceCents: -500 };
 
-  test('stores neither when the record cannot be saved', () => {
-    const { repository } = aRepository();
-    const broken = { ...record, dasRateBps: null } as unknown as CompanyMonth;
-    expect(() => repository.insertRevenue(revenue, broken)).toThrow();
-    expect(repository.listRevenuesOf(MONTH)).toEqual([]);
+    company.saveSettings(settings, { expenseCategories: [{ id: 'cc1', name: 'Software', color: '#2A78D6' }] });
+
+    expect(company.getSettings()).toEqual(settings);
+    expect(company.listCategories()).toEqual([{ id: 'cc1', name: 'Software', color: '#2A78D6' }]);
   });
 });
 
-describe('SqliteCompanyRepository.saveSettings', () => {
-  const category = (id: string): Category => ({ id, name: id, type: 'receita', color: '#2A78D6' });
+describe('SqliteCompanyRepository entries', () => {
+  test('round-trips an entry and its updates', () => {
+    const { company } = build();
+    company.insertEntry(anEntry({ confirmed: true, personalSyncedCents: 100 }));
 
-  test('stores the settings together with the categories created on enabling', () => {
-    const { repository, categories } = aRepository();
-    const enabled: CompanySettings = { ...repository.getSettings(), enabled: true, firstMonth: MONTH };
-    repository.saveSettings(enabled, [category('a'), category('b')]);
-    expect(repository.getSettings().enabled).toBe(true);
-    expect(categories.list().map((entry) => entry.id)).toEqual(expect.arrayContaining(['a', 'b']));
+    company.updateEntry(anEntry({ valueCents: 7_000, adjusted: true }));
+
+    expect(company.findEntry('e1')).toEqual(anEntry({ valueCents: 7_000, adjusted: true }));
+    expect(company.deleteEntry('e1')).toBe(true);
+    expect(company.findEntry('e1')).toBeNull();
   });
 
-  test('stores neither the settings nor the earlier categories when one insert fails', () => {
-    const { repository, categories } = aRepository();
-    const enabled: CompanySettings = { ...repository.getSettings(), enabled: true, firstMonth: MONTH };
-    const before = categories.list();
-    expect(() => repository.saveSettings(enabled, [category('a'), category('a')])).toThrow();
-    expect(repository.getSettings().enabled).toBe(false);
-    expect(categories.list()).toEqual(before);
+  test('counts the entries of each category', () => {
+    const { company } = build();
+    company.insertCategory({ id: 'cc1', name: 'Software', color: '#2A78D6' });
+    company.insertEntry(anEntry({ id: 'a', categoryId: 'cc1' }));
+    company.insertEntry(anEntry({ id: 'b', categoryId: 'cc1' }));
+    company.insertEntry(anEntry({ id: 'c' }));
+
+    expect(company.categoryUsage()).toEqual({ cc1: 2 });
+  });
+
+  test('clears the link when the linked receita is deleted', () => {
+    const { company, transactions } = build();
+    transactions.insert(aReceita('t1'));
+    company.insertEntry(anEntry({ kind: 'pro_labore', derived: true, personalTransactionId: 't1' }));
+
+    transactions.delete('t1');
+
+    expect(company.findEntry('e1')?.personalTransactionId).toBeNull();
+  });
+});
+
+describe('SqliteUnitOfWork', () => {
+  test('rolls everything back when the work fails', () => {
+    const { company, unitOfWork } = build();
+
+    expect(() =>
+      unitOfWork.run(() => {
+        company.insertEntry(anEntry());
+        throw new Error('boom');
+      }),
+    ).toThrow('boom');
+
+    expect(company.listEntries()).toEqual([]);
+  });
+
+  test('joins the outer transaction when nested', () => {
+    const { company, unitOfWork } = build();
+
+    expect(() =>
+      unitOfWork.run(() => {
+        unitOfWork.run(() => company.insertEntry(anEntry()));
+        throw new Error('boom');
+      }),
+    ).toThrow('boom');
+
+    expect(company.listEntries()).toEqual([]);
   });
 });

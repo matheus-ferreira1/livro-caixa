@@ -2,28 +2,60 @@ import { randomUUID } from 'node:crypto';
 import {
   CATEGORY_PALETTE,
   validateFirstMonthChange,
+  validateLedgerSettingsFields,
   validateSettings,
   type Category,
-  type CompanySettings,
-  type CompanySettingsRequest,
+  type CompanyEntry,
+  type CompanyLedgerMonth,
+  type CompanyLedgerSettings,
+  type CompanyLedgerSettingsRequest,
 } from '@livro-caixa/domain';
 import { ApplicationError } from '../errors';
-import type { CategoryRepository, CompanyRepository, TranslateProvider } from '../ports';
+import type {
+  CategoryRepository,
+  CompanyCategory,
+  CompanyRepository,
+  TranslateProvider,
+  UnitOfWork,
+} from '../ports';
+import { refusal } from './support';
+import type { LedgerSync } from './sync';
 
 /** User data from then on: the names are not translated, and the user may rename the categories. */
 export const DEFAULT_PRO_LABORE_CATEGORY_NAME = 'Pró-labore';
 export const DEFAULT_DIVIDENDS_CATEGORY_NAME = 'Dividendos';
+export const DEFAULT_EXPENSE_CATEGORY_NAMES = [
+  'Tarifas bancárias',
+  'Software',
+  'Certificado digital',
+  'Outros',
+] as const;
 
 const sameName = (a: string, b: string): boolean =>
   a.toLocaleLowerCase('pt-BR') === b.toLocaleLowerCase('pt-BR');
 
-const withoutUndefined = (request: CompanySettingsRequest): Partial<CompanySettings> =>
+const withoutUndefined = (request: CompanyLedgerSettingsRequest): Partial<CompanyLedgerSettings> =>
   Object.fromEntries(Object.entries(request).filter(([, value]) => value !== undefined));
+
+/**
+ * The first competência anchors the initial months and the Fator R, so it freezes once the user has made
+ * the company's data theirs: a manual entry, a derived entry they confirmed, edited or removed, or a
+ * confirmed pró-labore. The entries the sync creates by itself do not freeze it.
+ */
+export function hasRecordedData(
+  entries: readonly CompanyEntry[],
+  months: readonly CompanyLedgerMonth[],
+): boolean {
+  return (
+    entries.some((entry) => !entry.derived || entry.confirmed || entry.adjusted || entry.dismissed) ||
+    months.some((month) => month.proLaboreConfirmed)
+  );
+}
 
 export class GetCompanySettings {
   constructor(private readonly company: CompanyRepository) {}
 
-  execute(): CompanySettings {
+  execute(): CompanyLedgerSettings {
     return this.company.getSettings();
   }
 }
@@ -46,38 +78,50 @@ export class UpdateCompanySettings {
   constructor(
     private readonly company: CompanyRepository,
     private readonly categories: CategoryRepository,
+    private readonly unitOfWork: UnitOfWork,
+    private readonly sync: LedgerSync,
     private readonly translate: TranslateProvider,
     private readonly newId: () => string = randomUUID,
   ) {}
 
   /** Each section of Configurações sends only its own fields; the rest keep their stored value. */
-  execute(request: CompanySettingsRequest): CompanySettings {
+  execute(request: CompanyLedgerSettingsRequest): CompanyLedgerSettings {
     const t = this.translate();
     const current = this.company.getSettings();
-    const next: CompanySettings = { ...current, ...withoutUndefined(request) };
+    const next: CompanyLedgerSettings = { ...current, ...withoutUndefined(request) };
 
-    const hasRecordedMonths = this.company.listMonths().length > 0 || this.company.listRevenues().length > 0;
     const lockProblem = validateFirstMonthChange(
-      { current: current.firstMonth, next: next.firstMonth, hasRecordedMonths },
+      {
+        current: current.firstMonth,
+        next: next.firstMonth,
+        hasRecordedMonths: hasRecordedData(this.company.listEntries(), this.company.listMonths()),
+      },
       t,
     );
     if (lockProblem) throw new ApplicationError('validation_error', lockProblem);
 
     const existing = this.categories.list();
-    const created: Category[] = [];
+    const receitaCategories: Category[] = [];
+    const expenseCategories: CompanyCategory[] = [];
     if (!current.enabled && next.enabled) {
-      next.proLaboreCategoryId ??= this.defaultCategory(DEFAULT_PRO_LABORE_CATEGORY_NAME, existing, created);
-      next.dividendsCategoryId ??= this.defaultCategory(DEFAULT_DIVIDENDS_CATEGORY_NAME, existing, created);
+      next.proLaboreCategoryId ??= this.defaultReceita(DEFAULT_PRO_LABORE_CATEGORY_NAME, existing, receitaCategories);
+      next.dividendsCategoryId ??= this.defaultReceita(DEFAULT_DIVIDENDS_CATEGORY_NAME, existing, receitaCategories);
+      expenseCategories.push(...this.defaultExpenseCategories());
     }
 
-    const problem = this.firstProblem(next, [...existing, ...created]);
+    const problem = this.firstProblem(next, [...existing, ...receitaCategories]);
     if (problem) throw new ApplicationError('validation_error', problem);
+    const fieldsProblem = validateLedgerSettingsFields(next);
+    if (fieldsProblem) throw refusal(fieldsProblem, this.translate);
 
-    this.company.saveSettings(next, created);
+    this.unitOfWork.run(() => {
+      this.company.saveSettings(next, { receitaCategories, expenseCategories });
+      this.sync.run();
+    });
     return next;
   }
 
-  private firstProblem(settings: CompanySettings, known: Category[]): string | null {
+  private firstProblem(settings: CompanyLedgerSettings, known: Category[]): string | null {
     const t = this.translate();
     const isIncome = (id: string | null) =>
       id === null || known.some((category) => category.id === id && category.type === 'receita');
@@ -89,7 +133,7 @@ export class UpdateCompanySettings {
   }
 
   /** The receita category with that name, or a new one queued in `created`; returns its id. */
-  private defaultCategory(name: string, existing: Category[], created: Category[]): string {
+  private defaultReceita(name: string, existing: Category[], created: Category[]): string {
     const all = [...existing, ...created];
     const found = all.find((category) => category.type === 'receita' && sameName(category.name, name));
     if (found) return found.id;
@@ -102,5 +146,15 @@ export class UpdateCompanySettings {
     };
     created.push(category);
     return category.id;
+  }
+
+  /** Seeded the first time the company is turned on, and only while the company has no category yet. */
+  private defaultExpenseCategories(): CompanyCategory[] {
+    if (this.company.listCategories().length > 0) return [];
+    return DEFAULT_EXPENSE_CATEGORY_NAMES.map((name, index) => ({
+      id: this.newId(),
+      name,
+      color: CATEGORY_PALETTE[index % CATEGORY_PALETTE.length] ?? CATEGORY_PALETTE[0],
+    }));
   }
 }

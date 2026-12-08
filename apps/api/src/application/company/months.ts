@@ -1,49 +1,124 @@
 import {
-  validateMonthValues,
-  type CompanyMonthConfirmedRequest,
-  type CompanyMonthResponse,
-  type CompanyMonthValuesRequest,
+  buildCompanyMonthView,
+  planOf,
+  recalculationResets,
+  validateLedgerMonthValues,
+  validateProLaboreConfirmation,
+  type CompanyConfirmProLaboreRequest,
+  type CompanyLedgerMonth,
+  type CompanyLedgerMonthRequest,
+  type CompanyLedgerMonthResponse,
   type MonthKey,
 } from '@livro-caixa/domain';
-import { ApplicationError } from '../errors';
-import type { CompanyRepository, TranslateProvider } from '../ports';
-import { assertWritable, ensureRecord, monthResponse } from './month-support';
+import type { CompanyRepository, TranslateProvider, UnitOfWork } from '../ports';
+import { assertNotBeforeFirst, refusal, requireFirstMonth, snapshotOf } from './support';
+import type { LedgerSync } from './sync';
+
+function monthViewOf(
+  company: CompanyRepository,
+  month: MonthKey,
+  translate: TranslateProvider,
+): CompanyLedgerMonthResponse {
+  const snapshot = snapshotOf(company);
+  const firstMonth = requireFirstMonth(snapshot.settings, translate);
+  assertNotBeforeFirst(month, firstMonth, translate);
+  return buildCompanyMonthView(snapshot, month, firstMonth);
+}
+
+/** The values the competência has now: stored, or what its first write would store. */
+function effectiveValuesOf(
+  company: CompanyRepository,
+  month: MonthKey,
+  translate: TranslateProvider,
+): CompanyLedgerMonth {
+  const snapshot = snapshotOf(company);
+  assertNotBeforeFirst(month, requireFirstMonth(snapshot.settings, translate), translate);
+  const planned = planOf(snapshot, month).months.find((candidate) => candidate.month === month);
+  if (!planned) throw new Error(`The competência ${month} was not planned`);
+  const { unsaved: _unsaved, ...values } = planned.values;
+  return values;
+}
 
 export class GetCompanyMonth {
-  constructor(private readonly company: CompanyRepository) {}
+  constructor(
+    private readonly company: CompanyRepository,
+    private readonly translate: TranslateProvider,
+  ) {}
 
-  execute(month: MonthKey): CompanyMonthResponse {
-    return monthResponse(this.company, month);
+  execute(month: MonthKey): CompanyLedgerMonthResponse {
+    return monthViewOf(this.company, month, this.translate);
   }
+}
+
+interface MonthWriteDependencies {
+  company: CompanyRepository;
+  unitOfWork: UnitOfWork;
+  sync: LedgerSync;
+  translate: TranslateProvider;
 }
 
 export class SaveCompanyMonthValues {
-  constructor(
-    private readonly company: CompanyRepository,
-    private readonly translate: TranslateProvider,
-  ) {}
+  constructor(private readonly deps: MonthWriteDependencies) {}
 
-  execute(month: MonthKey, input: CompanyMonthValuesRequest): CompanyMonthResponse {
-    assertWritable(this.company.getSettings(), month, this.translate);
-    const problem = validateMonthValues(input, this.translate());
-    if (problem) throw new ApplicationError('validation_error', problem);
-    const current = ensureRecord(this.company, month);
-    this.company.saveMonth({ ...current, ...input });
-    return monthResponse(this.company, month);
+  execute(month: MonthKey, request: CompanyLedgerMonthRequest): CompanyLedgerMonthResponse {
+    const { company, unitOfWork, sync, translate } = this.deps;
+    return unitOfWork.run(() => {
+      const values = effectiveValuesOf(company, month, translate);
+      const problem = validateLedgerMonthValues(request, {
+        proLaboreConfirmed: values.proLaboreConfirmed,
+        currentProLaboreCents: values.proLaboreCents,
+        currentIrrfCents: values.irrfCents,
+      });
+      if (problem) throw refusal(problem, translate);
+      company.saveMonth({
+        ...values,
+        dasRateBps: request.dasRateBps ?? values.dasRateBps,
+        accountingCents: request.accountingCents ?? values.accountingCents,
+        proLaboreCents: request.proLaboreCents ?? values.proLaboreCents,
+        irrfCents: request.irrfCents ?? values.irrfCents,
+      });
+      sync.run();
+      return monthViewOf(company, month, translate);
+    });
   }
 }
 
-export class SetCompanyMonthConfirmed {
-  constructor(
-    private readonly company: CompanyRepository,
-    private readonly translate: TranslateProvider,
-  ) {}
+/** "Confirmar pró-labore": freezes the value shown (or the one typed), as on the accountant's payslip. */
+export class ConfirmProLabore {
+  constructor(private readonly deps: MonthWriteDependencies) {}
 
-  execute(month: MonthKey, flags: CompanyMonthConfirmedRequest): CompanyMonthResponse {
-    assertWritable(this.company.getSettings(), month, this.translate);
-    const current = ensureRecord(this.company, month);
-    const changes = Object.fromEntries(Object.entries(flags).filter(([, flag]) => flag !== undefined));
-    this.company.saveMonth({ ...current, ...changes });
-    return monthResponse(this.company, month);
+  execute(month: MonthKey, request: CompanyConfirmProLaboreRequest): CompanyLedgerMonthResponse {
+    const { company, unitOfWork, sync, translate } = this.deps;
+    return unitOfWork.run(() => {
+      const values = effectiveValuesOf(company, month, translate);
+      const problem = validateProLaboreConfirmation(request, { alreadyConfirmed: values.proLaboreConfirmed });
+      if (problem) throw refusal(problem, translate);
+      company.saveMonth({
+        ...values,
+        proLaboreCents: request.proLaboreCents ?? values.proLaboreCents,
+        proLaboreConfirmed: true,
+      });
+      sync.run();
+      return monthViewOf(company, month, translate);
+    });
+  }
+}
+
+/** "Recalcular": the pending derived entries of the competência go back under the sync. */
+export class RecalculateCompanyMonth {
+  constructor(private readonly deps: MonthWriteDependencies) {}
+
+  execute(month: MonthKey): CompanyLedgerMonthResponse {
+    const { company, unitOfWork, sync, translate } = this.deps;
+    return unitOfWork.run(() => {
+      effectiveValuesOf(company, month, translate);
+      const entries = company.listEntries();
+      for (const id of recalculationResets(entries, month)) {
+        const entry = entries.find((candidate) => candidate.id === id);
+        if (entry) company.updateEntry({ ...entry, adjusted: false, dismissed: false });
+      }
+      sync.run();
+      return monthViewOf(company, month, translate);
+    });
   }
 }
