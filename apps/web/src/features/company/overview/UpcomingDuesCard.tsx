@@ -37,20 +37,20 @@ export function UpcomingDuesCard({ rows, moreCount, moreHref }: UpcomingDuesCard
         // On phones the button takes a line of its own, or the description would have no room.
         <div
           key={row.id}
-          className="grid grid-cols-[64px_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5 border-t border-divider px-5 py-2.5 sm:grid-cols-[64px_minmax(0,1fr)_auto_auto]"
+          className="grid grid-cols-[56px_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 border-t border-divider px-5 py-2.5 sm:grid-cols-[64px_minmax(0,1fr)_auto_auto]"
         >
-          <span className="flex flex-col font-mono text-[13px] font-medium">
+          <span className="flex flex-col font-mono text-[13px] font-medium max-sm:row-span-2">
             {row.day}
             <span className={cn('font-sans text-xs font-semibold', DUE_TEXT[row.tone])}>{row.when}</span>
           </span>
-          <span className="truncate font-semibold">{row.description}</span>
+          <span className="font-semibold break-words max-sm:row-span-2 sm:truncate">{row.description}</span>
           <span className="font-mono text-sm font-semibold whitespace-nowrap text-expense">{row.value}</span>
           <button
             type="button"
             onClick={() => onConfirm(row)}
             disabled={confirm.isPending}
             aria-label={row.confirmLabel}
-            className="col-span-full flex min-h-11 items-center gap-1.5 justify-self-end rounded-lg border border-income-border bg-card px-2.5 text-[13px] font-semibold text-income hover:bg-income-bg disabled:opacity-60 sm:col-span-1"
+            className="flex min-h-11 items-center gap-1.5 justify-self-end rounded-lg border border-income-border bg-card px-2.5 text-[13px] font-semibold text-income hover:bg-income-bg disabled:opacity-60"
           >
             <Check className="size-3.5" strokeWidth={2.4} aria-hidden="true" />
             {t('companyLedger.overview.confirm')}

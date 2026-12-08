@@ -83,10 +83,12 @@ export function CashChart({ ticks, groups }: { ticks: ChartTick[]; groups: Chart
               </div>
             </div>
             <div className={MONTH_GRID}>
-              {groups.map((group) => (
+              {groups.map((group, index) => (
                 <span
                   key={group.month}
                   className={cn(
+                    // On phones every other label goes (the viewed month stays), so the rest fit their column.
+                    (groups.length - 1 - index) % 2 === 1 && 'max-sm:invisible',
                     'rounded-sm text-center text-[11px] leading-tight sm:text-[12.5px] sm:leading-[inherit] sm:whitespace-nowrap',
                     group.current
                       ? `${CURRENT_TINT} font-bold text-ink`
