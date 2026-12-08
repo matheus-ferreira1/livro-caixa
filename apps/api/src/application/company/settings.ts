@@ -104,8 +104,16 @@ export class UpdateCompanySettings {
     const receitaCategories: Category[] = [];
     const expenseCategories: CompanyCategory[] = [];
     if (!current.enabled && next.enabled) {
-      next.proLaboreCategoryId ??= this.defaultReceita(DEFAULT_PRO_LABORE_CATEGORY_NAME, existing, receitaCategories);
-      next.dividendsCategoryId ??= this.defaultReceita(DEFAULT_DIVIDENDS_CATEGORY_NAME, existing, receitaCategories);
+      next.proLaboreCategoryId ??= this.defaultReceita(
+        DEFAULT_PRO_LABORE_CATEGORY_NAME,
+        existing,
+        receitaCategories,
+      );
+      next.dividendsCategoryId ??= this.defaultReceita(
+        DEFAULT_DIVIDENDS_CATEGORY_NAME,
+        existing,
+        receitaCategories,
+      );
       expenseCategories.push(...this.defaultExpenseCategories());
     }
 

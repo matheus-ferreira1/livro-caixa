@@ -1,12 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  derivedOf,
-  invoice,
-  listEntries,
-  syncAt,
-  withCompany,
-  type Agent,
-} from '../../test/company-harness';
+import { derivedOf, invoice, listEntries, syncAt, withCompany, type Agent } from '../../test/company-harness';
 
 const expense = (extra: Record<string, unknown> = {}) => ({
   kind: 'despesa',
@@ -56,7 +49,12 @@ describe('POST /api/company/entries', () => {
       .expect(201);
 
     expect(aporte.body.entry).toMatchObject({ kind: 'aporte', month: '2026-12', direction: 'in' });
-    expect(despesa.body.entry).toMatchObject({ kind: 'despesa', direction: 'out', categoryId, confirmed: true });
+    expect(despesa.body.entry).toMatchObject({
+      kind: 'despesa',
+      direction: 'out',
+      categoryId,
+      confirmed: true,
+    });
   });
 
   test('trims the description and ignores a category on a kind that has none', async () => {
@@ -74,8 +72,16 @@ describe('POST /api/company/entries', () => {
     ['a missing issue date', { issueDate: '' }, 'Informe a data de emissão.'],
     ['a value of zero', { valueCents: 0 }, 'Informe um valor maior que zero.'],
     ['a fractional amount', { valueCents: 10.5 }, 'Informe um valor válido.'],
-    ['a description over 200 characters', { description: 'a'.repeat(201) }, 'A descrição deve ter no máximo 200 caracteres.'],
-    ['an invoice before the first competência', invoice('2026-10-20'), 'A competência é anterior à primeira competência.'],
+    [
+      'a description over 200 characters',
+      { description: 'a'.repeat(201) },
+      'A descrição deve ter no máximo 200 caracteres.',
+    ],
+    [
+      'an invoice before the first competência',
+      invoice('2026-10-20'),
+      'A competência é anterior à primeira competência.',
+    ],
     ['a date before the opening balance', { date: '2026-10-31' }, 'A data é anterior ao saldo inicial.'],
   ])('refuses a faturamento with %s', async (_name, changes, message) => {
     const { agent } = await withCompany();
@@ -110,7 +116,10 @@ describe('POST /api/company/entries', () => {
 
   test('refuses a body of the wrong shape', async () => {
     const { agent } = await withCompany();
-    await agent.post('/api/company/entries').send({ kind: 'das', date: '2026-12-01', valueCents: 1 }).expect(400);
+    await agent
+      .post('/api/company/entries')
+      .send({ kind: 'das', date: '2026-12-01', valueCents: 1 })
+      .expect(400);
   });
 });
 
@@ -332,7 +341,10 @@ describe('PATCH /api/company/entries/:id/confirmed', () => {
 describe('GET /api/company/entries', () => {
   test('filters by month, kind, status and search, and pages the result', async () => {
     const { agent } = await withCompany();
-    await agent.post('/api/company/entries').send(invoice('2026-12-01', { description: 'Nota Alfa' })).expect(201);
+    await agent
+      .post('/api/company/entries')
+      .send(invoice('2026-12-01', { description: 'Nota Alfa' }))
+      .expect(201);
     await agent
       .post('/api/company/entries')
       .send({ kind: 'aporte', date: '2026-12-02', valueCents: 100_000, confirmed: true })

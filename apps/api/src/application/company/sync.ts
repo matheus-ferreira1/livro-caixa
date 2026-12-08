@@ -79,7 +79,8 @@ export class LedgerSync {
 
   /** Writes a new pending receita for the entry; a confirmed entry gets a confirmed one, as the sync did it. */
   linkNewReceita(entry: CompanyEntry, settings: CompanyLedgerSettings): CompanyEntry {
-    const categoryId = entry.kind === 'pro_labore' ? settings.proLaboreCategoryId : settings.dividendsCategoryId;
+    const categoryId =
+      entry.kind === 'pro_labore' ? settings.proLaboreCategoryId : settings.dividendsCategoryId;
     const receita: Transaction = {
       id: this.newId(),
       date: entry.date,
@@ -109,7 +110,9 @@ export class LedgerSync {
     const receita = this.receitaOf(entry);
     const propagation = decideConfirmationPropagation(entry, receita, confirmed);
     if (propagation.receitaConfirmed !== null) {
-      const stored = entry.personalTransactionId ? this.transactions.findById(entry.personalTransactionId) : null;
+      const stored = entry.personalTransactionId
+        ? this.transactions.findById(entry.personalTransactionId)
+        : null;
       if (stored) this.transactions.update({ ...stored, confirmed: propagation.receitaConfirmed });
     }
     return { ...entry, confirmed, personalConfirmedBySync: propagation.personalConfirmedBySync };

@@ -67,9 +67,16 @@ describe('SqliteCompanyRepository settings', () => {
 
   test('round-trips the saved settings and creates the categories with them', () => {
     const { company } = build();
-    const settings = { ...company.getSettings(), enabled: true, firstMonth: '2026-11', openingBalanceCents: -500 };
+    const settings = {
+      ...company.getSettings(),
+      enabled: true,
+      firstMonth: '2026-11',
+      openingBalanceCents: -500,
+    };
 
-    company.saveSettings(settings, { expenseCategories: [{ id: 'cc1', name: 'Software', color: '#2A78D6' }] });
+    company.saveSettings(settings, {
+      expenseCategories: [{ id: 'cc1', name: 'Software', color: '#2A78D6' }],
+    });
 
     expect(company.getSettings()).toEqual(settings);
     expect(company.listCategories()).toEqual([{ id: 'cc1', name: 'Software', color: '#2A78D6' }]);

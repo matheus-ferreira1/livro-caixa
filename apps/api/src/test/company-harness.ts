@@ -66,7 +66,8 @@ export async function listEntries(agent: Agent, query = ''): Promise<EntryBody[]
 
 export const derivedOf = (items: EntryBody[], kind: string, month: string, complement = false) =>
   items.find(
-    (entry) => entry.derived && entry.kind === kind && entry.month === month && entry.complement === complement,
+    (entry) =>
+      entry.derived && entry.kind === kind && entry.month === month && entry.complement === complement,
   );
 
 export async function syncAt(agent: Agent, today: string) {

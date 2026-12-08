@@ -37,7 +37,11 @@ export interface CompanyWriteDependencies {
 }
 
 /** A dismissed derived entry is hidden, so asking for it by id is the same as asking for a missing one. */
-function findVisibleEntry(company: CompanyRepository, id: string, translate: TranslateProvider): CompanyEntry {
+function findVisibleEntry(
+  company: CompanyRepository,
+  id: string,
+  translate: TranslateProvider,
+): CompanyEntry {
   const entry = company.findEntry(id);
   if (!entry || entry.dismissed) {
     throw new ApplicationError('not_found', translate()('transaction.notFound'));

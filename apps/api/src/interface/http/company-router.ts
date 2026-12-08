@@ -64,7 +64,10 @@ export function companyRouter(container: Container): Router {
   });
 
   router.put('/company/entries/:id', (req, res) => {
-    const entry = container.updateCompanyEntry.execute(req.params.id, companyEntryUpdateSchema.parse(req.body));
+    const entry = container.updateCompanyEntry.execute(
+      req.params.id,
+      companyEntryUpdateSchema.parse(req.body),
+    );
     res.json({ entry });
   });
 
@@ -88,12 +91,16 @@ export function companyRouter(container: Container): Router {
 
   router.put('/company/months/:month', (req, res) => {
     const month = monthKey.parse(req.params.month);
-    res.json(container.saveCompanyMonthValues.execute(month, companyLedgerMonthRequestSchema.parse(req.body)));
+    res.json(
+      container.saveCompanyMonthValues.execute(month, companyLedgerMonthRequestSchema.parse(req.body)),
+    );
   });
 
   router.post('/company/months/:month/confirm-pro-labore', (req, res) => {
     const month = monthKey.parse(req.params.month);
-    res.json(container.confirmProLabore.execute(month, companyConfirmProLaboreRequestSchema.parse(req.body ?? {})));
+    res.json(
+      container.confirmProLabore.execute(month, companyConfirmProLaboreRequestSchema.parse(req.body ?? {})),
+    );
   });
 
   router.post('/company/months/:month/recalculate', (req, res) => {

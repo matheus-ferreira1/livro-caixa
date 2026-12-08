@@ -35,8 +35,15 @@ function effectiveValuesOf(
   assertNotBeforeFirst(month, requireFirstMonth(snapshot.settings, translate), translate);
   const planned = planOf(snapshot, month).months.find((candidate) => candidate.month === month);
   if (!planned) throw new Error(`The competência ${month} was not planned`);
-  const { unsaved: _unsaved, ...values } = planned.values;
-  return values;
+  const {
+    month: key,
+    dasRateBps,
+    accountingCents,
+    proLaboreCents,
+    proLaboreConfirmed,
+    irrfCents,
+  } = planned.values;
+  return { month: key, dasRateBps, accountingCents, proLaboreCents, proLaboreConfirmed, irrfCents };
 }
 
 export class GetCompanyMonth {

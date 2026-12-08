@@ -243,7 +243,9 @@ export class SqliteCompanyRepository implements CompanyRepository {
 
   updateEntry(entry: CompanyEntry): void {
     this.db
-      .query(`UPDATE company_entries SET ${ENTRY_COLUMNS.map((column) => `${column} = ?`).join(', ')} WHERE id = ?`)
+      .query(
+        `UPDATE company_entries SET ${ENTRY_COLUMNS.map((column) => `${column} = ?`).join(', ')} WHERE id = ?`,
+      )
       .run(...entryParams(entry), entry.id);
   }
 

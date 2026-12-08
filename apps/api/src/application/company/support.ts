@@ -40,7 +40,11 @@ export function requireFirstMonth(settings: CompanyLedgerSettings, translate: Tr
   return settings.firstMonth;
 }
 
-export function assertNotBeforeFirst(month: MonthKey, firstMonth: MonthKey, translate: TranslateProvider): void {
+export function assertNotBeforeFirst(
+  month: MonthKey,
+  firstMonth: MonthKey,
+  translate: TranslateProvider,
+): void {
   if (isMonthBefore(month, firstMonth)) {
     throw new ApplicationError('validation_error', translate()('company.monthBeforeFirst'));
   }

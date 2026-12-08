@@ -10,7 +10,13 @@ describe('company categories', () => {
     const [first] = body.categories;
     await agent
       .post('/api/company/entries')
-      .send({ kind: 'despesa', date: '2026-12-15', valueCents: 100, description: 'Tarifa', categoryId: first.id })
+      .send({
+        kind: 'despesa',
+        date: '2026-12-15',
+        valueCents: 100,
+        description: 'Tarifa',
+        categoryId: first.id,
+      })
       .expect(201);
 
     const after = await agent.get('/api/company/categories').expect(200);
@@ -78,7 +84,13 @@ describe('company categories', () => {
     const [first] = body.categories;
     await agent
       .post('/api/company/entries')
-      .send({ kind: 'despesa', date: '2026-12-15', valueCents: 100, description: 'Tarifa', categoryId: first.id })
+      .send({
+        kind: 'despesa',
+        date: '2026-12-15',
+        valueCents: 100,
+        description: 'Tarifa',
+        categoryId: first.id,
+      })
       .expect(201);
 
     const refused = await agent.delete(`/api/company/categories/${first.id}`).expect(409);
@@ -99,7 +111,9 @@ describe('company categories', () => {
     const { agent } = await withCompany();
     await agent.post('/api/company/categories').send(NEW_CATEGORY).expect(201);
     const { body } = await agent.get('/api/categories').expect(200);
-    expect(body.categories.some((category: { name: string }) => category.name === 'Contabilidade')).toBe(false);
+    expect(body.categories.some((category: { name: string }) => category.name === 'Contabilidade')).toBe(
+      false,
+    );
   });
 });
 
@@ -127,7 +141,10 @@ describe('GET /api/company/overview', () => {
 
   test('counts the confirmed invoice in the balance and the pending taxes in "a pagar"', async () => {
     const { agent } = await withCompany();
-    await agent.post('/api/company/entries').send(invoice('2026-12-01', { confirmed: true })).expect(201);
+    await agent
+      .post('/api/company/entries')
+      .send(invoice('2026-12-01', { confirmed: true }))
+      .expect(201);
 
     const { body } = await agent.get('/api/company/overview?month=2026-12&today=2026-12-01').expect(200);
 

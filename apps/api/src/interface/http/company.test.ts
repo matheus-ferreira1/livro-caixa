@@ -1,14 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { buildTestApp } from '../../test/harness';
-import {
-  derivedOf,
-  invoice,
-  listEntries,
-  signedIn,
-  syncAt,
-  withCompany,
-  SETTINGS,
-} from '../../test/company-harness';
+import { invoice, listEntries, signedIn, syncAt, withCompany, SETTINGS } from '../../test/company-harness';
 
 describe('authorization and the disabled company', () => {
   test('every company endpoint requires a session', async () => {
@@ -25,7 +17,12 @@ describe('authorization and the disabled company', () => {
     await agent.put('/api/company/settings').send({ minimumWageCents: 100 }).expect(200);
     const message = { error: { code: 'not_found', message: 'Área da empresa desativada.' } };
 
-    for (const path of ['/overview?month=2026-12&today=2026-12-01', '/entries', '/months/2026-12', '/categories']) {
+    for (const path of [
+      '/overview?month=2026-12&today=2026-12-01',
+      '/entries',
+      '/months/2026-12',
+      '/categories',
+    ]) {
       expect((await agent.get(`/api/company${path}`).expect(404)).body).toEqual(message);
     }
     await agent.post('/api/company/sync').send({ today: '2026-12-01' }).expect(404);
@@ -143,7 +140,9 @@ describe('GET and PUT /api/company/settings', () => {
     await agent.post('/api/company/entries').send(invoice('2026-12-01')).expect(201);
 
     const { body } = await agent.put('/api/company/settings').send({ firstMonth: '2026-09' }).expect(400);
-    expect(body.error.message).toBe('A primeira competência não pode mudar depois de registrar uma competência.');
+    expect(body.error.message).toBe(
+      'A primeira competência não pode mudar depois de registrar uma competência.',
+    );
   });
 
   test('keep protecting a category the company selected from deletion', async () => {

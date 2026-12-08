@@ -1,11 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  derivedOf,
-  invoice,
-  listEntries,
-  withCompany,
-  type Agent,
-} from '../../test/company-harness';
+import { derivedOf, invoice, listEntries, withCompany, type Agent } from '../../test/company-harness';
 
 interface Receita {
   id: string;
@@ -69,7 +63,10 @@ describe('the personal receitas', () => {
 
   test('are written in the language of the instance', async () => {
     const { agent } = await withCompany();
-    await agent.put('/api/settings').send({ partnerName: 'Ana', partnerShare: 50, language: 'en', currency: 'BRL' }).expect(200);
+    await agent
+      .put('/api/settings')
+      .send({ partnerName: 'Ana', partnerShare: 50, language: 'en', currency: 'BRL' })
+      .expect(200);
     await agent.post('/api/company/entries').send(invoice('2026-12-01')).expect(201);
 
     expect(await receitasOf(agent, '2026-12', 'Dividends')).toHaveLength(1);

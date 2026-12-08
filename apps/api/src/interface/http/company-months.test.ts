@@ -27,13 +27,20 @@ describe('GET /api/company/months/:month', () => {
       netProLaboreCents: 144_269,
     });
     expect(body.fatorR).toEqual({ monthBps: null, projectedBps: null, met: null });
-    expect(body.entries.map((e: { kind: string }) => e.kind).sort()).toEqual(['honorarios', 'inss', 'pro_labore']);
+    expect(body.entries.map((e: { kind: string }) => e.kind).sort()).toEqual([
+      'honorarios',
+      'inss',
+      'pro_labore',
+    ]);
   });
 
   test('lists the invoices of the competência and its totals', async () => {
     const { agent } = await withCompany();
     await agent.post('/api/company/entries').send(invoice('2026-12-01')).expect(201);
-    await agent.post('/api/company/entries').send(invoice('2026-12-20', { valueCents: 100_000 })).expect(201);
+    await agent
+      .post('/api/company/entries')
+      .send(invoice('2026-12-20', { valueCents: 100_000 }))
+      .expect(201);
 
     const { body } = await agent.get('/api/company/months/2026-12').expect(200);
 
@@ -45,7 +52,11 @@ describe('GET /api/company/months/:month', () => {
     const { agent } = await withCompany();
     const { body } = await agent.get('/api/company/months/2027-05').expect(200);
     expect(body).toMatchObject({ saved: false, month: '2027-05', lastMonth: '2027-05' });
-    expect(body.values).toMatchObject({ dasRateBps: 600, accountingCents: 15_900, proLaboreConfirmed: false });
+    expect(body.values).toMatchObject({
+      dasRateBps: 600,
+      accountingCents: 15_900,
+      proLaboreConfirmed: false,
+    });
   });
 
   test('refuses a key that is not a month', async () => {
@@ -77,7 +88,11 @@ describe('PUT /api/company/months/:month', () => {
   });
 
   test.each([
-    ['a fixed pró-labore before the confirmation', { proLaboreCents: 200_000 }, 'Confirme o pró-labore para fixar o valor.'],
+    [
+      'a fixed pró-labore before the confirmation',
+      { proLaboreCents: 200_000 },
+      'Confirme o pró-labore para fixar o valor.',
+    ],
     ['an IRRF before the confirmation', { irrfCents: 1_000 }, 'Confirme o pró-labore para informar o IRRF.'],
     ['a rate above 100%', { dasRateBps: 10_001 }, 'Informe uma alíquota entre 0% e 100%.'],
     ['a negative accounting fee', { accountingCents: -1 }, 'Informe um valor válido.'],
@@ -102,7 +117,11 @@ describe('PUT /api/company/months/:month', () => {
       .send({ proLaboreCents: 200_000, irrfCents: 10_000 })
       .expect(200);
 
-    expect(body.values).toMatchObject({ proLaboreCents: 200_000, irrfCents: 10_000, proLaboreConfirmed: true });
+    expect(body.values).toMatchObject({
+      proLaboreCents: 200_000,
+      irrfCents: 10_000,
+      proLaboreConfirmed: true,
+    });
     const entries = await listEntries(agent);
     expect(derivedOf(entries, 'irrf', '2026-11')?.valueCents).toBe(10_000);
     expect(derivedOf(entries, 'inss', '2026-11')?.valueCents).toBe(22_000);
@@ -159,7 +178,10 @@ describe('POST /api/company/months/:month/confirm-pro-labore', () => {
     const { agent } = await withCompany({ initialMonths: 0 });
     await agent.post('/api/company/months/2026-12/confirm-pro-labore').send({}).expect(200);
 
-    await agent.post('/api/company/entries').send(invoice('2026-11-20', { valueCents: 5_000_000 })).expect(201);
+    await agent
+      .post('/api/company/entries')
+      .send(invoice('2026-11-20', { valueCents: 5_000_000 }))
+      .expect(201);
 
     const { body } = await agent.get('/api/company/months/2026-12').expect(200);
     expect(body.values).toMatchObject({ proLaboreConfirmed: true, proLaboreCents: 162_100 });
@@ -174,7 +196,10 @@ describe('POST /api/company/months/:month/recalculate', () => {
     const das = derivedOf(entries, 'das', '2026-12');
     const inss = derivedOf(entries, 'inss', '2026-12');
     if (!das || !inss) throw new Error('missing derived entries');
-    await agent.put(`/api/company/entries/${das.id}`).send({ date: das.date, valueCents: 1, description: 'x' }).expect(200);
+    await agent
+      .put(`/api/company/entries/${das.id}`)
+      .send({ date: das.date, valueCents: 1, description: 'x' })
+      .expect(200);
     await agent.delete(`/api/company/entries/${inss.id}`).expect(204);
 
     const { body } = await agent.post('/api/company/months/2026-12/recalculate').expect(200);
@@ -192,7 +217,10 @@ describe('POST /api/company/months/:month/recalculate', () => {
   test('leaves a confirmed entry and the pró-labore confirmation alone', async () => {
     const { agent } = await withCompany();
     await agent.post('/api/company/entries').send(invoice('2026-12-01')).expect(201);
-    await agent.post('/api/company/months/2026-12/confirm-pro-labore').send({ proLaboreCents: 300_000 }).expect(200);
+    await agent
+      .post('/api/company/months/2026-12/confirm-pro-labore')
+      .send({ proLaboreCents: 300_000 })
+      .expect(200);
     const das = derivedOf(await listEntries(agent), 'das', '2026-12');
     if (!das) throw new Error('no DAS');
     await agent.patch(`/api/company/entries/${das.id}/confirmed`).send({ confirmed: true }).expect(200);

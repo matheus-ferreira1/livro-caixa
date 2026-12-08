@@ -1,12 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  derivedOf,
-  invoice,
-  listEntries,
-  syncAt,
-  withCompany,
-  type Agent,
-} from '../../test/company-harness';
+import { derivedOf, invoice, listEntries, syncAt, withCompany, type Agent } from '../../test/company-harness';
 
 /**
  * US-16's acceptance example at the API: minimum wage 1.621,00, DAS 6,00%, honorários 159,00, two initial
@@ -35,7 +28,12 @@ async function receitas(agent: Agent) {
     const { body } = await agent.get(`/api/transactions?month=${month}`).expect(200);
     found.push(...body.transactions);
   }
-  return found.map(({ description, date, valueCents, confirmed }) => ({ description, date, valueCents, confirmed }));
+  return found.map(({ description, date, valueCents, confirmed }) => ({
+    description,
+    date,
+    valueCents,
+    confirmed,
+  }));
 }
 
 describe('the acceptance example', () => {
@@ -44,19 +42,51 @@ describe('the acceptance example', () => {
 
     const planned = shape(await listEntries(agent));
 
-    expect(planned).toContainEqual({ kind: 'inss', month: '2026-11', date: '2026-12-18', valueCents: 17_831 });
-    expect(planned).toContainEqual({ kind: 'pro_labore', month: '2026-11', date: '2026-12-03', valueCents: 144_269 });
-    expect(planned).toContainEqual({ kind: 'honorarios', month: '2026-11', date: '2026-12-10', valueCents: 15_900 });
+    expect(planned).toContainEqual({
+      kind: 'inss',
+      month: '2026-11',
+      date: '2026-12-18',
+      valueCents: 17_831,
+    });
+    expect(planned).toContainEqual({
+      kind: 'pro_labore',
+      month: '2026-11',
+      date: '2026-12-03',
+      valueCents: 144_269,
+    });
+    expect(planned).toContainEqual({
+      kind: 'honorarios',
+      month: '2026-11',
+      date: '2026-12-10',
+      valueCents: 15_900,
+    });
     expect(planned).toContainEqual({ kind: 'das', month: '2026-12', date: '2027-01-20', valueCents: 46_519 });
-    expect(planned).toContainEqual({ kind: 'inss', month: '2026-12', date: '2027-01-20', valueCents: 17_831 });
-    expect(planned).toContainEqual({ kind: 'pro_labore', month: '2026-12', date: '2027-01-04', valueCents: 144_269 });
-    expect(planned).toContainEqual({ kind: 'honorarios', month: '2026-12', date: '2027-01-11', valueCents: 15_900 });
+    expect(planned).toContainEqual({
+      kind: 'inss',
+      month: '2026-12',
+      date: '2027-01-20',
+      valueCents: 17_831,
+    });
+    expect(planned).toContainEqual({
+      kind: 'pro_labore',
+      month: '2026-12',
+      date: '2027-01-04',
+      valueCents: 144_269,
+    });
+    expect(planned).toContainEqual({
+      kind: 'honorarios',
+      month: '2026-12',
+      date: '2027-01-11',
+      valueCents: 15_900,
+    });
     expect(planned.some((entry) => entry.kind === 'das' && entry.month === '2026-11')).toBe(false);
   });
 
   test('pays a dividend of 5.508,01 on each invoice, two days after it is received', async () => {
     const { agent } = await withExample();
-    const dividends = shape(await listEntries(agent, 'dir=asc')).filter((entry) => entry.kind === 'dividendos');
+    const dividends = shape(await listEntries(agent, 'dir=asc')).filter(
+      (entry) => entry.kind === 'dividendos',
+    );
     expect(dividends).toEqual([
       { kind: 'dividendos', month: '2026-12', date: '2026-12-03', valueCents: 550_801 },
       { kind: 'dividendos', month: '2027-01', date: '2027-01-06', valueCents: 550_801 },
@@ -126,12 +156,18 @@ describe('the acceptance example', () => {
     const { agent, invoiceIds } = await withExample();
     const overview = async () =>
       (await agent.get('/api/company/overview?month=2026-12&today=2026-12-04').expect(200)).body;
-    await agent.patch(`/api/company/entries/${invoiceIds[0]}/confirmed`).send({ confirmed: true }).expect(200);
+    await agent
+      .patch(`/api/company/entries/${invoiceIds[0]}/confirmed`)
+      .send({ confirmed: true })
+      .expect(200);
 
     expect(await overview()).toMatchObject({ balanceCents: 775_320, freeToTransferCents: 550_801 });
 
     const entries = await listEntries(agent);
-    for (const entry of [derivedOf(entries, 'pro_labore', '2026-11'), derivedOf(entries, 'dividendos', '2026-12')]) {
+    for (const entry of [
+      derivedOf(entries, 'pro_labore', '2026-11'),
+      derivedOf(entries, 'dividendos', '2026-12'),
+    ]) {
       await agent.patch(`/api/company/entries/${entry?.id}/confirmed`).send({ confirmed: true }).expect(200);
     }
 
@@ -140,23 +176,27 @@ describe('the acceptance example', () => {
       freeToTransferCents: 0,
       uncoveredFixedCostsCents: 178_000,
     });
-    expect((await receitas(agent)).filter((r) => r.confirmed).map((r) => r.description).sort()).toEqual([
-      'Dividendos Dezembro 2026',
-      'Pró-labore Novembro 2026',
-    ]);
+    expect(
+      (await receitas(agent))
+        .filter((r) => r.confirmed)
+        .map((r) => r.description)
+        .sort(),
+    ).toEqual(['Dividendos Dezembro 2026', 'Pró-labore Novembro 2026']);
   });
 
   test('keeps the projected balance from dipping below zero through January', async () => {
     const { agent } = await withExample();
-    const december = (await agent.get('/api/company/overview?month=2026-12&today=2026-12-01').expect(200)).body;
-    const january = (await agent.get('/api/company/overview?month=2027-01&today=2027-01-01').expect(200)).body;
+    const december = (await agent.get('/api/company/overview?month=2026-12&today=2026-12-01').expect(200))
+      .body;
+    const january = (await agent.get('/api/company/overview?month=2027-01&today=2027-01-01').expect(200))
+      .body;
 
     expect(december.negativeFrom).toBeNull();
     expect(january.negativeFrom).toBeNull();
     expect(january.projectedEndCents).toBeGreaterThanOrEqual(0);
   });
 
-  test('deleting the January invoice makes the February dividend 3.728,01 and drops January\'s', async () => {
+  test("deleting the January invoice makes the February dividend 3.728,01 and drops January's", async () => {
     const { agent, invoiceIds } = await withExample();
 
     await agent.delete(`/api/company/entries/${invoiceIds[1]}`).expect(204);

@@ -58,7 +58,10 @@ import {
   SqliteCategoryRepository,
   SqliteSettingsRepository,
 } from './infrastructure/repositories/SqliteLedgerSetupRepositories';
-import { SqliteCompanyRepository, SqliteUnitOfWork } from './infrastructure/repositories/SqliteCompanyRepository';
+import {
+  SqliteCompanyRepository,
+  SqliteUnitOfWork,
+} from './infrastructure/repositories/SqliteCompanyRepository';
 import { SqliteSessionRepository } from './infrastructure/repositories/SqliteSessionRepository';
 import { SqliteTransactionRepository } from './infrastructure/repositories/SqliteTransactionRepository';
 import { SqliteUserRepository } from './infrastructure/repositories/SqliteUserRepository';
