@@ -38,8 +38,9 @@ Read these when the task needs them; they are not loaded automatically.
 | moeda | `Currency` (`'BRL'`, `'USD'`, `'EUR'`, `'GBP'`), `settings.currency` | Display-only: it changes how amounts are formatted and typed. Nothing is converted and stored cents never change. |
 | fechamento | monthly net-worth closing / `Snapshot` | |
 | empresa | company / `Company` (`company_*` tables) | Opt-in, one per instance (US-15) |
-| competência | `month` of a company record | The service month, `YYYY-MM` |
-| faturamento | company revenue / `CompanyRevenue` | |
+| competência | `month` of a company record | The month the invoice is issued (the Simples PA), `YYYY-MM` |
+| faturamento | company revenue / a `CompanyEntry` of kind `'faturamento'` | |
+| lançamento da empresa | `CompanyEntry` (`company_entries`) | One entry in the company cash book; kinds keep pt-BR enum values |
 | pró-labore | `proLabore` | Owner's salary from the company |
 | dividendos | dividends | Company profit paid to the owner |
 | DAS, Fator R | `das`, `fatorR` | Simples Nacional terms keep their Brazilian names in code |
