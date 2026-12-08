@@ -5,6 +5,7 @@ import {
   monthOf,
   openingOf,
   planOf,
+  shiftMonth,
   toEntryResponse,
   type CompanyEntryResponse,
   type CompanyLedgerSettings,
@@ -28,9 +29,15 @@ export function refusal(problem: MessageKey, translate: TranslateProvider): Appl
   return new ApplicationError(code, text);
 }
 
+/**
+ * The server has no time zone of its own: "today" always comes from the client. A client up to a day ahead
+ * of UTC is already in the next month near month end, so the horizon starts one month later than UTC's.
+ */
+const CLIENT_CLOCK_SLACK_MONTHS = 1;
+
 /** The sync plans every competência up to the one asked for, so a month far ahead is refused at the boundary. */
 export function assertWithinHorizon(month: MonthKey, clock: Clock, translate: TranslateProvider): void {
-  const currentMonth = monthOf(new Date(clock.now()).toISOString());
+  const currentMonth = shiftMonth(monthOf(new Date(clock.now()).toISOString()), CLIENT_CLOCK_SLACK_MONTHS);
   if (isTooFarAhead(month, currentMonth)) {
     throw new ApplicationError('validation_error', translate()('companyLedger.errors.tooFarAhead'));
   }

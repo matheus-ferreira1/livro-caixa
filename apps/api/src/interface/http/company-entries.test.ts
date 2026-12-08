@@ -185,6 +185,20 @@ describe('PUT /api/company/entries/:id', () => {
     expect(after).toMatchObject({ valueCents: 50_000, description: 'DAS acertado', adjusted: true });
   });
 
+  test('refuses a derived entry moved before the opening balance', async () => {
+    const { agent } = await withCompany();
+    await agent.post('/api/company/entries').send(invoice('2026-12-01')).expect(201);
+    const das = derivedOf(await listEntries(agent), 'das', '2026-12');
+    if (!das) throw new Error('no DAS');
+
+    const { body } = await agent
+      .put(`/api/company/entries/${das.id}`)
+      .send({ date: '2026-10-31', valueCents: 50_000, description: '' })
+      .expect(400);
+
+    expect(body.error.message).toBe('A data é anterior ao saldo inicial.');
+  });
+
   test('refuses to change anything but the date, value and description of a derived entry', async () => {
     const { agent } = await withCompany();
     await agent.post('/api/company/entries').send(invoice('2026-12-01')).expect(201);

@@ -110,6 +110,15 @@ describe('derived entries', () => {
     );
   });
 
+  test('may not be moved before the opening date', () => {
+    expect(
+      validateDerivedEntryInput({ date: '2026-10-31', valueCents: 1, description: '' }, '2026-11-01'),
+    ).toBe('companyLedger.api.dateBeforeOpening');
+    expect(
+      validateDerivedEntryInput({ date: '2026-11-01', valueCents: 1, description: '' }, '2026-11-01'),
+    ).toBeNull();
+  });
+
   test('editing a pending one adjusts it, and a confirmed one is already fixed', () => {
     expect(adjustedAfterEdit({ adjusted: false, confirmed: false })).toBe(true);
     expect(adjustedAfterEdit({ adjusted: false, confirmed: true })).toBe(false);

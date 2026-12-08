@@ -154,7 +154,7 @@ export class UpdateCompanyEntry {
     if (changesMore) {
       throw new ApplicationError('validation_error', translate()('companyLedger.api.derivedOnlyEditable'));
     }
-    const problem = validateDerivedEntryInput(request);
+    const problem = validateDerivedEntryInput(request, openingDateOf(this.deps.company.getSettings()));
     if (problem) throw refusal(problem, translate);
     assertWithinHorizon(monthOf(request.date), this.deps.clock, translate);
     return {

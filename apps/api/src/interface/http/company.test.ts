@@ -237,6 +237,19 @@ describe('the month horizon', () => {
     await agent.put('/api/company/months/9999-12').send({ dasRateBps: 600 }).expect(400);
   });
 
+  test('gives one month of slack past the limit so a client ahead of UTC is never refused', async () => {
+    const { agent, clock } = await withCompany();
+    const utcMonth = new Date(clock.now()).toISOString().slice(0, 7);
+    const monthsAhead = (count: number) => {
+      const [year, month] = utcMonth.split('-').map(Number);
+      const index = year * 12 + (month - 1) + count;
+      return `${Math.floor(index / 12)}-${String((index % 12) + 1).padStart(2, '0')}`;
+    };
+
+    await agent.get(`/api/company/months/${monthsAhead(25)}`).expect(200);
+    await agent.get(`/api/company/months/${monthsAhead(26)}`).expect(400);
+  });
+
   test('refuses an opening balance date far ahead', async () => {
     const { agent } = await withCompany();
     await agent.put('/api/company/settings').send({ openingBalanceDate: '2062-01-01' }).expect(400);
