@@ -18,7 +18,7 @@ _Last updated: 2026-12-08, after Phase 11 wave 4 (the company Visão geral tab).
 | 8 — Dark mode | US-13 Light, dark or system theme per device, chosen in Configurações; the project site follows the system | ✅ Done (PRs #50, #51, #52) |
 | 9 — Weekly recurrence | US-14 Recurring entries that repeat on chosen weekdays, generated per date | ✅ Done |
 | 10 — Empresa | US-15 Opt-in company area: monthly revenue, DAS, pró-labore, Fator R and dividends, generating the personal receitas | ✅ Done (PRs #59, #61, #62, #64, #65); superseded by Phase 11 |
-| 11 — Empresa v2 | US-16 Company cash book: the competência is the invoice month, derived entries on their due dates, company Lançamentos and Visão geral, the account balance, personal receitas kept in step | 📝 In progress (PRs #67, #68, #69, #70 and PR pending for wave 4: waves 1–4 done; wave 5, the e2e and the final validation, is next and awaits the owner's approval) |
+| 11 — Empresa v2 | US-16 Company cash book: the competência is the invoice month, derived entries on their due dates, company Lançamentos and Visão geral, the account balance, personal receitas kept in step | 📝 In progress (PRs #67, #68, #69, #70, #72: waves 1–4 done; wave 5, the e2e and the final validation, is next and awaits the owner's approval) |
 | Project site | Public site for contributors and self-hosters in `apps/site`, deployed to GitHub Pages at https://matheus-ferreira1.github.io/livro-caixa/ | ✅ Built (PR #37); live once Pages is enabled |
 
 ## What comes next
@@ -31,6 +31,8 @@ _Last updated: 2026-12-08, after Phase 11 wave 4 (the company Visão geral tab).
   - `mergeUntouched` keeps a typed value the server normalized (e.g. "6," shown while the stored value is "6,00") until the user edits it again
   - money inputs are prefilled without a thousands separator (`money.toInput`, app-wide, like every other money field)
   - changing the DAS rate, honorários or minimum wage defaults in Configurações › Empresa does not update the competências already stored; each month keeps its values until edited on the Competência tab
+  - the company tabs (Visão geral, Lançamentos, Competência) show no loading state while their query runs, only the month navigation; one needs new copy
+  - the company and dashboard charts tint the hovered month with `bg-ink/5` and `bg-ink/10`, which apps/web/CLAUDE.md forbids and the token-ban test misses (the `/opacity` form), and in dark mode it is a light overlay; a themed hover token would fix both charts
 
 - **Follow-ups of weekly recurrence (US-14)**, none of them blocking:
   - deleting the last occurrences of a month makes those dates candidates again (the known trade-off in US-14)
@@ -551,11 +553,11 @@ The design has no phone drawing beyond stacking, so everything here was decided 
 
 ### Phase 11 — Empresa v2: company cash book (US-16)
 
-_In progress: waves 1–4 done (PRs #67 plan, #68 spec, #69 domain and i18n, #70 API and the Competência and Lançamentos tabs, and PR pending for the Visão geral tab), wave 5 next._
+_In progress: waves 1–4 done (PRs #67 plan, #68 spec, #69 domain and i18n, #70 API and the Competência and Lançamentos tabs, #72 the Visão geral tab), wave 5 next._
 
 **Handoff for a new session (2026-12-08).** Start here when picking up Phase 11 in a fresh chat.
 
-- **Wave 4 (task W3, the Visão geral tab) is done** on branch `feat/company-v2-overview`, PR pending.
+- **Wave 4 (task W3, the Visão geral tab) is done** (PR #72).
 - **Next step: wave 5, the e2e and the final validation.** It was proposed to the owner and **not yet approved**: show the plan below and ask before starting. Scope:
   - E1, a new `e2e/empresa.spec.ts`: enable → invoice → derived entries with due dates → confirm the pró-labore → receitas in Lançamentos → delete the invoice → the pending ones go away;
   - a company demo seed for `seed:demo` and the site screenshots if a captured screen changed;
