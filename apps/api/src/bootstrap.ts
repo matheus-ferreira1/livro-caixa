@@ -1,15 +1,17 @@
 import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { nameFromEmail } from '@livro-caixa/domain';
+import type { Clock } from './application/ports';
 import type { Config } from './config';
 import { createContainer } from './container';
 import { openDatabase } from './infrastructure/db/database';
 import { BrapiQuoteProvider } from './infrastructure/quotes/BrapiQuoteProvider';
 
-export function bootstrap(config: Config) {
+export function bootstrap(config: Config, clock?: Clock) {
   if (config.DATABASE_PATH !== ':memory:') mkdirSync(dirname(config.DATABASE_PATH), { recursive: true });
   return createContainer({
     db: openDatabase(config.DATABASE_PATH),
+    clock,
     secureCookies: config.SECURE_COOKIES,
     quoteProvider: config.BRAPI_TOKEN ? new BrapiQuoteProvider(config.BRAPI_TOKEN) : null,
   });

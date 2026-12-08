@@ -5,6 +5,7 @@ import { E2E_ADMIN } from '../../../playwright.config';
 
 const OUTPUT_DIR = resolve(import.meta.dirname, '../public/screenshots');
 // The demo seed runs from Nov 2025 to Oct 2026. On the 26th, October has open items and its closing is due.
+// Keep the date equal to `DEMO_TODAY` in apps/api/src/seed-demo-company.ts, which confirms what fell due before it.
 const DEMO_TODAY = new Date('2026-10-26T12:00:00-03:00');
 const DESKTOP = { width: 1440, height: 900 };
 const OPEN_GRAPH = { width: 1200, height: 630 };

@@ -420,7 +420,7 @@ The prototype has no weekly recurrence, so the rules and copy below are new. US-
 ## Phase 10 — done
 
 ### US-15 Empresa (CNPJ) — ✅ Done (Phase 10, PRs #59, #61, #62, #64, #65) — Superseded by US-16
-**Superseded by [US-16](#us-16-empresa-v2-cnpj-livro-caixa-da-empresa--specified-phase-11-wave-1).** Phase 11 replaces this story: its month and revenue data are dropped by migration `008_company_ledger`, its settings stay, and its generate flow, `generated_at`, per-month confirmed flags and the competência receipt date are removed. Kept for history.
+**Superseded by [US-16](#us-16-empresa-v2-cnpj-livro-caixa-da-empresa---done-phase-11-prs-67-68-69-70-72-74).** Phase 11 replaces this story: its month and revenue data are dropped by migration `008_company_ledger`, its settings stay, and its generate flow, `generated_at`, per-month confirmed flags and the competência receipt date are removed. Kept for history.
 As someone moving from MEI to ME (Simples Nacional) who runs a company next to the household, I want to record the company's monthly revenue and see the pró-labore, the dividends and the company costs, so the personal ledger receives only what reaches the personal account.
 
 The prototype has no company area, so the rules and copy below are new. This story is deliberately small: the company has no ledger of its own beyond revenue, and no tax is computed except the DAS and the INSS on the pró-labore, from rates the user types. US-03 to US-13 do not change: Visão geral, Resumo mensal, the acerto and Patrimônio ignore the company.
@@ -508,7 +508,7 @@ Context: revenue belongs to the company, and the personal ledger receives only t
 
 ## Phase 11 — in progress (wave 1)
 
-### US-16 Empresa v2 (CNPJ): livro-caixa da empresa — Specified (Phase 11, wave 1)
+### US-16 Empresa v2 (CNPJ): livro-caixa da empresa — ✅ Done (Phase 11, PRs #67, #68, #69, #70, #72, #74)
 As someone who runs a company (Simples Nacional) next to the household, I want a cash book of the company account, with the taxes and costs on their due dates, so I know what is owed, what the account holds and what is free to move to the personal account, while the personal ledger receives the pró-labore and the dividends by itself.
 
 This story replaces US-15 (see the note on its heading). It follows the approved plan in [Phase 11](status.md#phase-11--empresa-v2-company-cash-book-us-16). The prototype has no company area, so the rules and copy below are new. US-03 to US-13 do not change, except that the personal ledger gains the pending receitas this story creates. Visão geral, Resumo mensal and the acerto still ignore the company, apart from those receitas.
