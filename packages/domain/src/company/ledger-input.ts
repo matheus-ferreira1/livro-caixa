@@ -119,6 +119,7 @@ export interface LedgerMonthContext {
   proLaboreConfirmed: boolean;
   /** The value the pró-labore has now: stored if confirmed, else the one shown. */
   currentProLaboreCents: Cents;
+  currentIrrfCents: Cents;
 }
 
 export function validateLedgerMonthValues(
@@ -134,7 +135,8 @@ export function validateLedgerMonthValues(
     if ((input.irrfCents ?? 0) > 0) return 'companyLedger.api.confirmProLaboreForIrrf';
   }
   const gross = input.proLaboreCents ?? context.currentProLaboreCents;
-  return (input.irrfCents ?? 0) > gross - inssOf(gross) ? 'company.irrfTooHigh' : null;
+  const irrf = input.irrfCents ?? context.currentIrrfCents;
+  return irrf > gross - inssOf(gross) ? 'company.irrfTooHigh' : null;
 }
 
 export function validateProLaboreConfirmation(

@@ -78,7 +78,13 @@ describe('dueInMonth and upcomingDues', () => {
       pending('irrf', '2026-12-18', { confirmed: true }),
       aCompanyEntry({ kind: 'despesa', date: '2026-12-20', valueCents: 500 }),
     ];
-    expect(dueInMonth(entries, '2026-12')).toEqual({ cents: 2_500, count: 3 });
+    expect(dueInMonth(entries, '2026-12', opening)).toEqual({ cents: 2_500, count: 3 });
+  });
+
+  test('entries dated before the opening date are not due and not upcoming', () => {
+    const before = pending('das', '2026-10-18');
+    expect(dueInMonth([before], '2026-10', opening)).toEqual({ cents: 0, count: 0 });
+    expect(upcomingDues([before], '2026-12', opening).items).toEqual([]);
   });
 
   test('upcoming dues are pending outgoing entries up to the end of the month, overdue first, 5 at most', () => {
@@ -86,11 +92,11 @@ describe('dueInMonth and upcomingDues', () => {
       ...['2026-12-01', '2026-12-02', '2026-12-03', '2026-12-04', '2026-12-05', '2026-12-06'].map((d) =>
         pending('dividendos', d),
       ),
-      pending('das', '2026-10-18'),
+      pending('das', '2026-11-18'),
       pending('das', '2027-01-20'),
       aporte({ confirmed: false, date: '2026-12-01' }),
     ];
-    const { items, moreCount } = upcomingDues(entries, '2026-12');
+    const { items, moreCount } = upcomingDues(entries, '2026-12', opening);
     expect(items.map((i) => i.date)).toEqual([
       '2026-10-18',
       '2026-12-01',

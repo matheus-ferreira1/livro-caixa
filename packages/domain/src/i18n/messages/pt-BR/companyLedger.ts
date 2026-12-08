@@ -112,7 +112,7 @@ export const companyLedgerPtBR = {
   'companyLedger.form.issueDate': 'Data de emissão',
   'companyLedger.form.receiptDate': 'Data de recebimento',
   'companyLedger.form.date': 'Data',
-  'companyLedger.form.amount': 'Valor (R$)',
+  'companyLedger.form.amount': (symbol: string) => `Valor (${symbol})`,
   'companyLedger.form.description': 'Descrição',
   'companyLedger.form.descriptionOptional': 'Descrição (opcional)',
   'companyLedger.form.category': 'Categoria',

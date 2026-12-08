@@ -105,7 +105,7 @@ export function listCompanyEntries(
   snapshot: LedgerSnapshot,
   query: CompanyEntriesQuery,
 ): CompanyEntriesResponse {
-  const query_ = searchable(query.q.trim());
+  const searchTerm = searchable(query.q.trim());
   const filtered = snapshot.entries
     .filter(isActive)
     .filter(
@@ -113,7 +113,7 @@ export function listCompanyEntries(
         (query.month === 'all' || monthOf(entry.date) === query.month) &&
         (query.kind === 'all' || entry.kind === query.kind) &&
         (query.status === 'all' || (query.status === 'confirmed') === entry.confirmed) &&
-        (query_ === '' || searchable(entry.description).includes(query_)),
+        (searchTerm === '' || searchable(entry.description).includes(searchTerm)),
     );
   const sign = query.dir === 'asc' ? 1 : -1;
   const sorted = [...filtered].sort((a, b) => sign * SORTERS[query.sort](a, b));
@@ -140,8 +140,8 @@ export function buildCompanyOverview(snapshot: LedgerSnapshot, month: MonthKey):
   const balanceCents = currentBalance(entries, opening);
   const reserved = computeReserved(entries, plan, opening, month);
   const timeline = monthTimeline(buildTimeline(entries, opening), month, opening);
-  const due = dueInMonth(entries, month);
-  const upcoming = upcomingDues(entries, month);
+  const due = dueInMonth(entries, month, opening);
+  const upcoming = upcomingDues(entries, month, opening);
   return {
     month,
     balanceCents,

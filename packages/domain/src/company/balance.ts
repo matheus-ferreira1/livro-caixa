@@ -73,10 +73,11 @@ export function monthTimeline(
 export function dueInMonth(
   entries: readonly CompanyEntry[],
   month: MonthKey,
+  opening: Opening,
 ): { cents: Cents; count: number } {
   const due = entries.filter(
     (entry) =>
-      isActive(entry) &&
+      countsInBalance(entry, opening) &&
       !entry.confirmed &&
       monthOf(entry.date) === month &&
       (TAX_AND_COST_KINDS as readonly CompanyEntryKind[]).includes(entry.kind),
@@ -90,12 +91,13 @@ export const UPCOMING_LIMIT = 5;
 export function upcomingDues(
   entries: readonly CompanyEntry[],
   month: MonthKey,
+  opening: Opening,
   limit = UPCOMING_LIMIT,
 ): { items: CompanyEntry[]; moreCount: number } {
   const pending = sortedByCashOrder(
     entries.filter(
       (entry) =>
-        isActive(entry) &&
+        countsInBalance(entry, opening) &&
         !entry.confirmed &&
         directionOf(entry.kind) === 'out' &&
         monthOf(entry.date) <= month,

@@ -113,7 +113,7 @@ export const companyLedgerEn: typeof companyLedgerPtBR = {
   'companyLedger.form.issueDate': 'Issue date',
   'companyLedger.form.receiptDate': 'Receipt date',
   'companyLedger.form.date': 'Date',
-  'companyLedger.form.amount': 'Amount ($)',
+  'companyLedger.form.amount': (symbol: string) => `Amount (${symbol})`,
   'companyLedger.form.description': 'Description',
   'companyLedger.form.descriptionOptional': 'Description (optional)',
   'companyLedger.form.category': 'Category',

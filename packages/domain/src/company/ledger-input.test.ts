@@ -125,8 +125,8 @@ describe('derived entries', () => {
 });
 
 describe('validateLedgerMonthValues', () => {
-  const unconfirmed = { proLaboreConfirmed: false, currentProLaboreCents: 162_100 };
-  const confirmed = { proLaboreConfirmed: true, currentProLaboreCents: 162_100 };
+  const unconfirmed = { proLaboreConfirmed: false, currentProLaboreCents: 162_100, currentIrrfCents: 0 };
+  const confirmed = { proLaboreConfirmed: true, currentProLaboreCents: 162_100, currentIrrfCents: 0 };
 
   test('accepts a rate and a fee before confirmation', () => {
     expect(validateLedgerMonthValues({ dasRateBps: 600, accountingCents: 0 }, unconfirmed)).toBeNull();
@@ -150,6 +150,11 @@ describe('validateLedgerMonthValues', () => {
   test('the IRRF cannot pass the pró-labore minus the INSS', () => {
     expect(validateLedgerMonthValues({ irrfCents: 144_270 }, confirmed)).toBe('company.irrfTooHigh');
     expect(validateLedgerMonthValues({ irrfCents: 144_269 }, confirmed)).toBeNull();
+  });
+
+  test('lowering the pró-labore below the stored IRRF is refused', () => {
+    const withIrrf = { proLaboreConfirmed: true, currentProLaboreCents: 162_100, currentIrrfCents: 100_000 };
+    expect(validateLedgerMonthValues({ proLaboreCents: 100_000 }, withIrrf)).toBe('company.irrfTooHigh');
   });
 
   test('a corrected pró-labore is checked with the IRRF it carries', () => {
