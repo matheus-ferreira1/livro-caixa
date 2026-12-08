@@ -575,6 +575,7 @@ The design has no phone drawing beyond stacking, so everything here was decided 
 - The overview's "a cobrir pela próxima nota" comes from the received-invoices allocation up to the viewed month; the Competência tab's comes from the full plan.
 - The complementary DAS compares the plan with the confirmed main DAS only and is dated on the computed DAS due date.
 - A dismissed non-dividend entry stays when its plan disappears; a dismissed dividend is removed with its invoice.
+- The first competência stays frozen once data exists through the US-15 `validateFirstMonthChange`, which wave 3 keeps and calls; the planner also ignores months and invoices before it.
 - Reconciliation runs over every competência, so the sync-scope rule in US-16 is an optimization the API may skip.
 - Additions to the response shapes: chart `pending*` series, and `beforeOpening`, `complement` and `dismissed` on entries; category requests reuse `categoryInputSchema`.
 
