@@ -49,10 +49,16 @@ async function expectInvoiceActionsOnOneLineOnPhone(page: Page) {
   const desktop = page.viewportSize();
   await page.setViewportSize(PHONE);
   await page.goto(`/empresa/competencia?mes=${INVOICE_MONTH}`);
-  const edit = await page.getByRole('link', { name: `Editar ${INVOICE}` }).boundingBox();
-  const remove = await page.getByRole('button', { name: `Excluir ${INVOICE}` }).boundingBox();
-  expect(edit?.y).toBeDefined();
-  expect(remove?.y).toBe(edit?.y);
+  const edit = page.getByRole('link', { name: `Editar ${INVOICE}` });
+  const remove = page.getByRole('button', { name: `Excluir ${INVOICE}` });
+  await expect(remove).toBeVisible();
+  // Polled, so a row still settling after the navigation cannot decide the check.
+  await expect
+    .poll(async () => {
+      const [editBox, removeBox] = await Promise.all([edit.boundingBox(), remove.boundingBox()]);
+      return editBox && removeBox ? removeBox.y - editBox.y : null;
+    })
+    .toBe(0);
   if (desktop) await page.setViewportSize(desktop);
 }
 
