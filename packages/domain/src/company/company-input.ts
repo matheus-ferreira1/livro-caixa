@@ -1,18 +1,9 @@
-import { isIsoDate, isMonthKey, type IsoDate, type MonthKey } from '../dates/dates';
+import { isMonthKey, type MonthKey } from '../dates/dates';
 import type { Translate } from '../i18n/translate';
 import type { Cents } from '../money/money';
 import type { Category } from '../transactions/transaction';
 import { MAX_ENTRY_CENTS } from '../transactions/transaction-input';
-import {
-  MAX_DAS_RATE_BPS,
-  MAX_INITIAL_MONTHS,
-  MAX_REVENUE_DESCRIPTION_LENGTH,
-  MIN_INITIAL_MONTHS,
-  type CompanyMonth,
-  type CompanySettings,
-} from './company';
-import { inssOf } from './month-computation';
-import { isMonthBefore } from './month-dates';
+import { MAX_DAS_RATE_BPS, MAX_INITIAL_MONTHS, MIN_INITIAL_MONTHS, type CompanySettings } from './company';
 
 /** An amount that is a whole number of cents from 0 up to the ledger's ceiling; null is malformed input. */
 const isValidAmount = (cents: Cents | null): cents is Cents =>
@@ -27,46 +18,6 @@ const isIncomeCategory = (categories: readonly Category[], id: string | null): b
 const hasIncomeCategories = (settings: CompanySettings, categories: readonly Category[]): boolean =>
   isIncomeCategory(categories, settings.proLaboreCategoryId) &&
   isIncomeCategory(categories, settings.dividendsCategoryId);
-
-/** What a revenue entry form submits; the value is null when what was typed is not an amount. */
-export interface RevenueInput {
-  valueCents: Cents | null;
-  description: string;
-}
-
-export function validateRevenueInput(input: RevenueInput, t: Translate): string | null {
-  if (
-    input.valueCents === null ||
-    !Number.isSafeInteger(input.valueCents) ||
-    input.valueCents <= 0 ||
-    input.valueCents > MAX_ENTRY_CENTS
-  ) {
-    return t('form.value');
-  }
-  if (input.description.length > MAX_REVENUE_DESCRIPTION_LENGTH) return t('company.descriptionTooLong');
-  return null;
-}
-
-/** The editable values of a competência; an amount is null when what was typed is not one. */
-export interface MonthValuesInput {
-  dasRateBps: number | null;
-  accountingCents: Cents | null;
-  proLaboreCents: Cents | null;
-  irrfCents: Cents | null;
-  receiptDate: IsoDate;
-}
-
-/** Returns the first problem in the order the fields appear, or null. */
-export function validateMonthValues(input: MonthValuesInput, t: Translate): string | null {
-  const { dasRateBps, accountingCents, proLaboreCents, irrfCents, receiptDate } = input;
-  if (!isValidRate(dasRateBps)) return t('company.dasRateRange');
-  if (!isValidAmount(accountingCents) || !isValidAmount(proLaboreCents) || !isValidAmount(irrfCents)) {
-    return t('company.invalidValue');
-  }
-  if (irrfCents > proLaboreCents - inssOf(proLaboreCents)) return t('company.irrfTooHigh');
-  if (!isIsoDate(receiptDate)) return t('form.date');
-  return null;
-}
 
 /**
  * The company settings as saved. While the company is off nothing is required, so the section can hold
@@ -102,33 +53,4 @@ export function validateFirstMonthChange(
 ): string | null {
   const changes = change.current !== change.next;
   return changes && change.hasRecordedMonths ? t('company.firstMonthLocked') : null;
-}
-
-export interface GenerateCheck {
-  settings: CompanySettings;
-  categories: readonly Category[];
-  month: Pick<CompanyMonth, 'month' | 'generatedAt'>;
-  netProLaboreCents: Cents;
-  dividendsCents: Cents;
-}
-
-/** The stable reason "Gerar lançamentos" cannot run; the caller translates it and picks the HTTP status. */
-export type GenerateProblem =
-  | 'company.disabled'
-  | 'company.firstMonthRequired'
-  | 'company.monthBeforeFirst'
-  | 'company.alreadyGenerated'
-  | 'company.incomeCategoryRequired'
-  | 'company.nothingToGenerate';
-
-/** Why "Gerar lançamentos" cannot run, in the order the API checks; null when it can. */
-export function validateGenerate(check: GenerateCheck): GenerateProblem | null {
-  const { settings, categories, month, netProLaboreCents, dividendsCents } = check;
-  if (!settings.enabled) return 'company.disabled';
-  if (settings.firstMonth === null) return 'company.firstMonthRequired';
-  if (isMonthBefore(month.month, settings.firstMonth)) return 'company.monthBeforeFirst';
-  if (month.generatedAt !== null) return 'company.alreadyGenerated';
-  if (!hasIncomeCategories(settings, categories)) return 'company.incomeCategoryRequired';
-  if (netProLaboreCents <= 0 && dividendsCents <= 0) return 'company.nothingToGenerate';
-  return null;
 }
