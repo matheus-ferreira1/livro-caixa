@@ -1,6 +1,6 @@
 # Project status & roadmap
 
-_Last updated: 2026-12-08, after Phase 11 wave 3 (the company ledger API, the Competência and Lançamentos tabs). Before it: 2026-12-08, after Phase 11 wave 2 (the company ledger domain and its i18n keys). Before it: 2026-12-08, after Phase 11 wave 1 (the US-16 spec). Before it: 2026-12-07, after Phase 11 (Empresa v2, US-16) was planned with the owner. Before it: 2026-12-04, after US-15 was marked done in the user stories (PR #66). Before it: 2026-12-03, after Phase 10 wave 5 (final validation and the status pass, PR #65). Before it: 2026-12-03, after Phase 10 wave 4 (the company e2e, PR #64). Before it: 2026-12-03, after Phase 10 wave 3 (the company API and the Empresa page, PR #62) and its handoff notes. Before it: 2026-12-03, after Phase 10 wave 2 (the company domain and its i18n keys). Before it: the Phase 10 execution plan and the review and CI workflow were recorded. Before it: the simplified company area (US-15, Phase 10) was specified. Before it: 2026-11-29, after the Gerar recorrentes list scroll fix (PR #57). Before it: the API test clock fix (PR #58). Before it: the project site's recurring entries card and weekly demo series (PR #56). Before it: weekly recurring entries (US-14, Phase 9, PR #55). Before it: US-14 was written and planned. Before it: the project site's dark screenshots (PR #52). Before it: dark mode in the app (US-13, PR #51). Before it: the project site gained a dark mode that follows the OS (PR #50). Before it: the Configurações category lists stopped growing with the catalog (PR #49). Before it: the security hardening that followed an audit of the code and of a live instance (PR #48). Before it: the Visão geral chart's balance strip (PR #44). Before it: the HTTP error status and SPA fallback fixes (PR #43). Before it: the static serving fix for a path under a dot-directory (PR #42). Before it: the preferences and settings follow-ups (US-12, Phase 7): the preferences loading and retry behavior, and the selects showing the picked value. Before it: language and currency selection (US-12, Phase 7), then the project site (PR #37), the public GitHub Pages site in `apps/site`. Before it: the entry validation fix (PR #31), the login burst fix (PR #32), the sticky header (PRs #34, #35), the shared e2e helpers (PR #36), Phase 6 (PRs #20, #21, #22), the `parseMoney` fix (PR #23), the quote status on Patrimônio (PR #25), the closing's quote copy (PR #26), the MIT license (PR #27), the phone layout (PR #28) and the split of `CLAUDE.md` (PR #30). Phases 0 to 10 are built. Phase 11 is in progress: waves 1 to 3 done, wave 4 next. See [What comes next](#what-comes-next)._
+_Last updated: 2026-12-08, after the Phase 11 handoff notes for a new session. Before it: 2026-12-08, after Phase 11 wave 3 (the company ledger API, the Competência and Lançamentos tabs). Before it: 2026-12-08, after Phase 11 wave 2 (the company ledger domain and its i18n keys). Before it: 2026-12-08, after Phase 11 wave 1 (the US-16 spec). Before it: 2026-12-07, after Phase 11 (Empresa v2, US-16) was planned with the owner. Before it: 2026-12-04, after US-15 was marked done in the user stories (PR #66). Before it: 2026-12-03, after Phase 10 wave 5 (final validation and the status pass, PR #65). Before it: 2026-12-03, after Phase 10 wave 4 (the company e2e, PR #64). Before it: 2026-12-03, after Phase 10 wave 3 (the company API and the Empresa page, PR #62) and its handoff notes. Before it: 2026-12-03, after Phase 10 wave 2 (the company domain and its i18n keys). Before it: the Phase 10 execution plan and the review and CI workflow were recorded. Before it: the simplified company area (US-15, Phase 10) was specified. Before it: 2026-11-29, after the Gerar recorrentes list scroll fix (PR #57). Before it: the API test clock fix (PR #58). Before it: the project site's recurring entries card and weekly demo series (PR #56). Before it: weekly recurring entries (US-14, Phase 9, PR #55). Before it: US-14 was written and planned. Before it: the project site's dark screenshots (PR #52). Before it: dark mode in the app (US-13, PR #51). Before it: the project site gained a dark mode that follows the OS (PR #50). Before it: the Configurações category lists stopped growing with the catalog (PR #49). Before it: the security hardening that followed an audit of the code and of a live instance (PR #48). Before it: the Visão geral chart's balance strip (PR #44). Before it: the HTTP error status and SPA fallback fixes (PR #43). Before it: the static serving fix for a path under a dot-directory (PR #42). Before it: the preferences and settings follow-ups (US-12, Phase 7): the preferences loading and retry behavior, and the selects showing the picked value. Before it: language and currency selection (US-12, Phase 7), then the project site (PR #37), the public GitHub Pages site in `apps/site`. Before it: the entry validation fix (PR #31), the login burst fix (PR #32), the sticky header (PRs #34, #35), the shared e2e helpers (PR #36), Phase 6 (PRs #20, #21, #22), the `parseMoney` fix (PR #23), the quote status on Patrimônio (PR #25), the closing's quote copy (PR #26), the MIT license (PR #27), the phone layout (PR #28) and the split of `CLAUDE.md` (PR #30). Phases 0 to 10 are built. Phase 11 is in progress: waves 1 to 3 done, wave 4 next. See [What comes next](#what-comes-next)._
 
 ## Summary
 
@@ -18,12 +18,12 @@ _Last updated: 2026-12-08, after Phase 11 wave 3 (the company ledger API, the Co
 | 8 — Dark mode | US-13 Light, dark or system theme per device, chosen in Configurações; the project site follows the system | ✅ Done (PRs #50, #51, #52) |
 | 9 — Weekly recurrence | US-14 Recurring entries that repeat on chosen weekdays, generated per date | ✅ Done |
 | 10 — Empresa | US-15 Opt-in company area: monthly revenue, DAS, pró-labore, Fator R and dividends, generating the personal receitas | ✅ Done (PRs #59, #61, #62, #64, #65); superseded by Phase 11 |
-| 11 — Empresa v2 | US-16 Company cash book: the competência is the invoice month, derived entries on their due dates, company Lançamentos and Visão geral, the account balance, personal receitas kept in step | 📝 In progress (waves 1–3 done: the spec, the domain and i18n, the API and the Competência and Lançamentos tabs; wave 4, Visão geral, is next) |
+| 11 — Empresa v2 | US-16 Company cash book: the competência is the invoice month, derived entries on their due dates, company Lançamentos and Visão geral, the account balance, personal receitas kept in step | 📝 In progress (PRs #67, #68, #69, #70: waves 1–3 done; wave 4, Visão geral, is next and awaits the owner's approval) |
 | Project site | Public site for contributors and self-hosters in `apps/site`, deployed to GitHub Pages at https://matheus-ferreira1.github.io/livro-caixa/ | ✅ Built (PR #37); live once Pages is enabled |
 
 ## What comes next
 
-**Phase 11 — Empresa v2 (US-16) is in progress: waves 1 to 3 are done (the US-16 spec, the domain and i18n, the API, and the Competência and Lançamentos tabs with Configurações › Empresa); wave 4 (Visão geral) is next, then the e2e and the final validation.** It replaces the US-15 company area, which a live instance showed to be stuck once generated, a month off from the accountant's competência, and blind to the company account. See [Phase 11](#phase-11--empresa-v2-company-cash-book-us-16). Phase 10 (US-15) is done (PRs #59, #61, #62, #64, #65). What else is left:
+**Phase 11 — Empresa v2 (US-16) is in progress: waves 1 to 3 are done (the US-16 spec, the domain and i18n, the API, and the Competência and Lançamentos tabs with Configurações › Empresa); wave 4 (Visão geral) is next and awaits the owner's approval, then wave 5 (the e2e and the final validation).** A fresh session starts from the [handoff notes](#phase-11--empresa-v2-company-cash-book-us-16) at the top of the Phase 11 section. It replaces the US-15 company area, which a live instance showed to be stuck once generated, a month off from the accountant's competência, and blind to the company account. See [Phase 11](#phase-11--empresa-v2-company-cash-book-us-16). Phase 10 (US-15) is done (PRs #59, #61, #62, #64, #65). What else is left:
 
 - **Follow-ups of the company area (US-15)**, none of them blocking:
   - reopening or regenerating a generated competência is out of scope (generating again is 409); Phase 11 replaces generation with the sync
@@ -144,7 +144,7 @@ Not to be confused with Visão geral, the app's landing page after sign-in. This
 | `/visao-geral` | Visão geral (US-09) | The landing page. State lives in the URL: `mes` and `modo` (`proj`). Defaults (the current month, `real`) are left out of the URL. |
 | `/lancamentos` | Lançamentos (US-03 to US-07) | State lives in the URL: `modo` (`all`), `mes`, `tipo`, `status`, `busca`, `periodo`, `de`, `ate`, `categoria`, `ordem`, `direcao`, `pagina`, `itens`. Defaults are left out of the URL. |
 | `/patrimonio` | Patrimônio (US-10) | Grouping and "Modo tranquilo" are local state, and calm mode starts on at each visit. |
-| `/empresa` | Empresa (US-16) | Layout with the tab nav "Seções da empresa" (links with `aria-current`): Visão geral, Lançamentos and Competência. `?mes` is carried across the tabs. The area runs the sync once per visit and renders the tabs after it settles. Visão geral is a placeholder until wave 4. |
+| `/empresa` | Empresa (US-16) | Layout with the tab nav "Seções da empresa" (links with `aria-current`): Visão geral, Lançamentos and Competência. `?mes` is carried across the tabs. The area runs the sync once per visit and renders the tabs after it settles. Visão geral is only the upcoming-dues list until wave 4. |
 | `/empresa/lancamentos` | Empresa › Lançamentos (US-16) | State lives in the URL: `mes`, `modo`, `tipo`, `status`, `busca`, `ordem`, `direcao`, `pagina`, `itens`; `novo=faturamento` and `editar=<id>` open the sheet from the Competência tab. |
 | `/empresa/competencia` | Empresa › Competência (US-16) | The month's invoices, pró-labore, DAS and results, and its derived entries. "Recalcular" lives only here. |
 | `/resumo` | Resumo mensal (US-08) | State lives in the URL: `ano` and `modo` (`proj`). Defaults (the current year, `real`) are left out of the URL. |
@@ -550,7 +550,52 @@ The design has no phone drawing beyond stacking, so everything here was decided 
 
 ### Phase 11 — Empresa v2: company cash book (US-16)
 
-_In progress: waves 1–3 done, wave 4 (Visão geral) next._
+_In progress: waves 1–3 done (PRs #67 plan, #68 spec, #69 domain and i18n, #70 API and the Competência and Lançamentos tabs), wave 4 (Visão geral) next._
+
+**Handoff for a new session (2026-12-08).** Start here when picking up Phase 11 in a fresh chat.
+
+- **Next step: wave 4, task W3, the Visão geral tab.** It was proposed to the owner and **not yet approved**: show the plan below and ask before starting. Scope, from US-16's Visão geral section:
+  - the tiles "Saldo da conta PJ", "A pagar no mês", "Livre para transferir" and "Fator R";
+  - "Próximos vencimentos" with "Confirmar" (today it is a read-only list in `apps/web/src/features/company/CompanyOverviewTab.tsx`);
+  - the month's cash timeline with the projected balance and the negative-balance flag;
+  - the 12-month chart (faturamento against taxes and costs against what went to the personal account, pending shown lighter);
+  - the wave 2 leftover: the chart series must skip entries before the opening date, like `dueInMonth` and `upcomingDues` already do (`packages/domain/src/company/balance.ts`).
+  The data comes from `GET /api/company/overview?month=&today=`, built by the domain's `buildCompanyOverview`.
+- **Wave 4 plan as proposed:**
+
+  | Task | Model |
+  |---|---|
+  | W3, the tab | sonnet |
+  | V1, `test` / `lint` / `typecheck` / `build` / e2e and this file | haiku |
+  | V2, the UI at 1440px and 375px, light and dark, with the owner's December figures on a throwaway database | sonnet |
+  | V3, `code-review` at medium | sonnet |
+
+  Branch `feat/company-v2-overview`, a single writer, one PR.
+- **Wave 5, after wave 4 and the owner's approval:**
+  - E1, a new `e2e/empresa.spec.ts`: enable → invoice → derived entries with due dates → confirm the pró-labore → receitas in Lançamentos → delete the invoice → the pending ones go away;
+  - a company demo seed for `seed:demo` and the site screenshots if a captured screen changed;
+  - the final validation;
+  - US-16 marked done in `docs/user-stories.md`.
+- **How the waves were run:**
+  - the `orchestrator` skill: the main session plans and verifies, and Sonnet or Haiku subagents do the work;
+  - parallel writers each get a git worktree whose first step is `git reset --hard <integration SHA>`;
+  - after each push, `code-review` at medium runs in a subagent, and the fixes go back to the worker that wrote the code, test-first. Expect 3–7 review rounds on a code wave; stop when a round finds nothing important;
+  - the owner approves each wave's plan before it starts. Merging after review and a green CI needs no ask, except for new UI copy, which the owner reviews first.
+- **Local environment quirks:**
+  - web tests need `NODE_OPTIONS=--no-experimental-webstorage` on Node 26;
+  - `bun run lint` reports an error in `data/import/import-planilha.ts`, which is the owner's gitignored local folder; CI never sees it;
+  - a Docker app on the owner's machine also listens on port 5173, so run vite with `--host 127.0.0.1 --strictPort` and open `http://127.0.0.1:5173` for UI checks.
+- **Owner, when deploying `main`:**
+  - November 2026 is a legacy-generated month, so its new pró-labore entry starts without a personal receita. The owner deleted the US-15 receitas, so use "Recriar na PF" on it;
+  - set the pró-labore payment day to 3 in Configurações › Empresa (the default is 5);
+  - re-enter the invoice of 01/12/2026 (7.753,20), then confirm what was paid: the November pró-labore (paid 03/12), its INSS (paid 07/12) and the December dividends (03/12).
+- **Still open (S1 open points):**
+  - the DAS weekend rule (`DAS_WEEKEND_RULE`, today the previous business day) is to be confirmed with the accountant;
+  - the IR exemption on dividends is not checked by the app.
+- **Deliberate decisions that reviews keep raising:**
+  - one complementary DAS per competência; once it is confirmed, a further difference only shows the computed amount;
+  - a receipt date before the issue date is allowed (advance payments);
+  - migration 008 drops the US-15 revenue and month data, as the owner chose.
 
 **Why.** Using US-15 on a live instance showed three gaps. First, a generated competência could not be undone: deleting the generated receitas left `generated_at` set, with no way back. Second, the app's competência was the service month, while the accountant and the Simples Nacional use the month the invoice is issued (the PA), so the default receipt date fell a month late. Third, there was no view of the company account: what came in, what is due on which day, and what is free to move to the personal account. US-16 replaces US-15. The owner chose to start the company data from scratch: the migration drops the US-15 month and revenue tables and keeps the settings.
 
@@ -604,10 +649,10 @@ _In progress: waves 1–3 done, wave 4 (Visão geral) next._
 - The four company categories are seeded on the first enable when none exist (the story's rule), not by the migration; enabling also runs the sync, so the first competência row exists at once.
 - `validateFirstMonthChange` treats as recorded data any manual entry, any confirmed, adjusted or dismissed derived entry, or a confirmed pró-labore; rows the sync creates by itself do not freeze the first competência.
 - Entry writes return `{ entry }`; `PUT /entries/:id` on a derived entry accepts only date, value and description (400 otherwise); an unknown entry id is 404 "Lançamento não encontrado."; `GET /overview` takes `today` but does not use it (relative labels come from the client).
-- Web: `/empresa` is a layout with a tab nav ("Seções da empresa", links with `aria-current`) and three child routes; `?mes` is carried across tabs; the area calls the sync once per visit and renders the tabs after it settles. The Visão geral tab is a placeholder until wave 4.
+- Web: `/empresa` is a layout with a tab nav ("Seções da empresa", links with `aria-current`) and three child routes; `?mes` is carried across tabs; the area calls the sync once per visit and renders the tabs after it settles. The Visão geral tab is only the upcoming-dues list until wave 4.
 - Lançamentos keeps its state in the URL (`mes`, `modo`, `tipo`, `status`, `busca`, `ordem`, `direcao`, `pagina`, `itens`); `novo=faturamento` and `editar=<id>` open the sheet from the Competência tab. "Recalcular" lives only on the Competência tab. Deleting a confirmed derived entry is refused in the client before the request.
 - US-15 leftovers removed: the old page, components and e2e spec, the US-15 domain types, validators and computations (`validateFirstMonthChange` and `validateSettings` stay), and 13 unused `company.*` keys.
-- Upgrade from US-15: migration 008 copies the months with `generated_at` into `company_legacy_generated(month PK)` before dropping `company_months`. A pró-labore or dividend the sync creates for one of those months starts detached from the personal ledger (no link, synced values set, like a receita the user deleted), so the receitas US-15 generated are not duplicated and "Recriar na PF" still works. A manual faturamento is refused (400 "Informe um valor válido.") when the issue month's faturamentos would total more than `MAX_MONTH_REVENUE_CENTS`; the server's horizon check gives one month of slack past UTC, and refuses one more than `MAX_MONTHS_BEHIND` (120) months back, so a first competência or opening date cannot make the sync store thousands of months; the web clamps `?mes` (Competência and Lançamentos) to the horizon.
+- Upgrade from US-15: migration 008 copies the months with `generated_at` into `company_legacy_generated(month PK)` before dropping `company_months`. A pró-labore or dividend the sync creates for one of those months starts detached from the personal ledger (no link, synced values set, like a receita the user deleted), so the receitas US-15 generated are not duplicated and "Recriar na PF" still works. A manual faturamento is refused (400 "Informe um valor válido.") when the issue month's faturamentos would total more than `MAX_MONTH_REVENUE_CENTS`; the server's horizon check refuses dates more than `MAX_MONTHS_AHEAD` (24) months ahead of the current UTC month, with one month of slack, and refuses dates more than `MAX_MONTHS_BEHIND` (120) months before the current UTC month, so a first competência or opening date cannot make the sync store thousands of months; the web clamps `?mes` (Competência and Lançamentos) to the horizon.
 
 **Model.**
 
