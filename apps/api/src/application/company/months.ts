@@ -10,8 +10,8 @@ import {
   type CompanyLedgerMonthResponse,
   type MonthKey,
 } from '@livro-caixa/domain';
-import type { CompanyRepository, TranslateProvider, UnitOfWork } from '../ports';
-import { assertNotBeforeFirst, refusal, requireFirstMonth, snapshotOf } from './support';
+import type { Clock, CompanyRepository, TranslateProvider, UnitOfWork } from '../ports';
+import { assertNotBeforeFirst, assertWithinHorizon, refusal, requireFirstMonth, snapshotOf } from './support';
 import type { LedgerSync } from './sync';
 
 function monthViewOf(
@@ -50,9 +50,11 @@ export class GetCompanyMonth {
   constructor(
     private readonly company: CompanyRepository,
     private readonly translate: TranslateProvider,
+    private readonly clock: Clock,
   ) {}
 
   execute(month: MonthKey): CompanyLedgerMonthResponse {
+    assertWithinHorizon(month, this.clock, this.translate);
     return monthViewOf(this.company, month, this.translate);
   }
 }
@@ -62,13 +64,15 @@ interface MonthWriteDependencies {
   unitOfWork: UnitOfWork;
   sync: LedgerSync;
   translate: TranslateProvider;
+  clock: Clock;
 }
 
 export class SaveCompanyMonthValues {
   constructor(private readonly deps: MonthWriteDependencies) {}
 
   execute(month: MonthKey, request: CompanyLedgerMonthRequest): CompanyLedgerMonthResponse {
-    const { company, unitOfWork, sync, translate } = this.deps;
+    const { company, unitOfWork, sync, translate, clock } = this.deps;
+    assertWithinHorizon(month, clock, translate);
     return unitOfWork.run(() => {
       const values = effectiveValuesOf(company, month, translate);
       const problem = validateLedgerMonthValues(request, {
@@ -95,7 +99,8 @@ export class ConfirmProLabore {
   constructor(private readonly deps: MonthWriteDependencies) {}
 
   execute(month: MonthKey, request: CompanyConfirmProLaboreRequest): CompanyLedgerMonthResponse {
-    const { company, unitOfWork, sync, translate } = this.deps;
+    const { company, unitOfWork, sync, translate, clock } = this.deps;
+    assertWithinHorizon(month, clock, translate);
     return unitOfWork.run(() => {
       const values = effectiveValuesOf(company, month, translate);
       const problem = validateProLaboreConfirmation(request, { alreadyConfirmed: values.proLaboreConfirmed });
@@ -116,7 +121,8 @@ export class RecalculateCompanyMonth {
   constructor(private readonly deps: MonthWriteDependencies) {}
 
   execute(month: MonthKey): CompanyLedgerMonthResponse {
-    const { company, unitOfWork, sync, translate } = this.deps;
+    const { company, unitOfWork, sync, translate, clock } = this.deps;
+    assertWithinHorizon(month, clock, translate);
     return unitOfWork.run(() => {
       effectiveValuesOf(company, month, translate);
       const entries = company.listEntries();

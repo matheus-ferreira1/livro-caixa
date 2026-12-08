@@ -9,3 +9,9 @@ export const isInitialMonth = (month: MonthKey, firstMonth: MonthKey, initialMon
   const elapsed = monthsBetween(firstMonth, month);
   return elapsed >= 0 && elapsed < initialMonths;
 };
+
+/** How far past the current month a date or competência may reach: the sync plans every month in between. */
+export const MAX_MONTHS_AHEAD = 24;
+
+export const isTooFarAhead = (month: MonthKey, currentMonth: MonthKey): boolean =>
+  monthsBetween(currentMonth, month) > MAX_MONTHS_AHEAD;

@@ -13,13 +13,16 @@ import {
 import { ApplicationError } from '../errors';
 import type {
   CategoryRepository,
+  Clock,
   CompanyCategory,
   CompanyRepository,
   TranslateProvider,
   UnitOfWork,
 } from '../ports';
-import { refusal } from './support';
+import { assertWithinHorizon, refusal } from './support';
 import type { LedgerSync } from './sync';
+
+const MONTH_KEY_LENGTH = 'YYYY-MM'.length;
 
 /** User data from then on: the names are not translated, and the user may rename the categories. */
 export const DEFAULT_PRO_LABORE_CATEGORY_NAME = 'Pró-labore';
@@ -81,6 +84,7 @@ export class UpdateCompanySettings {
     private readonly unitOfWork: UnitOfWork,
     private readonly sync: LedgerSync,
     private readonly translate: TranslateProvider,
+    private readonly clock: Clock,
     private readonly newId: () => string = randomUUID,
   ) {}
 
@@ -121,12 +125,20 @@ export class UpdateCompanySettings {
     if (problem) throw new ApplicationError('validation_error', problem);
     const fieldsProblem = validateLedgerSettingsFields(next);
     if (fieldsProblem) throw refusal(fieldsProblem, this.translate);
+    this.assertDatesWithinHorizon(next);
 
     this.unitOfWork.run(() => {
       this.company.saveSettings(next, { receitaCategories, expenseCategories });
       this.sync.run();
     });
     return next;
+  }
+
+  private assertDatesWithinHorizon(settings: CompanyLedgerSettings): void {
+    const months = [settings.firstMonth, settings.openingBalanceDate?.slice(0, MONTH_KEY_LENGTH)];
+    for (const month of months) {
+      if (month) assertWithinHorizon(month, this.clock, this.translate);
+    }
   }
 
   private firstProblem(settings: CompanyLedgerSettings, known: Category[]): string | null {

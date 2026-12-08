@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { isInitialMonth, isMonthBefore } from './month-dates';
+import { isInitialMonth, isMonthBefore, isTooFarAhead } from './month-dates';
 
 describe('isMonthBefore', () => {
   test('compares months across years', () => {
@@ -21,5 +21,13 @@ describe('isInitialMonth', () => {
 
   test('is not initial before the first competência', () => {
     expect(isInitialMonth('2026-10', '2026-11', 2)).toBe(false);
+  });
+});
+
+describe('isTooFarAhead', () => {
+  test('allows up to MAX_MONTHS_AHEAD months after the current month, and refuses the next', () => {
+    expect(isTooFarAhead('2028-12', '2026-12')).toBe(false);
+    expect(isTooFarAhead('2029-01', '2026-12')).toBe(true);
+    expect(isTooFarAhead('2020-01', '2026-12')).toBe(false);
   });
 });

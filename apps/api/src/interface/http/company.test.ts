@@ -211,3 +211,34 @@ describe('POST /api/company/sync', () => {
     expect(await listEntries(agent)).toEqual(before);
   });
 });
+
+describe('the month horizon', () => {
+  const TOO_FAR = 'A data está muito distante.';
+
+  test('refuses an entry dated far ahead, and an issue date too', async () => {
+    const { agent } = await withCompany();
+    const dated = await agent
+      .post('/api/company/entries')
+      .send(invoice('2026-12-01', { date: '2062-01-04' }));
+    expect(dated.status).toBe(400);
+    expect(dated.body.error.message).toBe(TOO_FAR);
+    const issued = await agent.post('/api/company/entries').send(invoice('2062-01-04'));
+    expect(issued.status).toBe(400);
+    expect(issued.body.error.message).toBe(TOO_FAR);
+  });
+
+  test('refuses a month, an overview month and a sync day far ahead', async () => {
+    const { agent } = await withCompany();
+    const month = await agent.get('/api/company/months/9999-12');
+    expect(month.status).toBe(400);
+    expect(month.body.error.message).toBe(TOO_FAR);
+    await agent.get('/api/company/overview?month=9999-12&today=2026-12-01').expect(400);
+    await agent.post('/api/company/sync').send({ today: '9999-12-31' }).expect(400);
+    await agent.put('/api/company/months/9999-12').send({ dasRateBps: 600 }).expect(400);
+  });
+
+  test('refuses an opening balance date far ahead', async () => {
+    const { agent } = await withCompany();
+    await agent.put('/api/company/settings').send({ openingBalanceDate: '2062-01-01' }).expect(400);
+  });
+});

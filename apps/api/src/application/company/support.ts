@@ -1,6 +1,8 @@
 import {
   derivedEntryStatuses,
   isMonthBefore,
+  isTooFarAhead,
+  monthOf,
   openingOf,
   planOf,
   toEntryResponse,
@@ -11,7 +13,7 @@ import {
   type MonthKey,
 } from '@livro-caixa/domain';
 import { ApplicationError, type ApplicationErrorCode } from '../errors';
-import type { CompanyRepository, TranslateProvider } from '../ports';
+import type { Clock, CompanyRepository, TranslateProvider } from '../ports';
 
 /** The refusals that are a conflict with the stored state; every other refusal is a bad value. */
 const CONFLICT_PROBLEMS: readonly MessageKey[] = [
@@ -24,6 +26,14 @@ export function refusal(problem: MessageKey, translate: TranslateProvider): Appl
   const code: ApplicationErrorCode = CONFLICT_PROBLEMS.includes(problem) ? 'conflict' : 'validation_error';
   const text = (translate() as (key: MessageKey) => string)(problem);
   return new ApplicationError(code, text);
+}
+
+/** The sync plans every competência up to the one asked for, so a month far ahead is refused at the boundary. */
+export function assertWithinHorizon(month: MonthKey, clock: Clock, translate: TranslateProvider): void {
+  const currentMonth = monthOf(new Date(clock.now()).toISOString());
+  if (isTooFarAhead(month, currentMonth)) {
+    throw new ApplicationError('validation_error', translate()('companyLedger.errors.tooFarAhead'));
+  }
 }
 
 export const snapshotOf = (company: CompanyRepository): LedgerSnapshot => ({

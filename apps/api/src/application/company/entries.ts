@@ -15,7 +15,7 @@ import {
 } from '@livro-caixa/domain';
 import { ApplicationError } from '../errors';
 import type { Clock, CompanyRepository, TranslateProvider, UnitOfWork } from '../ports';
-import { entryResponseOf, refusal, requireFirstMonth } from './support';
+import { assertWithinHorizon, entryResponseOf, refusal, requireFirstMonth } from './support';
 import type { LedgerSync } from './sync';
 
 /** What `PUT /api/company/entries/:id` carries: a manual entry's full body, or a derived entry's three fields. */
@@ -34,6 +34,7 @@ export interface CompanyWriteDependencies {
   unitOfWork: UnitOfWork;
   sync: LedgerSync;
   translate: TranslateProvider;
+  clock: Clock;
 }
 
 /** A dismissed derived entry is hidden, so asking for it by id is the same as asking for a missing one. */
@@ -50,7 +51,7 @@ function findVisibleEntry(
 }
 
 function validatedManualFields(
-  { company, translate }: CompanyWriteDependencies,
+  { company, translate, clock }: CompanyWriteDependencies,
   kind: ManualEntryKind,
   request: Omit<CompanyEntryUpdate, 'kind'>,
 ) {
@@ -69,6 +70,8 @@ function validatedManualFields(
     expenseCategoryIds: company.listCategories().map((category) => category.id),
   });
   if (problem) throw refusal(problem, translate);
+  assertWithinHorizon(monthOf(fields.date), clock, translate);
+  if (fields.issueDate !== null) assertWithinHorizon(monthOf(fields.issueDate), clock, translate);
   return {
     ...fields,
     month: monthOf(kind === 'faturamento' ? (fields.issueDate ?? '') : fields.date),
@@ -135,6 +138,7 @@ export class UpdateCompanyEntry {
     }
     const problem = validateDerivedEntryInput(request);
     if (problem) throw refusal(problem, translate);
+    assertWithinHorizon(monthOf(request.date), this.deps.clock, translate);
     return {
       ...entry,
       date: request.date,

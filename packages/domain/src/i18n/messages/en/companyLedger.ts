@@ -179,6 +179,7 @@ export const companyLedgerEn: typeof companyLedgerPtBR = {
   'companyLedger.api.confirmProLaboreForIrrf': 'Confirm the pro-labore to enter the IRRF.',
   'companyLedger.api.confirmProLaboreToFix': 'Confirm the pro-labore to fix the value.',
   'companyLedger.api.dateBeforeOpening': 'The date is before the opening balance.',
+  'companyLedger.errors.tooFarAhead': 'The date is too far ahead.',
   'companyLedger.api.derivedOnlyEditable':
     'This entry is computed: only date, amount and description can change.',
   'companyLedger.api.proLaboreAlreadyConfirmed': "This month's pro-labore was already confirmed.",

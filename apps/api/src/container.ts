@@ -104,7 +104,7 @@ export function createContainer({
   const company = new SqliteCompanyRepository(db, categories);
   const unitOfWork = new SqliteUnitOfWork(db);
   const sync = new LedgerSync(company, transactions, translate, clock);
-  const writes = { company, unitOfWork, sync, translate };
+  const writes = { company, unitOfWork, sync, translate, clock };
 
   return {
     secureCookies,
@@ -143,17 +143,17 @@ export function createContainer({
     registerClosing: new RegisterClosing(assets, snapshots, translate),
     company,
     getCompanySettings: new GetCompanySettings(company),
-    updateCompanySettings: new UpdateCompanySettings(company, categories, unitOfWork, sync, translate),
+    updateCompanySettings: new UpdateCompanySettings(company, categories, unitOfWork, sync, translate, clock),
     requireCompanyEnabled: new RequireCompanyEnabled(company, translate),
-    syncCompany: new SyncCompany(company, unitOfWork, sync, translate),
-    getCompanyOverview: new GetCompanyOverview(company, translate),
+    syncCompany: new SyncCompany(company, unitOfWork, sync, translate, clock),
+    getCompanyOverview: new GetCompanyOverview(company, translate, clock),
     listCompanyEntries: new ListCompanyEntries(company, translate),
     createCompanyEntry: new CreateCompanyEntry(writes, clock),
     updateCompanyEntry: new UpdateCompanyEntry(writes),
     deleteCompanyEntry: new DeleteCompanyEntry(writes),
     setCompanyEntryConfirmed: new SetCompanyEntryConfirmed(writes),
     recreatePersonalReceita: new RecreatePersonalReceita(writes),
-    getCompanyMonth: new GetCompanyMonth(company, translate),
+    getCompanyMonth: new GetCompanyMonth(company, translate, clock),
     saveCompanyMonthValues: new SaveCompanyMonthValues(writes),
     confirmProLabore: new ConfirmProLabore(writes),
     recalculateCompanyMonth: new RecalculateCompanyMonth(writes),
