@@ -560,6 +560,8 @@ The design has no phone drawing beyond stacking, so everything here was decided 
 - Defaults chosen: pró-labore day 5, honorários day 10, dividends +2 days; days 1–31 are clamped to the month's end. Entries dated before the opening balance date are not counted in any balance.
 - Pró-labore: the user may type a value, and "Confirmar pró-labore" freezes what is shown; after that `PUT` can still correct it, and there is no unconfirm.
 - Free to transfer = current balance − reserved, where reserved is what received invoices charged (DAS shares and covered fixed costs) minus what was already paid for it, never below zero per competência. "A pagar no mês" excludes pró-labore and dividends (transfers to the personal account).
+- Review fixes (V1): same-date order is incoming before outgoing, then `created_at`, then id; a dividend's key is its invoice and it moves with it while pending; confirmed or adjusted derived entries never change (orphaned when the invoice is deleted); `reserved` is a formula over competências; "Próximos vencimentos" is relative to today and the chart ends at the viewed month; the Fator R target line falls back to the projection.
+- Orchestrator decision: honorários and dividends that fall on a weekend move to the next business day, like the pró-labore (INSS and IRRF to the previous one).
 - A derived entry deleted by the user is kept as `dismissed`; a confirmed derived entry is never recomputed and shows "Valor calculado". Unconfirming a company entry returns its personal receita to pending.
 - Added endpoints beyond the plan's sketch: `POST /api/company/entries/:id/personal` ("Recriar na PF") and the extra fields of the months response (`firstMonth`, `lastMonth`, `entries`). The competência tab is bounded by the first and the last competência.
 - The owner's example checks out except March: 2.170,90 needs a fourth invoice of 7.753,20 in March; with three invoices the formula gives 0 and the minimum 1.621,00 applies. The spec states both.
@@ -595,7 +597,7 @@ The design has no phone drawing beyond stacking, so everything here was decided 
   - A projected balance below zero is flagged.
 - **When the sync runs**: after every company write (an entry, the competência values, the settings), on the changed month and every later month that still has pending entries not adjusted by hand. That includes months whose pró-labore is confirmed, since on a cash basis a later invoice's dividends depend on the fixed costs carried over from earlier months. `POST /api/company/sync { today }` runs when the area opens and creates the competências from the first one up to today's month or the last invoice's month, whichever is later. It is idempotent, and the client supplies "today", as everywhere else.
 
-**Screens (copy to be written in US-16, pt-BR and en, before any code).**
+**Screens.** _Superseded by US-16, which has the final screens and copy._ The planning notes follow.
 
 - **Visão geral** (`/empresa`), built on US-09:
   - month navigation
@@ -626,17 +628,17 @@ The design has no phone drawing beyond stacking, so everything here was decided 
 - `company_settings` gains `opening_balance_cents`, `opening_balance_date`, `pro_labore_day`, `accounting_day` and `dividends_delay_days`.
 - `company_months` is recreated as `(month PK, das_rate_bps, accounting_cents, pro_labore_cents, pro_labore_confirmed, irrf_cents)`.
 - `company_revenues` is dropped.
-- `company_entries(id, kind, month, date, issue_date NULL, value_cents > 0, description, category_id NULL, confirmed, derived, revenue_id NULL, adjusted, dismissed, personal_transaction_id NULL REFERENCES transactions ON DELETE SET NULL, personal_synced_cents NULL, personal_synced_date NULL, created_at)`, with a partial unique index `(month, kind, COALESCE(revenue_id, ''))` where `derived = 1` (SQLite treats NULLs in a plain `UNIQUE` as distinct, so a plain index would allow two `das` rows). An orphaned confirmed dividend keeps its `revenue_id`, with no FK to the invoice, so its key stays unique. Plain indexes on `month`, `date` and `kind`.
+- `company_entries(id TEXT, kind, month, date, issue_date NULL, value_cents > 0, description, category_id NULL, confirmed, derived, revenue_id NULL, adjusted, dismissed, personal_transaction_id NULL REFERENCES transactions ON DELETE SET NULL, personal_synced_cents NULL, personal_synced_date NULL, created_at)`, with two partial unique indexes where `derived = 1`: `(month, kind)` for the kinds other than `dividendos` and `(revenue_id)` for `dividendos`, since a dividend follows its invoice's competência (SQLite treats NULLs in a plain `UNIQUE` as distinct). Ids are TEXT UUIDs. An orphaned confirmed dividend keeps its `revenue_id`, with no FK to the invoice, so its key stays unique. Plain indexes on `month`, `date` and `kind`.
 - `company_categories(id, name, color)`.
 
-**API (sketch; final in US-16).**
+**API (sketch).** _Superseded by US-16, which has the final contract._
 
 - `GET/PUT /api/company/settings` (extended)
 - `POST /api/company/sync`
 - `GET /api/company/overview?month=&today=`
 - `GET /api/company/entries` (month or all, filters, sort, page), `POST`, `PUT`, `DELETE /api/company/entries/:id`, `PATCH /api/company/entries/:id/confirmed`
 - `GET/PUT /api/company/months/:month`, `POST /api/company/months/:month/confirm-pro-labore`, `POST /api/company/months/:month/recalculate`
-- `GET/POST/PUT/DELETE /api/company/categories`
+- `GET/POST/PATCH/DELETE /api/company/categories`, plus `POST /api/company/entries/:id/personal` ("Recriar na PF")
 
 **Execution plan.** The waves are as in Phase 10, each wave is its own PR, and the owner approves before the next wave.
 
@@ -655,7 +657,7 @@ The design has no phone drawing beyond stacking, so everything here was decided 
 
 **After the deploy (owner).** The migration drops the November and December company data, but not the receitas US-15 already generated in the personal ledger. Delete those receitas in Lançamentos before re-entering November and December, or the new sync will add duplicates. Then confirm what was already paid: the November pró-labore and its INSS, and the December dividends.
 
-**Open points for S1.**
+**Open points for S1.** _Superseded by US-16's "Open points"; the DAS weekend rule stays open._
 
 - Check the DAS weekend rule (previous or next business day).
 - Dividends are free of IR in the Simples only up to the presumed profit, unless the accountant keeps full bookkeeping. The app does not check this, and its copy must not say that dividends are tax-free.
