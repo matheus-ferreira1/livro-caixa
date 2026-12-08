@@ -19,7 +19,7 @@ import {
 } from '@livro-caixa/domain';
 import { bootstrap } from './bootstrap';
 import { loadConfig } from './config';
-import { seedDemoCompany } from './seed-demo-company';
+import { DEMO_TODAY, seedDemoCompany } from './seed-demo-company';
 
 const reais = (value: number) => Math.round(value * 100);
 
@@ -336,7 +336,9 @@ const SNAPSHOTS: Snapshot[] = (
   contributionsCents: reais(contributions),
 }));
 
-const container = bootstrap(loadConfig());
+// The server's date checks run against the demo "today", so the seed loads the same data whatever day it runs.
+const demoClock = { now: () => new Date(`${DEMO_TODAY}T12:00:00Z`).getTime() };
+const container = bootstrap(loadConfig(), demoClock);
 const ledgerIsEmpty = container.transactions.listAll().length === 0;
 const portfolioIsEmpty = container.assets.list().length === 0 && container.snapshots.list().length === 0;
 if (!ledgerIsEmpty && !portfolioIsEmpty) {

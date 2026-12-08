@@ -1,7 +1,7 @@
 import { type IsoDate, type MonthKey, monthOf } from '@livro-caixa/domain';
 import type { Container } from './container';
 
-/** The demo's "today", the same day the project site's screenshots are taken on. */
+/** The demo's "today": keep it equal to `DEMO_TODAY` in apps/site/scripts/capture-screenshots.ts. */
 export const DEMO_TODAY: IsoDate = '2026-10-26';
 /** The demo ledger's first month. */
 export const DEMO_COMPANY_FIRST_MONTH: MonthKey = '2025-11';
