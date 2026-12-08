@@ -105,16 +105,13 @@ function resolvedOf(resolved: ReadonlyMap<MonthKey, ResolvedMonth>, month: Month
   return found;
 }
 
+/** Contiguous: a competência between two that hold data exists too, with its fixed costs. */
 function universeOf(input: PlanInput, firstMonth: MonthKey): MonthKey[] {
-  const keys = new Set<MonthKey>(
-    [...input.months, ...input.invoices]
-      .map(({ month }) => month)
-      .filter((month) => !isMonthBefore(month, firstMonth)),
-  );
-  if (input.through) {
-    for (const key of competenciaKeys(firstMonth, `${input.through}-01`, [])) keys.add(key);
-  }
-  return [...keys].sort();
+  const last = [...input.months, ...input.invoices]
+    .map(({ month }) => month)
+    .concat(input.through ? [input.through] : [])
+    .reduce((latest, month) => (month > latest ? month : latest), firstMonth);
+  return competenciaKeys(firstMonth, `${last}-01`, []);
 }
 
 const sumBy = <T>(rows: readonly T[], pick: (row: T) => Cents): Cents =>

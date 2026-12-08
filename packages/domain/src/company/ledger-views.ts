@@ -100,10 +100,18 @@ const SORTERS: Record<CompanyEntriesQuery['sort'], (a: CompanyEntry, b: CompanyE
   value: (a, b) => a.valueCents - b.valueCents || compareCashOrder(a, b),
 };
 
+/** The latest competência the stored data reaches; pass today's month instead to plan up to it. */
+const latestMonthOf = (snapshot: LedgerSnapshot): MonthKey =>
+  [...snapshot.months, ...snapshot.entries].reduce(
+    (latest, { month }) => (month > latest ? month : latest),
+    snapshot.settings.firstMonth ?? '',
+  );
+
 /** `GET /api/company/entries`: the filters, sort and page of Lançamentos; dismissed entries never show. */
 export function listCompanyEntries(
   snapshot: LedgerSnapshot,
   query: CompanyEntriesQuery,
+  through: MonthKey = latestMonthOf(snapshot),
 ): CompanyEntriesResponse {
   const searchTerm = searchable(query.q.trim());
   const filtered = snapshot.entries
@@ -118,7 +126,7 @@ export function listCompanyEntries(
   const sign = query.dir === 'asc' ? 1 : -1;
   const sorted = [...filtered].sort((a, b) => sign * SORTERS[query.sort](a, b));
   const page = paginate(sorted, query.page, query.pageSize);
-  const statuses = derivedEntryStatuses(snapshot.entries, planOf(snapshot).entries);
+  const statuses = derivedEntryStatuses(snapshot.entries, planOf(snapshot, through).entries);
   const opening = openingOf(snapshot.settings);
   const sumOf = (direction: 'in' | 'out') =>
     filtered

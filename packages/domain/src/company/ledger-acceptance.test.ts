@@ -145,6 +145,18 @@ describe('the overview and the lists of the example', () => {
     );
   });
 
+  test('Lançamentos and the competência agree on what the plan computes', () => {
+    const base = synced([december(), january(), february()]);
+    const confirmedEntries = base.entries.map((e) => (e.derived ? { ...e, confirmed: true } : e));
+    const list = listCompanyEntries(
+      { ...base, entries: confirmedEntries },
+      companyEntriesQuerySchema.parse({ month: 'all' }),
+    );
+    const view = buildCompanyMonthView({ ...base, entries: confirmedEntries }, '2026-12', '2026-11');
+    expect(list.items.filter((i) => i.derived).every((i) => i.plannedValueCents === null)).toBe(true);
+    expect(view.entries.every((i) => i.plannedValueCents === null)).toBe(true);
+  });
+
   test('Lançamentos filters, sorts and pages with the totals of the whole filtered set', () => {
     const query = companyEntriesQuerySchema.parse({ month: '2026-12', pageSize: '25' });
     const page = listCompanyEntries(snapshot, query);

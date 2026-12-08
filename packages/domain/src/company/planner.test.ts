@@ -149,6 +149,22 @@ describe('planLedger: derived entries of the acceptance example', () => {
   });
 });
 
+describe('planLedger: a gap between competências', () => {
+  test('plans the months in between with their fixed costs', () => {
+    const plan = planLedger({
+      settings,
+      months: [],
+      invoices: [anInvoice({ issueDate: '2027-03-01', valueCents: INVOICE_CENTS })],
+    });
+    expect(plan.months.map((m) => m.month)).toEqual(['2026-11', '2026-12', '2027-01', '2027-02', '2027-03']);
+    expect(entryOf(plan.entries, 'honorarios', '2027-01')?.valueCents).toBe(15_900);
+    // Nov to Feb fixed costs: four competências of 1.780,00 (the suggestion stays at the minimum without revenue).
+    expect(entryOf(plan.entries, 'dividendos', '2027-03')?.valueCents).toBe(
+      INVOICE_CENTS - 46_519 - 4 * 178_000,
+    );
+  });
+});
+
 describe('planLedger: before the first competência', () => {
   test('ignores stored months and invoices dated before it', () => {
     const plan = planLedger({
@@ -156,7 +172,7 @@ describe('planLedger: before the first competência', () => {
       months: [aLedgerMonth({ month: '2026-09' })],
       invoices: [anInvoice({ issueDate: '2026-10-05' }), decemberInvoice()],
     });
-    expect(plan.months.map((m) => m.month)).toEqual(['2026-12']);
+    expect(plan.months.map((m) => m.month)).toEqual(['2026-11', '2026-12']);
     expect(plan.entries.every((e) => e.month >= '2026-11')).toBe(true);
   });
 });
