@@ -100,4 +100,28 @@ test('runs the company cash book from the invoice to the personal receitas', asy
   await page.goto(`/lancamentos?mes=${INVOICE_MONTH}`);
   await expect(page.getByText('Pró-labore Março 2028')).toBeVisible();
   await expect(page.getByText('Dividendos Abril 2028')).toHaveCount(0);
+
+  await leaveNoTrace(page);
 });
+
+/**
+ * The specs share one database, and the ones after this read the whole personal ledger and the nav, so the
+ * pró-labore receitas go and the company is turned off. Turning it off keeps the company's own data.
+ */
+async function leaveNoTrace(page: Page) {
+  for (const [month, description] of [
+    [INVOICE_MONTH, 'Pró-labore Março 2028'],
+    ['2028-05', 'Pró-labore Abril 2028'],
+  ]) {
+    await page.goto(`/lancamentos?mes=${month}`);
+    await page.getByRole('button', { name: `Excluir ${description}` }).click();
+    await page.getByRole('button', { name: 'Excluir', exact: true }).click();
+    await expect(page.getByText('Ainda não há lançamentos neste mês.')).toBeVisible();
+  }
+
+  await page.goto('/configuracoes');
+  const companySwitch = page.getByRole('switch', { name: 'Ativar área da empresa' });
+  await companySwitch.click();
+  await expect(companySwitch).not.toBeChecked();
+  await expect(page.getByRole('link', { name: 'Empresa' })).toHaveCount(0);
+}
