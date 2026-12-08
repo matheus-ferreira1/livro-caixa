@@ -140,6 +140,21 @@ describe('Lançamentos tab: the list', () => {
   });
 });
 
+describe('Lançamentos tab: paging and months', () => {
+  test('pages the month list too', async () => {
+    const { calls } = setup();
+    await screen.findByText('Nota 12');
+    expect(screen.getByRole('navigation', { name: 'Paginação' })).toBeInTheDocument();
+    expect(lastEntriesQuery(calls).get('pageSize')).toBe('25');
+  });
+
+  test('lands on the first competência when the link names an earlier month', async () => {
+    const { calls } = setup([INVOICE], '?mes=2000-01');
+    await screen.findByText('Nota 12');
+    expect(lastEntriesQuery(calls).get('month')).toBe(THIS_MONTH);
+  });
+});
+
 describe('Lançamentos tab: row actions', () => {
   test('toggles confirmed through the API', async () => {
     const { user, writes } = setup();

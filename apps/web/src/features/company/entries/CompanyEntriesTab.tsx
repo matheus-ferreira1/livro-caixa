@@ -36,9 +36,6 @@ const STATUS_OPTIONS = [
   ['pending', 'companyLedger.entries.statusPending'],
 ] as const;
 
-/** The month list shows a whole month at once, so it asks for the largest page the API serves. */
-const MONTH_MODE_PAGE_SIZE = 100;
-
 /** The Lançamentos tab: the company's cash book, by month or all of it, with the sheet that edits it. */
 export default function CompanyEntriesTab() {
   const l10n = usePreferences();
@@ -60,7 +57,7 @@ export default function CompanyEntriesTab() {
       sort: state.sort,
       dir: state.dir,
       page: state.page,
-      pageSize: isAll ? pageSizeOf(state.pageSize) : MONTH_MODE_PAGE_SIZE,
+      pageSize: pageSizeOf(state.pageSize),
     },
     true,
   );
@@ -98,27 +95,32 @@ export default function CompanyEntriesTab() {
     return problem === null;
   };
 
+  const pager = list.data && (
+    <Pager
+      {...list.data}
+      pageSize={state.pageSize}
+      onPage={(page) => update({ page }, { resetPage: false })}
+      onPageSize={(pageSize) => update({ pageSize })}
+    />
+  );
+  // The totals come from the API, so they cover the whole filtered month and not only this page.
   const footer = isAll ? (
-    list.data && (
-      <Pager
-        {...list.data}
-        pageSize={state.pageSize}
-        onPage={(page) => update({ page }, { resetPage: false })}
-        onPageSize={(pageSize) => update({ pageSize })}
-      />
-    )
+    pager
   ) : (
-    <div className="flex flex-wrap items-center justify-between gap-3 border-t bg-muted px-4 py-3.5 text-sm text-muted-foreground md:px-5">
-      <span>{t('companyLedger.entries.footerCount', items.length, list.data?.total ?? 0)}</span>
-      <span className="flex flex-wrap gap-5 font-mono">
-        <strong className="text-income">
-          {t('companyLedger.entries.footerIn', money.format(list.data?.totals.inCents ?? 0))}
-        </strong>
-        <strong className="text-expense">
-          {t('companyLedger.entries.footerOut', money.format(list.data?.totals.outCents ?? 0))}
-        </strong>
-      </span>
-    </div>
+    <>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t bg-muted px-4 py-3.5 text-sm text-muted-foreground md:px-5">
+        <span>{t('companyLedger.entries.footerCount', items.length, list.data?.total ?? 0)}</span>
+        <span className="flex flex-wrap gap-5 font-mono">
+          <strong className="text-income">
+            {t('companyLedger.entries.footerIn', money.format(list.data?.totals.inCents ?? 0))}
+          </strong>
+          <strong className="text-expense">
+            {t('companyLedger.entries.footerOut', money.format(list.data?.totals.outCents ?? 0))}
+          </strong>
+        </span>
+      </div>
+      {pager}
+    </>
   );
 
   return (

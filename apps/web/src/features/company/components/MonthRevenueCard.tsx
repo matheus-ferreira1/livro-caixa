@@ -1,10 +1,9 @@
-import type { CompanyLedgerMonthResponse } from '@livro-caixa/domain';
+import { monthLabel, type CompanyLedgerMonthResponse } from '@livro-caixa/domain';
 import { Pencil, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { usePreferences } from '@/shared/i18n/PreferencesProvider';
 import { cn } from '@/shared/lib/utils';
-import { monthLabel } from '@livro-caixa/domain';
 import { useDeleteCompanyEntry } from '../api';
 import { editEntryLink, newRevenueLink, shortDate } from '../view-model';
 

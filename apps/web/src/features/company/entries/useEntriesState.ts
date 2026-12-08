@@ -2,6 +2,7 @@ import {
   COMPANY_ENTRY_KINDS,
   PAGE_SIZES,
   defaultSortDirection,
+  isMonthBefore,
   todayIso,
   type CompanyEntriesQuery,
   type ListMode,
@@ -54,12 +55,12 @@ export const pageSizeOf = (size: number): CompanyEntriesQuery['pageSize'] =>
 const oneOf = <T extends string>(value: string | null, options: readonly T[], fallback: T): T =>
   options.includes(value as T) ? (value as T) : fallback;
 
-function parse(params: URLSearchParams, defaultMonth: MonthKey): EntriesState {
+function parse(params: URLSearchParams, defaultMonth: MonthKey, firstMonth: MonthKey | null): EntriesState {
   const mode = oneOf(params.get('modo'), ['month', 'all'] as const, 'month');
   const sort = oneOf(params.get('ordem'), ['date', 'description', 'value'] as const, 'date');
   return {
     mode,
-    month: monthParam(params.get('mes')) ?? defaultMonth,
+    month: clampToFirst(monthParam(params.get('mes')) ?? defaultMonth, firstMonth),
     kind: oneOf(params.get('tipo'), ['all', ...COMPANY_ENTRY_KINDS] as const, 'all'),
     status: oneOf(params.get('status'), ['all', 'confirmed', 'pending'] as const, 'all'),
     query: params.get('busca') ?? '',
@@ -69,6 +70,10 @@ function parse(params: URLSearchParams, defaultMonth: MonthKey): EntriesState {
     pageSize: pageSizeOf(Number(params.get('itens'))),
   };
 }
+
+/** A month before the first competência has no data, so a link to one lands on the first. */
+const clampToFirst = (month: MonthKey, firstMonth: MonthKey | null): MonthKey =>
+  firstMonth !== null && isMonthBefore(month, firstMonth) ? firstMonth : month;
 
 function sheetOf(params: URLSearchParams): SheetTarget {
   const editId = params.get(EDIT_PARAM);
@@ -84,16 +89,17 @@ export function useEntriesState() {
   const { data: settings } = useCompanySettings();
   const [params, setParams] = useSearchParams();
   const today = todayIso();
-  const defaultMonth = initialCompetencia(today, settings?.firstMonth ?? null);
-  const state = useMemo(() => parse(params, defaultMonth), [params, defaultMonth]);
+  const firstMonth = settings?.firstMonth ?? null;
+  const defaultMonth = initialCompetencia(today, firstMonth);
+  const state = useMemo(() => parse(params, defaultMonth, firstMonth), [params, defaultMonth, firstMonth]);
   const sheet = useMemo(() => sheetOf(params), [params]);
 
   const write = useCallback(
     (change: (current: EntriesState) => EntriesState, nextSheet: (current: SheetTarget) => SheetTarget) =>
       setParams(
         (current) => {
-          const next = change(parse(current, defaultMonth));
-          const defaults = parse(new URLSearchParams(), defaultMonth);
+          const next = change(parse(current, defaultMonth, firstMonth));
+          const defaults = parse(new URLSearchParams(), defaultMonth, firstMonth);
           const defaultDir = defaultSortDirection(next.sort, next.mode);
           const out = new URLSearchParams();
           for (const key of Object.keys(URL_KEYS) as (keyof EntriesState)[]) {
@@ -108,7 +114,7 @@ export function useEntriesState() {
         },
         { replace: true },
       ),
-    [setParams, defaultMonth],
+    [setParams, defaultMonth, firstMonth],
   );
 
   const update = useCallback(
@@ -129,5 +135,5 @@ export function useEntriesState() {
     [write],
   );
 
-  return { state, update, sheet, setSheet, today, firstMonth: settings?.firstMonth ?? null };
+  return { state, update, sheet, setSheet, today, firstMonth };
 }

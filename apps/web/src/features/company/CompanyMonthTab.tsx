@@ -1,4 +1,4 @@
-import { isMonthBefore, monthLabel } from '@livro-caixa/domain';
+import { isMonthBefore, monthLabel, shiftMonth } from '@livro-caixa/domain';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { ArrowButton } from '@/shared/ArrowButton';
 import { usePreferences } from '@/shared/i18n/PreferencesProvider';
@@ -7,7 +7,6 @@ import { DerivedEntriesCard, FatorRCard, MonthResultCard } from './components/Mo
 import { MonthRevenueCard } from './components/MonthRevenueCard';
 import { MonthValuesCard } from './components/MonthValuesCard';
 import { useCompanyMonthParam } from './useCompanyMonthParam';
-import { shiftMonth } from '@livro-caixa/domain';
 
 /** The Competência tab: one month's invoices, values, result, Fator R and derived entries. */
 export function CompanyMonthTab() {
