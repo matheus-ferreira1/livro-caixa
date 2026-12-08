@@ -125,7 +125,7 @@ export class UpdateCompanySettings {
     if (problem) throw new ApplicationError('validation_error', problem);
     const fieldsProblem = validateLedgerSettingsFields(next);
     if (fieldsProblem) throw refusal(fieldsProblem, this.translate);
-    this.assertDatesWithinHorizon(next);
+    this.assertDatesWithinHorizon(current, next);
 
     this.unitOfWork.run(() => {
       this.company.saveSettings(next, { receitaCategories, expenseCategories });
@@ -134,8 +134,14 @@ export class UpdateCompanySettings {
     return next;
   }
 
-  private assertDatesWithinHorizon(settings: CompanyLedgerSettings): void {
-    const months = [settings.firstMonth, settings.openingBalanceDate?.slice(0, MONTH_KEY_LENGTH)];
+  /** Only a date the request changes is checked: a stored one that has aged out must not block other saves. */
+  private assertDatesWithinHorizon(current: CompanyLedgerSettings, next: CompanyLedgerSettings): void {
+    const months = [
+      next.firstMonth !== current.firstMonth ? next.firstMonth : null,
+      next.openingBalanceDate !== current.openingBalanceDate
+        ? next.openingBalanceDate?.slice(0, MONTH_KEY_LENGTH)
+        : null,
+    ];
     for (const month of months) {
       if (month) assertWithinHorizon(month, this.clock, this.translate);
     }

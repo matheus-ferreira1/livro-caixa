@@ -19,6 +19,9 @@ import type { Clock, CompanyRepository, TranslateProvider, UnitOfWork } from '..
 import { assertWithinHorizon, entryResponseOf, refusal, requireFirstMonth } from './support';
 import type { LedgerSync } from './sync';
 
+/** An entry keeps the date it already has, so the opening-date rule only applies to a date that changes. */
+const NO_OPENING_DATE = '0000-01-01';
+
 /** What `PUT /api/company/entries/:id` carries: a manual entry's full body, or a derived entry's three fields. */
 export interface CompanyEntryUpdate {
   kind?: CompanyEntryKind;
@@ -72,7 +75,7 @@ function validatedManualFields(
   { company, translate, clock }: CompanyWriteDependencies,
   kind: ManualEntryKind,
   request: Omit<CompanyEntryUpdate, 'kind'>,
-  ownId: string | null,
+  existing: CompanyEntry | null,
 ) {
   const settings = company.getSettings();
   const fields = {
@@ -85,14 +88,17 @@ function validatedManualFields(
   };
   const problem = validateEntryInput(fields, {
     firstMonth: requireFirstMonth(settings, translate),
-    openingDate: openingDateOf(settings),
+    openingDate: existing?.date === fields.date ? NO_OPENING_DATE : openingDateOf(settings),
     expenseCategoryIds: company.listCategories().map((category) => category.id),
   });
   if (problem) throw refusal(problem, translate);
-  assertWithinHorizon(monthOf(fields.date), clock, translate);
-  if (fields.issueDate !== null) assertWithinHorizon(monthOf(fields.issueDate), clock, translate);
+  if (existing?.date !== fields.date) assertWithinHorizon(monthOf(fields.date), clock, translate);
+  if (fields.issueDate !== null && existing?.issueDate !== fields.issueDate) {
+    assertWithinHorizon(monthOf(fields.issueDate), clock, translate);
+  }
   const month = monthOf(kind === 'faturamento' ? (fields.issueDate ?? '') : fields.date);
-  if (kind === 'faturamento') assertRevenueWithinCap(company, month, fields.valueCents, ownId, translate);
+  if (kind === 'faturamento')
+    assertRevenueWithinCap(company, month, fields.valueCents, existing?.id ?? null, translate);
   return { ...fields, month };
 }
 
@@ -153,9 +159,12 @@ export class UpdateCompanyEntry {
     if (changesMore) {
       throw new ApplicationError('validation_error', translate()('companyLedger.api.derivedOnlyEditable'));
     }
-    const problem = validateDerivedEntryInput(request, openingDateOf(this.deps.company.getSettings()));
+    const problem = validateDerivedEntryInput(
+      request,
+      request.date === entry.date ? undefined : openingDateOf(this.deps.company.getSettings()),
+    );
     if (problem) throw refusal(problem, translate);
-    assertWithinHorizon(monthOf(request.date), this.deps.clock, translate);
+    if (request.date !== entry.date) assertWithinHorizon(monthOf(request.date), this.deps.clock, translate);
     return {
       ...entry,
       date: request.date,
@@ -172,7 +181,7 @@ export class UpdateCompanyEntry {
     const kind = entry.kind as ManualEntryKind;
     return {
       ...entry,
-      ...validatedManualFields(this.deps, kind, request, entry.id),
+      ...validatedManualFields(this.deps, kind, request, entry),
       confirmed: request.confirmed ?? entry.confirmed,
     };
   }

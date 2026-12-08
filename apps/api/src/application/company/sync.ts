@@ -37,7 +37,7 @@ const hasPersonalReceita = (entry: CompanyEntry): boolean =>
  * receita (synced once, no link), so the sync does not duplicate it and "Recriar na PF" can still add it.
  */
 function detachedFromPersonal(
-  planned: Pick<PlannedEntry, 'kind' | 'month' | 'date' | 'valueCents'>,
+  planned: Pick<CompanyEntry, 'kind' | 'month' | 'date' | 'valueCents'>,
   legacyMonths: ReadonlySet<MonthKey>,
 ): Pick<CompanyEntry, 'personalSyncedCents' | 'personalSyncedDate'> {
   const detached =
@@ -83,11 +83,12 @@ export class LedgerSync {
   release(entry: CompanyEntry): CompanyEntry {
     const receita = this.receitaOf(entry);
     if (decidePersonalRemoval(entry, receita) === 'delete' && receita) this.transactions.delete(receita.id);
+    // A month US-15 generated stays detached: clearing the markers would let "Recalcular" send it again.
+    const markers = detachedFromPersonal(entry, new Set(this.company.listLegacyGeneratedMonths()));
     return {
       ...entry,
       personalTransactionId: null,
-      personalSyncedCents: null,
-      personalSyncedDate: null,
+      ...markers,
       personalConfirmedBySync: false,
     };
   }

@@ -65,4 +65,19 @@ describe('a database upgraded from US-15', () => {
 
     expect(recreated.body.entry.personal).toBe('linked');
   });
+
+  test('keeps such an entry detached after it is dismissed and recalculated', async () => {
+    const { agent } = await upgradedApp();
+    await agent.post('/api/company/entries').send(invoice('2026-11-10')).expect(201);
+    const dividend = derivedOf(await listEntries(agent), 'dividendos', LEGACY_MONTH);
+    if (!dividend) throw new Error('no dividend');
+    const receitasBefore = await receitaCount(agent, '2026-12');
+
+    await agent.delete(`/api/company/entries/${dividend.id}`).expect(204);
+    await agent.post(`/api/company/months/${LEGACY_MONTH}/recalculate`).expect(200);
+
+    const after = derivedOf(await listEntries(agent), 'dividendos', LEGACY_MONTH);
+    expect(after?.personal).toBe('missing');
+    expect(await receitaCount(agent, '2026-12')).toBe(receitasBefore);
+  });
 });

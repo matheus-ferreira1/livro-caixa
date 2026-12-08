@@ -268,6 +268,33 @@ describe('the month horizon', () => {
     });
   });
 
+  test('leaves a stored first competência that has since aged out of the window alone', async () => {
+    const { agent, container } = await withCompany();
+    container.company.saveSettings({ ...container.company.getSettings(), firstMonth: '2000-01' });
+
+    await agent.put('/api/company/settings').send({ enabled: false }).expect(200);
+    await agent.put('/api/company/settings').send({ firstMonth: '2000-02' }).expect(400);
+  });
+
+  test('allows exactly MAX_MONTHS_BEHIND months back from the UTC month, with no slack', async () => {
+    const { agent, clock } = await withCompany();
+    const utcMonth = new Date(clock.now()).toISOString().slice(0, 7);
+    const index = Number(utcMonth.slice(0, 4)) * 12 + (Number(utcMonth.slice(5)) - 1) - 120;
+    const edge = (offset: number) => {
+      const at = index + offset;
+      return `${Math.floor(at / 12)}-${String((at % 12) + 1).padStart(2, '0')}`;
+    };
+
+    await agent
+      .put('/api/company/settings')
+      .send({ firstMonth: edge(0) })
+      .expect(200);
+    await agent
+      .put('/api/company/settings')
+      .send({ firstMonth: edge(-1) })
+      .expect(400);
+  });
+
   test('refuses an opening balance date far ahead', async () => {
     const { agent } = await withCompany();
     await agent.put('/api/company/settings').send({ openingBalanceDate: '2062-01-01' }).expect(400);

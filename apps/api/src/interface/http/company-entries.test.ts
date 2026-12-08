@@ -185,6 +185,25 @@ describe('PUT /api/company/entries/:id', () => {
     expect(after).toMatchObject({ valueCents: 50_000, description: 'DAS acertado', adjusted: true });
   });
 
+  test('edits the description of an entry dated before a later opening date, but not its date', async () => {
+    const { agent } = await withCompany();
+    const created = await agent
+      .post('/api/company/entries')
+      .send({ kind: 'aporte', date: '2026-11-05', valueCents: 10_000, confirmed: true })
+      .expect(201);
+    await agent.put('/api/company/settings').send({ openingBalanceDate: '2026-11-20' }).expect(200);
+    const id = created.body.entry.id;
+
+    await agent
+      .put(`/api/company/entries/${id}`)
+      .send({ kind: 'aporte', date: '2026-11-05', valueCents: 12_000, description: 'Ajuste' })
+      .expect(200);
+    await agent
+      .put(`/api/company/entries/${id}`)
+      .send({ kind: 'aporte', date: '2026-11-06', valueCents: 12_000, description: 'Ajuste' })
+      .expect(400);
+  });
+
   test('refuses a derived entry moved before the opening balance', async () => {
     const { agent } = await withCompany();
     await agent.post('/api/company/entries').send(invoice('2026-12-01')).expect(201);
@@ -421,7 +440,10 @@ describe('the month revenue cap', () => {
   test('counts only the issue month, and refuses an edit that raises the total past the cap', async () => {
     const { agent } = await withCompany();
     await fillMonth(agent, 9);
-    await agent.post('/api/company/entries').send(invoice('2027-01-02', { valueCents: NEAR_MAX })).expect(201);
+    await agent
+      .post('/api/company/entries')
+      .send(invoice('2027-01-02', { valueCents: NEAR_MAX }))
+      .expect(201);
     const small = await agent
       .post('/api/company/entries')
       .send(invoice('2026-12-05', { valueCents: 1_000 }))
