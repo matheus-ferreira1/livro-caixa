@@ -85,7 +85,9 @@ export type RecreateDecision =
 
 /** "Recriar na PF": only for a pró-labore or dividend whose receita was deleted. */
 export function decideRecreate(entry: CompanyEntry): RecreateDecision {
-  if (!hasPersonalReceita(entry)) return { problem: 'companyLedger.api.onlyProLaboreDividendsPersonal' };
+  // A dismissed entry is hidden, so it has no button to ask for a receita.
+  if (!hasPersonalReceita(entry) || entry.dismissed)
+    return { problem: 'companyLedger.api.onlyProLaboreDividendsPersonal' };
   if (entry.personalTransactionId !== null) return { problem: 'companyLedger.api.personalAlreadyExists' };
   return { date: entry.date, valueCents: entry.valueCents };
 }

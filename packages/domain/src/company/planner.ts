@@ -19,7 +19,7 @@ import { suggestProLabore, type MonthTotals, type ProLaboreSuggestion } from './
 import { legalFatorR, type LegalFatorR } from './fator-r-legal';
 import type { CompanyEntry, CompanyLedgerMonth, CompanyLedgerSettings, DerivedEntryKind } from './ledger';
 import { dasOf, inssOf } from './month-computation';
-import { monthsBetween } from './month-dates';
+import { isMonthBefore, monthsBetween } from './month-dates';
 
 /** A derived entry the plan wants; `key` is the identity the sync matches stored entries by. */
 export interface PlannedEntry {
@@ -78,13 +78,13 @@ export interface PlanInput {
   through?: MonthKey;
 }
 
-const EMPTY_PLAN: LedgerPlan = {
+const emptyPlan = (): LedgerPlan => ({
   months: [],
   entries: [],
   invoices: [],
   totals: [],
   allocation: { invoices: [], chargedByCostMonth: new Map(), uncoveredByMonth: new Map() },
-};
+});
 
 /** Every competência from the first up to the later of today's month and the month of the last invoice. */
 export function competenciaKeys(
@@ -98,11 +98,19 @@ export function competenciaKeys(
   );
 }
 
+/** Every key of the universe is resolved in `resolveMonths`, so a miss is a bug, not a state. */
+function resolvedOf(resolved: ReadonlyMap<MonthKey, ResolvedMonth>, month: MonthKey): ResolvedMonth {
+  const found = resolved.get(month);
+  if (!found) throw new Error(`The competência ${month} was not resolved`);
+  return found;
+}
+
 function universeOf(input: PlanInput, firstMonth: MonthKey): MonthKey[] {
-  const keys = new Set<MonthKey>([
-    ...input.months.map(({ month }) => month),
-    ...input.invoices.map(({ month }) => month),
-  ]);
+  const keys = new Set<MonthKey>(
+    [...input.months, ...input.invoices]
+      .map(({ month }) => month)
+      .filter((month) => !isMonthBefore(month, firstMonth)),
+  );
   if (input.through) {
     for (const key of competenciaKeys(firstMonth, `${input.through}-01`, [])) keys.add(key);
   }
@@ -190,9 +198,12 @@ export function plannedKey(entry: Pick<PlannedEntry, 'kind' | 'month' | 'complem
 export function planLedger(input: PlanInput): LedgerPlan {
   const { settings } = input;
   const firstMonth = settings.firstMonth;
-  if (firstMonth === null) return EMPTY_PLAN;
+  if (firstMonth === null) return emptyPlan();
   const keys = universeOf(input, firstMonth);
-  const invoices = input.invoices.filter(({ kind }) => kind === 'faturamento');
+  // Nothing before the first competência is planned, even if stale data is left from an earlier first month.
+  const invoices = input.invoices.filter(
+    ({ kind, month }) => kind === 'faturamento' && !isMonthBefore(month, firstMonth),
+  );
   const revenueByMonth = new Map<MonthKey, Cents>();
   for (const invoice of invoices) {
     revenueByMonth.set(invoice.month, (revenueByMonth.get(invoice.month) ?? 0) + invoice.valueCents);
@@ -206,7 +217,7 @@ export function planLedger(input: PlanInput): LedgerPlan {
   );
 
   const costs: CostMonth[] = keys.map((month) => {
-    const { values } = resolved.get(month) as ResolvedMonth;
+    const { values } = resolvedOf(resolved, month);
     return {
       month,
       dasRateBps: values.dasRateBps,
@@ -217,11 +228,11 @@ export function planLedger(input: PlanInput): LedgerPlan {
   const totals: MonthTotals[] = keys.map((month) => ({
     month,
     revenueCents: revenueByMonth.get(month) ?? 0,
-    proLaboreCents: (resolved.get(month) as ResolvedMonth).values.proLaboreCents,
+    proLaboreCents: resolvedOf(resolved, month).values.proLaboreCents,
   }));
 
   const months = keys.map((month): PlannedMonth => {
-    const { values, suggestion } = resolved.get(month) as ResolvedMonth;
+    const { values, suggestion } = resolvedOf(resolved, month);
     const revenueCents = revenueByMonth.get(month) ?? 0;
     const inssCents = inssOf(values.proLaboreCents);
     const netProLaboreCents = values.proLaboreCents - inssCents - values.irrfCents;

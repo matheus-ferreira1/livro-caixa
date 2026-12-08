@@ -136,6 +136,11 @@ describe('decideRecreate', () => {
     });
   });
 
+  test('refuses a dismissed entry', () => {
+    const entry = syncedEntry({ personalTransactionId: null, dismissed: true });
+    expect('problem' in decideRecreate(entry)).toBe(true);
+  });
+
   test('refuses while the receita exists', () => {
     expect(decideRecreate(syncedEntry())).toEqual({ problem: 'companyLedger.api.personalAlreadyExists' });
   });

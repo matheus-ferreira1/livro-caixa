@@ -149,6 +149,18 @@ describe('planLedger: derived entries of the acceptance example', () => {
   });
 });
 
+describe('planLedger: before the first competência', () => {
+  test('ignores stored months and invoices dated before it', () => {
+    const plan = planLedger({
+      settings,
+      months: [aLedgerMonth({ month: '2026-09' })],
+      invoices: [anInvoice({ issueDate: '2026-10-05' }), decemberInvoice()],
+    });
+    expect(plan.months.map((m) => m.month)).toEqual(['2026-12']);
+    expect(plan.entries.every((e) => e.month >= '2026-11')).toBe(true);
+  });
+});
+
 describe('derivedDescription', () => {
   test('uses the catalog in the instance language', () => {
     const spec = { kind: 'das', complement: true, month: '2026-12' } as const;
