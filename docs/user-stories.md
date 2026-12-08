@@ -419,7 +419,8 @@ The prototype has no weekly recurrence, so the rules and copy below are new. US-
 
 ## Phase 10 — done
 
-### US-15 Empresa (CNPJ) — ✅ Done (Phase 10, PRs #59, #61, #62, #64, #65)
+### US-15 Empresa (CNPJ) — ✅ Done (Phase 10, PRs #59, #61, #62, #64, #65) — Superseded by US-16
+**Superseded by [US-16](#us-16-empresa-v2-cnpj-livro-caixa-da-empresa--specified-phase-11-wave-1).** Phase 11 replaces this story: its month and revenue data are dropped by migration `008_company_ledger`, its settings stay, and its generate flow, `generated_at`, per-month confirmed flags and the competência receipt date are removed. Kept for history.
 As someone moving from MEI to ME (Simples Nacional) who runs a company next to the household, I want to record the company's monthly revenue and see the pró-labore, the dividends and the company costs, so the personal ledger receives only what reaches the personal account.
 
 The prototype has no company area, so the rules and copy below are new. This story is deliberately small: the company has no ledger of its own beyond revenue, and no tax is computed except the DAS and the INSS on the pró-labore, from rates the user types. US-03 to US-13 do not change: Visão geral, Resumo mensal, the acerto and Patrimônio ignore the company.
@@ -504,3 +505,226 @@ Context: revenue belongs to the company, and the personal ledger receives only t
   - "Company area is turned off."
   - validation: "Enter a value greater than zero.", "Enter a valid amount.", "Enter a rate between 0% and 100%.", "The description must have at most 200 characters.", "Choose the first month.", "Choose an income category."
   - toasts: "Company turned on.", "Company turned off.", "Company settings saved.", "Revenue added.", "Revenue updated.", "Revenue removed.", "Month values saved.", "Entries generated."
+
+## Phase 11 — planned
+
+### US-16 Empresa v2 (CNPJ): livro-caixa da empresa — 📝 Specified (Phase 11, wave 1)
+As someone who runs a company (Simples Nacional) next to the household, I want a cash book of the company account, with the taxes and costs on their due dates, so I know what is owed, what the account holds and what is free to move to the personal account, while the personal ledger receives the pró-labore and the dividends by itself.
+
+This story replaces US-15 (see the note on its heading). It follows the approved plan in [Phase 11](status.md#phase-11--empresa-v2-company-cash-book-us-16-planned). The prototype has no company area, so the rules and copy below are new. US-03 to US-13 do not change, except that the personal ledger gains the pending receitas this story creates. Visão geral, Resumo mensal and the acerto still ignore the company, apart from those receitas.
+
+Context: revenue belongs to the company, and the personal ledger receives only the net pró-labore and the dividends. The **competência** is the month the invoice (nota) is issued, which is the Simples Nacional PA. It is not the service month, as it was in US-15.
+
+#### Rules
+
+- **Opt-in (US-11).** The "Empresa" section of Configurações and its switch "Ativar área da empresa" stay as in US-15. While the company is off, the nav item "Empresa" and every `/empresa` route are hidden (they redirect to Visão geral), every company endpoint except `GET` and `PUT /api/company/settings` is 404 "Área da empresa desativada.", and the sync does not run. Turning it off keeps all data. One company per instance. The settings section saves only its own fields, as in US-15.
+- **Settings.** The US-15 fields stay (first competência, minimum wage, initial months, DAS rate, accounting fee, the two receita categories, the BRL note, the first-competência lock and the category protection). New fields, all in the same section:
+  - "Saldo inicial da conta PJ" (cents, may be negative, default 0) and "Data do saldo inicial" (`YYYY-MM-DD`, default the first day of the first competência). Entries dated before this date are not counted in any balance.
+  - "Dia do pagamento do pró-labore": integer 1–31, default 5. Day of month M+1 on which the net pró-labore of competência M is paid.
+  - "Dia de vencimento dos honorários": integer 1–31, default 10. Day of month M+1.
+  - "Dias até os dividendos": integer 0–31, default 2.
+  - A day past the end of a month is clamped to the last day of that month before the business-day rule applies.
+  - The "Alíquota efetiva do DAS" and "Honorários contábeis" fields are the defaults for new competências, as before.
+  - Company expense categories (see below).
+- **Entry kinds.**
+  - Incoming: `faturamento` (an invoice) and `aporte` (money the owner puts in).
+  - Outgoing, manual: `despesa`, with a company category.
+  - Outgoing, derived (computed by the app): `das`, `inss`, `irrf`, `honorarios`, `pro_labore` (the net payment) and `dividendos`.
+  - The persisted values are exactly these pt-BR strings. Every entry has a date, a value above zero (in cents), a description, a competência `month` and `confirmed` (received or paid; unconfirmed is "previsto").
+  - The `month` of a faturamento is the month of its issue date. The `month` of a derived entry is its competência. The `month` of a despesa or aporte is the month of its date.
+- **Faturamento.** It has an **issue date** (`issueDate`, sets the competência) and a **receipt date** (`date`, by default the issue date, and it follows the issue date in the form until edited). The description is optional, up to 200 characters. A faturamento cannot have a competência before the first one: 400 "A competência é anterior à primeira competência."
+- **Competências exist** for every month from the first competência up to the later of today's month and the month of the last invoice, whether or not they have revenue. A competência holds: DAS rate, accounting fee, gross pró-labore, `pro_labore_confirmed` and IRRF. A new one takes the DAS rate and the accounting fee from the settings and the gross pró-labore from the suggestion.
+- **Computed (domain, integer cents, half-up rounding):**
+  - month revenue = the sum of the faturamento entries of the competência
+  - DAS of the competência = round(month revenue × DAS rate), one entry
+  - INSS = 11% of the gross pró-labore (no ceiling)
+  - net pró-labore = gross pró-labore − INSS − IRRF
+  - fixed costs of a competência = its gross pró-labore + its accounting fee
+  - A derived entry whose value would be 0 is not created (and a pending one is removed).
+- **Pró-labore.** The gross pró-labore of a competência follows the **suggestion** until "Confirmar pró-labore" freezes it (the accountant issued the payslip). The user may type another value before confirming. The value shown is what gets frozen.
+  - Suggestion: the minimum wage when the competência is within the initial months (the first N competências counted from the first); otherwise `max(minimum wage, ceil((28 × revenue(M−11..M) − 100 × proLabore(M−11..M−1)) / 100))`, with integer cents and no float math. The 28 is the named constant `FATOR_R_TARGET_PERCENT`. Months before the first competência count as 0.
+  - The suggestion of M reads the stored gross pró-labore of earlier competências, so the sync recomputes them in date order.
+  - After confirmation, the gross pró-labore can still be corrected with `PUT` (it stays confirmed). There is no way to unconfirm.
+- **Fator R.** The target is the constant 28%. Percentages are shown with one decimal (`41,8%`), and "—" when there is no revenue.
+  - "Fator R do mês" (the legal one) = gross pró-labore ÷ revenue over M−12..M−1. During the start of activity (fewer than 12 competências since the first), only the months from the first competência count (the ratio of sums equals the ratio of averages). It is "—" when that revenue sum is 0.
+  - "Projeção para {Mês}" = the same ratio for M+1, over M−11..M, with the same start-of-activity rule. It is "—" when that revenue sum is 0.
+- **Due dates.** Business days are Monday to Friday. Holidays are ignored.
+  - Pró-labore (net payment): the configured day of M+1, moved to the **next** business day when it falls on a weekend.
+  - Honorários: the configured day of M+1, moved to the **next** business day.
+  - INSS and IRRF: day 20 of M+1, moved to the **previous** business day (DCTFWeb).
+  - DAS: day 20 of M+1. The weekend rule is an open point (see the end of the story). Until the accountant confirms it, the code holds a single named constant, `DAS_WEEKEND_RULE = 'previous'`.
+  - Dividends: one per invoice, on the receipt date + the configured days, moved to the **next** business day.
+- **Dividends (cash basis).** For the invoices of a competência, in order of receipt date and then id:
+  - DAS share of invoice i = `das(cum_i) − das(cum_{i−1})`, where `cum_i` is the revenue of the invoices up to i and `das(x)` is round(x × rate). The shares add up to the DAS of the competência.
+  - Fixed costs of a competência C are charged to the invoices received (by receipt date) from the first day of C+1 on, oldest competência first, in the order above. An invoice is charged at most `invoice − its DAS share`. What an invoice does not cover stays outstanding and moves to the next invoice.
+  - Dividend of invoice i = `max(0, invoice_i − DAS share_i − fixed costs charged to it)`. A dividend of 0 is not created.
+  - Fixed costs still outstanding after the last invoice are shown as "a cobrir pela próxima nota".
+- **Derived entries and the sync.**
+  - A derived entry is identified by `(month, kind, invoice id)`; the invoice id exists only for `dividendos`. There is at most one per key.
+  - While **pending** and not adjusted, it is recomputed (value, date, description) by the sync. A **confirmed** entry is never changed: when the computed value differs, the entry shows "Valor calculado: {valor}".
+  - Editing a derived entry by hand (date, value or description) marks it **adjusted** and takes it out of the sync until "Recalcular".
+  - Deleting a derived entry marks it **dismissed** (the row stays, hidden from the lists) and it is not created again until "Recalcular".
+  - "Recalcular" on a competência clears `adjusted` and `dismissed` on its pending derived entries and syncs them. It does not touch confirmed entries or the pró-labore confirmation.
+  - Deleting a faturamento removes its pending dividend and all recomputation follows. A **confirmed** dividend of a deleted invoice stays, shown as "Nota excluída" (orphaned).
+  - The sync runs, in one transaction with the write, after every company write (an entry, the competência values, the settings), on the changed competência and every later one that has pending entries not adjusted by hand, including competências with a confirmed pró-labore, since later dividends depend on carried fixed costs.
+  - `POST /api/company/sync { today }` runs when the company area opens, creates the competências, and is idempotent. "Today" comes from the client.
+- **Personal receitas.** Each `pro_labore` and `dividendos` entry is linked to one personal receita: pending, same date and value, in the category chosen in Configurações, never split and never recurring.
+  - Descriptions: "Pró-labore {Mês} {Ano}" and "Dividendos {Mês} {Ano}", with the month and year of the **competência**, in the instance language at creation. Two invoices of the same competência give two dividends with the same description. The description is user data afterwards.
+  - The sync updates the receita (date and value) only while it is pending and still equal to the last values the sync wrote (`personal_synced_cents`, `personal_synced_date`), so an edit in Lançamentos is kept. A receita that was edited or confirmed is left alone.
+  - When a derived entry is dismissed or removed, its receita is deleted if it is still pending and unchanged; otherwise it stays and the link is cleared.
+  - Deleting the receita in Lançamentos clears the link (`ON DELETE SET NULL`). The entry then shows "Sem receita na PF" and the button "Recriar na PF".
+  - Confirming the company entry confirms its receita, and unconfirming returns it to pending. Confirming the receita does not touch the company entry.
+- **Balance.**
+  - Current balance = opening balance + the confirmed entries dated on or after the opening date (incoming add, outgoing subtract).
+  - Cash timeline = every entry (confirmed or pending) from the opening date, in order of date then id, with the running balance after each. The **projected balance** of a row is that running balance. A row below zero is flagged, and so is the month.
+  - "A pagar no mês" = the pending `das`, `inss`, `irrf`, `honorarios` and `despesa` entries dated in the month. Pró-labore and dividends are transfers to the personal account and are not in it.
+  - **Reserved** = what the received invoices (confirmed faturamento) have already charged and is not yet paid: their DAS shares plus the fixed costs charged to them, each netted against what has been paid for it (the confirmed DAS entry for the DAS; the confirmed `pro_labore`, `inss`, `irrf` and `honorarios` entries of the competência whose fixed costs were charged), never below zero for any competência.
+  - **Free to transfer** = current balance − reserved. Dividends are not reserved: they are what is free. The outstanding fixed costs no received invoice has covered are shown apart, as "a cobrir pela próxima nota", and are not subtracted.
+- **Company expense categories** (`company_categories`): name and color from the same palette as the personal ones. Seeded when the company is first enabled, if none exist: "Tarifas bancárias", "Software", "Certificado digital", "Outros". Same rules as US-11: a duplicate name (case-insensitive) is 409, a category used by any entry cannot be deleted.
+- **Disabled and data.** Turning the company off keeps everything and stops the sync. Turning it on runs the sync when the area opens.
+- **Validation.** Typed amounts: "Informe um valor maior que zero." for entry values, "Informe um valor válido." for rate, pró-labore, IRRF and accounting (0 is accepted, a negative or malformed amount is not). The IRRF cannot be more than the gross pró-labore minus the INSS. A rate outside 0–100% is "Informe uma alíquota entre 0% e 100%.". The description over 200 characters is "A descrição deve ter no máximo 200 caracteres.". Errors use `{ error: { code, message } }`, with the messages in the instance language.
+- **Out of scope:** Simples tax tables, an IRRF calculation, holidays, the INSS ceiling, a reserve target, a CSV export for the accountant, reopening a confirmed pró-labore, a company recurrence, and a variable Fator R target.
+
+#### Screens
+
+- **Navigation.** The nav item "Empresa" (after "Patrimônio") opens `/empresa`. The page has the h1 "Empresa" and a tab strip (aria "Seções da empresa") with three tabs, each its own route: "Visão geral" `/empresa`, "Lançamentos" `/empresa/lancamentos` and "Competência" `/empresa/competencia`. State lives in the URL, as in Lançamentos (`mes` with `YYYY-MM`, and for Lançamentos also `modo`, `tipo`, `status`, `busca`, `ordem`, `direcao`, `pagina`, `itens`); defaults are left out. On 375px the tab strip scrolls horizontally, tiles stack in one column, and tables scroll horizontally in their card or become stacked rows, as in the existing screens. The area opens by calling `POST /api/company/sync`.
+- **Visão geral** (`/empresa`), built on US-09. Month navigation as in US-03 (bounded below by the first competência).
+  - Tiles: "Saldo da conta PJ" (current balance; sub-line "Projetado no fim do mês: {valor}", red when negative), "A pagar no mês" (sub-line "{n} vencimentos previstos", singular "1 vencimento previsto", "Nenhum vencimento previsto"), "Livre para transferir" (sub-line "Já descontados os custos das notas recebidas", and when there are outstanding fixed costs, "A cobrir pela próxima nota: {valor}"), "Fator R" (the Fator R do mês, sub-line "Projeção para {Mês}: {valor} · Meta de 28%: atingida" or "abaixo").
+  - "Próximos vencimentos": up to 5 pending outgoing entries other than dividends, from the oldest, with the US-09 relative label ("Atrasado", "Hoje", "Amanhã", "Em N dias", amber within 3 days), the date, the description, the value and the button "Confirmar" (toast "“{descrição}” confirmado"). "Ver mais {n} previstos" opens Lançamentos filtered to Previstos. Empty: "Nenhum vencimento pendente.".
+  - "Fluxo de caixa do mês": a table of the month's entries with "Data", "Lançamento", "Valor" (signed, green/red) and "Saldo previsto". Rows with a negative balance are red with the label "Saldo negativo". Above the table, when any row is negative, the banner "O saldo da conta fica negativo em {dd/mm}. Registre um aporte ou ajuste os dias de pagamento.". Empty: "Nada previsto em {Mês}.".
+  - Chart "Entradas e saídas · últimos 12 meses", by cash date: paired bars "Faturamento" (green) and "Impostos e custos" (orange), with "Enviado para a PF" (blue, pró-labore and dividends) stacked on the second bar, as US-09 does for the acerto. Tooltip with the three values; "Sem lançamentos" for an empty month. Legend and hint below.
+- **Lançamentos** (`/empresa/lancamentos`), built on US-03, US-04 and US-05.
+  - Header: the segmented control "Por mês | Todos" (aria "Modo de exibição"), month navigation (in "Por mês" mode), and the primary button "Novo lançamento".
+  - Month mode lists the entries **dated** in the month (the cash view); "Todos" lists everything, sorted by date descending. Dismissed derived entries are not listed.
+  - Filters: a "Tipo" select ("Todos", "Faturamento", "Aporte", "Despesa", "DAS", "INSS", "IRRF", "Honorários contábeis", "Pró-labore", "Dividendos"), the status segment "Todos | Confirmados | Previstos" (aria "Filtrar por status"), and the search input (label "Buscar lançamentos da empresa", placeholder "Buscar descrição") matching the description, ignoring case and accents.
+  - Table columns: "Data" (mono `dd/mm`, weekday below), "Descrição" (with the marks below), "Tipo" (pill), "Competência" (`mm/aaaa`), "Status" (toggle pill: "Confirmado" / "Previsto", as US-03), "Valor" (right-aligned, `+`/`−`, green/red), "Ações" (icon buttons "Editar {descrição}" and "Excluir {descrição}"). A faturamento shows "Emitida em {dd/mm}" under its date when the issue date differs from the receipt date.
+  - Marks under the description of a derived entry: "Ajustado" (it left the sync), "Valor calculado: {valor}" (confirmed or adjusted, and the plan differs), "Nota excluída" (orphaned dividend), "Sem receita na PF" with the button "Recriar na PF" (pró-labore and dividends whose receita was deleted).
+  - Deleting: the trash opens the inline confirmation of US-03 ("Excluir “{descrição}”? Esta ação não pode ser desfeita.", "Cancelar", "Excluir"), toast "Lançamento excluído.". For a derived entry the text is "Remover “{descrição}”? Ele só volta com “Recalcular”." and the button "Remover". Deleting a faturamento also removes its pending dividend.
+  - Sort (Data, Descrição, Valor), footer band ("{shown} de {total} lançamentos", "Entradas {x}", "Saídas {y}" for the filtered rows), and the pager of US-04 behave as there. Any filter change resets to page 1.
+  - **Sheet** "Novo lançamento" / "Editar lançamento" (480px, aria "Fechar"), as US-05. Fields: "Tipo" (grid "Faturamento / Despesa / Aporte"); for faturamento "Data de emissão" and "Data de recebimento" and the note "A data de emissão define a competência: {Mês AAAA}."; for the others "Data"; "Valor (R$)"; "Descrição" (optional for faturamento and aporte, required for despesa); "Categoria" chips for despesa, with the link "Gerenciar categorias"; the checkbox "Confirmado" with the description "Marque quando o valor já tiver saído ou entrado. Desmarcado, fica como previsto.". Editing a derived entry shows only "Data", "Valor" and "Descrição", with the note "Editar à mão tira este lançamento do cálculo automático. Use “Recalcular” na competência para voltar." (and, when confirmed, "Este lançamento está confirmado: o cálculo não o altera mais.").
+  - Validation, in order: "Informe a data." (the issue date for faturamento: "Informe a data de emissão."), "Informe a descrição." (despesa), "Informe um valor maior que zero.", "Escolha uma categoria." (despesa).
+  - Defaults: type faturamento, the dates today when today falls in the viewed month (otherwise the first day), unchecked.
+- **Competência** (`/empresa/competencia`). Month navigation bounded by the first and the last competência.
+  - "Faturamento": the invoices issued in the month (description or "Faturamento", "Emitida em {dd/mm} · Recebida em {dd/mm}", value, status, edit and delete), the button "Adicionar faturamento" (opens the sheet as faturamento, with the issue date in this month), and the total. Empty: "Nenhum faturamento emitido em {Mês}.".
+  - "Valores da competência": "Alíquota do DAS", "Honorários contábeis", "Pró-labore bruto" (with the suggestion hint, "Salário mínimo — meses iniciais" or "Mínimo para manter o Fator R em 28%" or "Salário mínimo — o Fator R se mantém sem mais", and the suggested value), "IRRF"; the buttons "Salvar valores" and "Confirmar pró-labore". Once confirmed, the button becomes the badge "Pró-labore confirmado" and the hint "Valor fixo, como na folha do contador.".
+  - "Resultado": "Faturamento", "DAS", "Custos fixos cobertos" (the fixed costs charged to this competência's invoices), "Dividendos" (sum of its invoices' dividends; under it the note "O app não verifica a isenção de IR sobre os dividendos. Confirme com o contador."), "INSS", "Pró-labore líquido", "Total para a conta pessoal" (net pró-labore + dividends), and, when this competência's fixed costs are not fully charged yet, "A cobrir pela próxima nota".
+  - "Fator R": "Fator R do mês", "Projeção para {Mês}" and "Meta de 28%: atingida" / "Meta de 28%: abaixo", with the hint "Pró-labore ÷ faturamento dos 12 meses anteriores. No início da atividade, só os meses desde a primeira competência.".
+  - "Lançamentos da competência": the derived entries (`das`, `inss`, `irrf`, `honorarios`, `pro_labore`, `dividendos`) with "Lançamento", "Vencimento", "Valor" and a status: "Previsto", "Confirmado", "Ajustado", "Removido" (dismissed, struck through), "Valor calculado: {valor}", "Nota excluída". The button "Recalcular", with the hint "Refaz os lançamentos previstos desta competência a partir das notas e dos valores acima, desfazendo ajustes e remoções.".
+- **Configurações › Empresa.** The US-15 fields, plus the new ones listed in the rules, plus the heading "Categorias de despesa da empresa" with the controls and copy of US-11 (add, inline edit, delete, search past 8), applied to the company categories.
+
+#### Data (migration `008_company_ledger`)
+
+- `company_settings` gains `opening_balance_cents` (INTEGER NOT NULL DEFAULT 0), `opening_balance_date` (TEXT NULL), `pro_labore_day` (INTEGER NOT NULL DEFAULT 5), `accounting_day` (INTEGER NOT NULL DEFAULT 10) and `dividends_delay_days` (INTEGER NOT NULL DEFAULT 2). The existing US-15 columns and the single row (`id = 1`) stay.
+- `company_months` is dropped and recreated as `(month TEXT PRIMARY KEY, das_rate_bps, accounting_cents, pro_labore_cents, pro_labore_confirmed, irrf_cents)`.
+- `company_revenues` is dropped. The US-15 month and revenue data are lost; the settings are kept.
+- `company_entries(id INTEGER PRIMARY KEY, kind TEXT, month TEXT, date TEXT, issue_date TEXT NULL, value_cents INTEGER CHECK (value_cents > 0), description TEXT, category_id INTEGER NULL REFERENCES company_categories, confirmed, derived, revenue_id INTEGER NULL, adjusted, dismissed, personal_transaction_id INTEGER NULL REFERENCES transactions ON DELETE SET NULL, personal_synced_cents INTEGER NULL, personal_synced_date TEXT NULL, created_at)`.
+  - A `kind` CHECK lists the nine kinds.
+  - A partial unique index on `(month, kind, COALESCE(revenue_id, ''))` WHERE `derived = 1`: SQLite treats NULLs in a plain `UNIQUE` as distinct, so a plain index would allow two `das` rows.
+  - `revenue_id` has no FK: an orphaned confirmed dividend keeps it, so its key stays unique.
+  - Plain indexes on `month`, `date` and `kind`.
+- `company_categories(id INTEGER PRIMARY KEY, name TEXT, color TEXT)`.
+
+#### API
+
+Every endpoint is behind the session. While the company is off, everything except `GET` and `PUT /api/company/settings` is 404 "Área da empresa desativada.". Money is integer cents, dates are `YYYY-MM-DD`, months are `YYYY-MM`. An unknown id is the generic not-found message (404). "Month before the first" is 400 "A competência é anterior à primeira competência.". Field errors are 400 `validation_error` with the messages above.
+
+| Method & path | Request | Response and errors |
+|---|---|---|
+| `GET /api/company/settings` | — | 200 `{ enabled, firstMonth, minimumWageCents, initialMonths, dasRateBps, accountingCents, proLaboreCategoryId, dividendsCategoryId, openingBalanceCents, openingBalanceDate, proLaboreDay, accountingDay, dividendsDelayDays }`; defaults until the first save. Not behind the enabled check. |
+| `PUT /api/company/settings` | Any of those fields (partial); the rest keep their value. `proLaboreDay`, `accountingDay` integer 1–31, `dividendsDelayDays` integer 0–31, `openingBalanceDate` a valid date or `null` | 200 with the settings; runs the sync when enabled. 400: "Informe um dia entre 1 e 31.", "Informe um número de dias entre 0 e 31.", "Informe uma data válida.", the US-15 errors (first competência required and locked, category missing or not a receita, rate range). The first enable seeds the categories and fills a null receita category as in US-15. Not behind the enabled check. |
+| `POST /api/company/sync` | `{ today }` | 200 `{ createdMonths: ["YYYY-MM", …] }`; idempotent. 400 "Escolha a primeira competência." when none is set. |
+| `GET /api/company/overview?month=&today=` | — | 200 `{ month, balanceCents, projectedEndCents, dueInMonthCents, dueInMonthCount, freeToTransferCents, uncoveredFixedCostsCents, fatorR: { monthBps, projectedBps, met }, upcoming: { items: [{ id, kind, description, date, valueCents }], moreCount }, timeline: [{ id, date, kind, description, signedCents, balanceCents, confirmed, belowZero }], negativeFrom, series: [12 × { month, revenueCents, taxesAndCostsCents, sentToPersonalCents }] }`. `bps` values are `null` when there is no revenue; `negativeFrom` is the first date below zero in the month or `null`. Relative due labels come from the client. |
+| `GET /api/company/entries` | Query `month` (`YYYY-MM` or `all`), `kind` (`all` or a kind), `status` (`all`, `confirmed`, `pending`), `q`, `sort` (`date`, `description`, `value`), `dir`, `page`, `pageSize` (25, 50, 100) | 200 `{ items, page, totalPages, start, end, total, totals: { inCents, outCents } }`. Item: `{ id, kind, direction, month, date, issueDate, valueCents, description, categoryId, confirmed, derived, adjusted, plannedValueCents, orphaned, personal }`; `plannedValueCents` is `null` unless a confirmed or adjusted derived entry differs from the plan; `personal` is `null`, `"linked"` or `"missing"`. The month filter uses `date`. Dismissed entries are excluded. |
+| `POST /api/company/entries` | `{ kind: "faturamento" \| "despesa" \| "aporte", date, issueDate (faturamento only, required), valueCents, description, categoryId (despesa only, required), confirmed }` | 201 `{ entry }`; runs the sync. 400 "Informe a data.", "Informe a descrição." (despesa), "Informe um valor maior que zero.", "Escolha uma categoria." (despesa), "A descrição deve ter no máximo 200 caracteres.", the first-competência error. |
+| `PUT /api/company/entries/:id` | Same body (full replace; the kind cannot change). For a derived entry only `{ date, valueCents, description }` | 200 `{ entry }`; a pending derived entry becomes adjusted. 400 as `POST`, and for a derived entry "Este lançamento é calculado: só data, valor e descrição podem mudar.". |
+| `DELETE /api/company/entries/:id` | — | 204. A derived entry is dismissed, not removed. A faturamento removes its pending dividend. |
+| `PATCH /api/company/entries/:id/confirmed` | `{ confirmed: boolean }` | 200 `{ entry }`; confirms (or returns to pending) the linked receita. |
+| `POST /api/company/entries/:id/personal` | — | 201 `{ entry }` ("Recriar na PF"). 400 "Só pró-labore e dividendos têm receita na pessoa física.", 409 "A receita na PF já existe.". |
+| `GET /api/company/months/:month` | — | 200 `{ month, firstMonth, lastMonth, saved, values: { dasRateBps, accountingCents, proLaboreCents, proLaboreConfirmed, irrfCents }, revenues, computed: { revenueCents, dasCents, inssCents, netProLaboreCents, coveredFixedCostsCents, dividendsCents, toPersonalCents, uncoveredFixedCostsCents }, suggestion: { proLaboreCents, reason: "initial" \| "factor" \| "minimum" }, fatorR: { monthBps, projectedBps, met }, entries }`. `entries` are the derived ones of the competência, dismissed included. After the last competência: the defaults with `saved: false`. 400 for a month before the first. |
+| `PUT /api/company/months/:month` | `{ dasRateBps?, accountingCents?, irrfCents?, proLaboreCents? }` (`proLaboreCents` only when already confirmed) | 200 as `GET`; runs the sync. 400 "O IRRF não pode passar do pró-labore menos o INSS.", "Informe uma alíquota entre 0% e 100%.", "Informe um valor válido.", "Confirme o pró-labore para fixar o valor.". |
+| `POST /api/company/months/:month/confirm-pro-labore` | `{ proLaboreCents? }` (default: the value shown) | 200 as `GET`. 409 "O pró-labore desta competência já foi confirmado.". |
+| `POST /api/company/months/:month/recalculate` | — | 200 as `GET`. |
+| `GET /api/company/categories` | — | 200 `{ categories, usage }` (`usage` maps an id to its number of entries). |
+| `POST /api/company/categories` | `{ name, color }` | 201 `{ category }`. 400 "Dê um nome para a categoria.", 409 "Já existe uma categoria com esse nome.". |
+| `PATCH /api/company/categories/:id` | `{ name, color }` | 200 `{ category }`; same errors. |
+| `DELETE /api/company/categories/:id` | — | 204. 409 "{nome} está em uso e não pode ser excluída". |
+
+Removed from US-15: `POST /api/company/months/:month/generate`, `PATCH /api/company/months/:month`, the revenue endpoints (`/api/company/revenues/:id`, `POST …/revenues`; invoices are `faturamento` entries now).
+
+#### Acceptance example
+
+Settings: minimum wage 1.621,00; DAS 6,00%; honorários 159,00; initial months 2; pró-labore day 3; honorários day 10; dividends +2 days; opening balance 0; first competência 2026-11. Invoices of 7.753,20, issued and received on 01/12/2026, 04/01/2027 and 01/02/2027.
+
+- Competências: November has no revenue (DAS 0, no dividends). Pró-labore suggestions: Nov and Dec 1.621,00 (initial months); Jan 1.621,00 (the formula gives 1.099,80, below the minimum); Feb 1.649,69. In March, with a fourth invoice of 7.753,20 issued on 01/03/2027, it is 2.170,90; without it the formula gives 0,00 and the minimum, 1.621,00, applies.
+- Values: INSS 178,31; net pró-labore 1.442,69; DAS of December 465,19 (7.753,20 × 6%, rounded).
+- Dividends of December, January and February: 5.508,01 each (7.753,20 − 465,19 − 1.780,00, the fixed costs of the previous competência).
+- Due dates: November pró-labore 03/12/2026 (net); November honorários 10/12; November INSS 18/12 (20/12 is a Sunday, so the previous business day); December dividend 03/12 (receipt + 2 days); December pró-labore 04/01/2027 (03/01 is a Sunday); December honorários 11/01 (10/01 is a Sunday); December DAS and INSS 20/01/2027.
+- Balance: the projected balance returns to 465,19 after each cycle (after the 20/12 INSS, and again after the 20/01 payments).
+- On 01/12 before any transfer, free to transfer is 5.508,01. On 04/12, with the net pró-labore and the dividend (1.442,69 and 5.508,01) confirmed on 03/12, the balance is 802,50 and the free amount is 0,00, with "a cobrir pela próxima nota" 1.780,00 (the December fixed costs, 1.621,00 + 159,00).
+- Deleting the January invoice makes February's dividend 3.728,01 (7.753,20 − 465,19 − the December and January fixed costs, 3.560,00).
+
+#### Open points
+
+- **DAS weekend rule.** Previous or next business day. To confirm with the accountant (Resolução CGSN 140/2018, art. 40). It lives in the single constant `DAS_WEEKEND_RULE`, default `'previous'`.
+- **Dividends and IR.** In the Simples the dividends are exempt of IR only up to the presumed profit, unless the accountant keeps full bookkeeping. The app does not check this, and no copy says dividends are tax-free (the note under "Dividendos" says to confirm with the accountant).
+- **Ignored for now:** holidays, the INSS ceiling. The Fator R target is a constant.
+- **Disabling** the company keeps its data and stops the sync.
+- **After the deploy (owner).** The migration drops the US-15 data but not the personal receitas it generated. Delete those receitas in Lançamentos before re-entering November and December, or the sync adds duplicates. Then confirm what was already paid.
+
+#### Copy, pt-BR
+
+- Navigation: nav "Empresa"; h1 "Empresa"; tab strip aria "Seções da empresa"; tabs "Visão geral", "Lançamentos", "Competência"
+- Settings labels (new): "Saldo inicial da conta PJ", "Data do saldo inicial", "Dia do pagamento do pró-labore", "Dia de vencimento dos honorários", "Dias até os dividendos"
+- Settings hints: "Dia do mês seguinte à competência. Em fim de semana, passa para o próximo dia útil." (both days), "Dias após o recebimento de cada nota. Em fim de semana, passa para o próximo dia útil."
+- Settings heading "Categorias de despesa da empresa"; seeded categories "Tarifas bancárias", "Software", "Certificado digital", "Outros"
+- Visão geral: tiles "Saldo da conta PJ", "A pagar no mês", "Livre para transferir", "Fator R"; sub-lines "Projetado no fim do mês: {valor}", "{n} vencimentos previstos", "1 vencimento previsto", "Nenhum vencimento previsto", "Já descontados os custos das notas recebidas", "A cobrir pela próxima nota: {valor}", "Projeção para {Mês}: {valor} · Meta de 28%: atingida" / "… abaixo"
+- "Próximos vencimentos"; "Atrasado", "Hoje", "Amanhã", "Em N dias"; "Confirmar"; "“{descrição}” confirmado"; "Ver mais {n} previstos"; "Nenhum vencimento pendente."
+- "Fluxo de caixa do mês"; columns "Data", "Lançamento", "Valor", "Saldo previsto"; "Saldo negativo"; "O saldo da conta fica negativo em {dd/mm}. Registre um aporte ou ajuste os dias de pagamento."; "Nada previsto em {Mês}."
+- Chart "Entradas e saídas · últimos 12 meses"; legend "Faturamento", "Impostos e custos", "Enviado para a PF"; hint "Por data de caixa. Barra azul: pró-labore e dividendos enviados para a conta pessoal."; tooltip empty "Sem lançamentos"
+- Kinds: "Faturamento", "Aporte", "Despesa", "DAS", "INSS", "IRRF", "Honorários contábeis", "Pró-labore", "Dividendos"; filter label "Tipo", option "Todos"
+- Lançamentos: "Novo lançamento", "Editar lançamento", "Fechar", segment "Por mês | Todos" (aria "Modo de exibição"), status "Todos | Confirmados | Previstos" (aria "Filtrar por status"), search label "Buscar lançamentos da empresa", placeholder "Buscar descrição"
+- Columns "Data", "Descrição", "Tipo", "Competência", "Status", "Valor", "Ações"; "Emitida em {dd/mm}"; "Confirmado", "Previsto"; marks "Ajustado", "Valor calculado: {valor}", "Nota excluída", "Sem receita na PF", "Recriar na PF"
+- "Editar {descrição}", "Excluir {descrição}", "Excluir “{descrição}”? Esta ação não pode ser desfeita.", "Remover “{descrição}”? Ele só volta com “Recalcular”.", "Cancelar", "Excluir", "Remover"
+- Footer "{shown} de {total} lançamentos", "Entradas {x}", "Saídas {y}"; pager as US-04
+- Empty: "Nenhum lançamento da empresa encontrado", "Ainda não há lançamentos neste mês.", "Nenhum lançamento corresponde aos filtros."
+- Sheet: "Tipo", "Faturamento", "Despesa", "Aporte", "Data de emissão", "Data de recebimento", "Data", "Valor (R$)", "Descrição", "Descrição (opcional)", "Categoria", "Gerenciar categorias", "Confirmado", "Marque quando o valor já tiver saído ou entrado. Desmarcado, fica como previsto.", "A data de emissão define a competência: {Mês AAAA}.", "Adicionar lançamento", "Salvar alterações"
+- Derived-edit notes: "Editar à mão tira este lançamento do cálculo automático. Use “Recalcular” na competência para voltar.", "Este lançamento está confirmado: o cálculo não o altera mais."
+- Competência: headings "Faturamento", "Valores da competência", "Resultado", "Fator R", "Lançamentos da competência"; "Adicionar faturamento"; "Emitida em {dd/mm} · Recebida em {dd/mm}"; "Nenhum faturamento emitido em {Mês}."
+- Values: "Alíquota do DAS", "Honorários contábeis", "Pró-labore bruto", "IRRF", "Salvar valores", "Confirmar pró-labore", "Pró-labore confirmado", "Valor fixo, como na folha do contador."; hints "Salário mínimo — meses iniciais", "Mínimo para manter o Fator R em 28%", "Salário mínimo — o Fator R se mantém sem mais"
+- Result: "Faturamento", "DAS", "Custos fixos cobertos", "Dividendos", "INSS", "Pró-labore líquido", "Total para a conta pessoal", "A cobrir pela próxima nota", "O app não verifica a isenção de IR sobre os dividendos. Confirme com o contador."
+- Fator R: "Fator R do mês", "Projeção para {Mês}", "—", "Meta de 28%: atingida" / "Meta de 28%: abaixo", "Pró-labore ÷ faturamento dos 12 meses anteriores. No início da atividade, só os meses desde a primeira competência."
+- Derived list: "Lançamento", "Vencimento", "Valor", "Previsto", "Confirmado", "Ajustado", "Removido", "Valor calculado: {valor}", "Nota excluída"; "Recalcular"; "Refaz os lançamentos previstos desta competência a partir das notas e dos valores acima, desfazendo ajustes e remoções."
+- Derived descriptions: "DAS {Mês} {Ano}", "INSS {Mês} {Ano}", "IRRF {Mês} {Ano}", "Honorários contábeis {Mês} {Ano}", "Pró-labore {Mês} {Ano}", "Dividendos {Mês} {Ano}"
+- Toasts: "Lançamento adicionado.", "Lançamento atualizado.", "Lançamento excluído.", "Competência recalculada.", "Valores da competência salvos.", "Pró-labore confirmado.", "Receita recriada na PF.", plus the US-15 toasts "Empresa ativada.", "Empresa desativada.", "Configurações da empresa salvas."
+- Validation: "Informe a data.", "Informe a data de emissão.", "Informe a descrição.", "Informe um valor maior que zero.", "Informe um valor válido.", "Escolha uma categoria.", "Informe uma alíquota entre 0% e 100%.", "A descrição deve ter no máximo 200 caracteres.", "Informe um dia entre 1 e 31.", "Informe um número de dias entre 0 e 31.", "Informe uma data válida.", "Escolha a primeira competência.", "Escolha uma categoria de receita."
+- API errors: "Área da empresa desativada.", "A competência é anterior à primeira competência.", "A primeira competência não pode mudar depois de registrar uma competência.", "O IRRF não pode passar do pró-labore menos o INSS.", "Este lançamento é calculado: só data, valor e descrição podem mudar.", "Confirme o pró-labore para fixar o valor.", "O pró-labore desta competência já foi confirmado.", "Só pró-labore e dividendos têm receita na pessoa física.", "A receita na PF já existe.", "Já existe uma categoria com esse nome.", "{nome} está em uso e não pode ser excluída", "Dê um nome para a categoria."
+- Kept from US-15: the settings copy ("Ativar área da empresa", "Primeira competência", "Salário mínimo", "Meses iniciais", "Alíquota efetiva do DAS", "Categoria do pró-labore", "Categoria dos dividendos", the BRL note)
+
+#### Copy, en
+
+- Navigation: nav "Company"; h1 "Company"; tab strip aria "Company sections"; tabs "Overview", "Entries", "Month"
+- Settings labels (new): "Opening balance of the company account", "Opening balance date", "Pro-labore payment day", "Accounting fee due day", "Days until dividends"
+- Settings hints: "Day of the month after the invoice month. On a weekend, it moves to the next business day." (both days), "Days after each invoice is received. On a weekend, it moves to the next business day."
+- Settings heading "Company expense categories"; seeded categories "Bank fees", "Software", "Digital certificate", "Other"
+- Overview: tiles "Company account balance", "Due this month", "Free to transfer", "Fator R"; sub-lines "Projected at month end: {value}", "{n} dues expected", "1 due expected", "No dues expected", "After the costs of the invoices received", "To cover with the next invoice: {value}", "Projection for {Month}: {value} · 28% target: met" / "… below"
+- "Upcoming dues"; "Overdue", "Today", "Tomorrow", "In N days"; "Confirm"; "“{description}” confirmed"; "See {n} more pending"; "No pending dues."
+- "Cash flow of the month"; columns "Date", "Entry", "Amount", "Projected balance"; "Negative balance"; "The account balance goes negative on {dd/mm}. Add a contribution or adjust the payment days."; "Nothing expected in {Month}."
+- Chart "Money in and out · last 12 months"; legend "Revenue", "Taxes and costs", "Sent to the personal account"; hint "By cash date. Blue bar: pro-labore and dividends sent to the personal account."; tooltip empty "No entries"
+- Kinds: "Revenue", "Contribution", "Expense", "DAS", "INSS", "IRRF", "Accounting fee", "Pro-labore", "Dividends"; filter label "Type", option "All"
+- Entries: "New entry", "Edit entry", "Close", segment "By month | All" (aria "Display mode"), status "All | Confirmed | Pending" (aria "Filter by status"), search label "Search company entries", placeholder "Search description"
+- Columns "Date", "Description", "Type", "Month", "Status", "Amount", "Actions"; "Issued on {dd/mm}"; "Confirmed", "Pending"; marks "Adjusted", "Computed value: {value}", "Invoice deleted", "No personal income", "Recreate in personal ledger"
+- "Edit {description}", "Delete {description}", "Delete “{description}”? This cannot be undone.", "Remove “{description}”? It only returns with “Recalculate”.", "Cancel", "Delete", "Remove"
+- Footer "{shown} of {total} entries", "In {x}", "Out {y}"; pager as US-04
+- Empty: "No company entries found", "There are no entries this month yet.", "No entry matches the filters."
+- Sheet: "Type", "Revenue", "Expense", "Contribution", "Issue date", "Receipt date", "Date", "Amount ($)", "Description", "Description (optional)", "Category", "Manage categories", "Confirmed", "Check it when the money has already left or arrived. Unchecked, it stays pending.", "The issue date sets the month: {Month YYYY}.", "Add entry", "Save changes"
+- Derived-edit notes: "Editing by hand takes this entry out of the automatic calculation. Use “Recalculate” on the month to bring it back.", "This entry is confirmed: the calculation no longer changes it."
+- Month: headings "Revenue", "Month values", "Result", "Fator R", "Entries of the month"; "Add revenue"; "Issued on {dd/mm} · Received on {dd/mm}"; "No revenue issued in {Month}."
+- Values: "DAS rate", "Accounting fee", "Gross pro-labore", "Income tax withheld (IRRF)", "Save values", "Confirm pro-labore", "Pro-labore confirmed", "Fixed value, as on the accountant's payslip."; hints "Minimum wage — initial months", "Minimum to keep the Fator R at 28%", "Minimum wage — the Fator R holds without more"
+- Result: "Revenue", "DAS", "Fixed costs covered", "Dividends", "INSS", "Net pro-labore", "Total to the personal account", "To cover with the next invoice", "The app does not check the income tax exemption on dividends. Confirm with your accountant."
+- Fator R: "Fator R of the month", "Projection for {Month}", "—", "28% target: met" / "28% target: below", "Pro-labore ÷ revenue of the previous 12 months. At the start of the activity, only the months since the first month."
+- Derived list: "Entry", "Due date", "Amount", "Pending", "Confirmed", "Adjusted", "Removed", "Computed value: {value}", "Invoice deleted"; "Recalculate"; "Rebuilds this month's pending entries from the invoices and values above, undoing adjustments and removals."
+- Derived descriptions: "DAS {Month} {Year}", "INSS {Month} {Year}", "IRRF {Month} {Year}", "Accounting fee {Month} {Year}", "Pro-labore {Month} {Year}", "Dividends {Month} {Year}"
+- Toasts: "Entry added.", "Entry updated.", "Entry deleted.", "Month recalculated.", "Month values saved.", "Pro-labore confirmed.", "Personal income recreated.", plus "Company turned on.", "Company turned off.", "Company settings saved."
+- Validation: "Enter the date.", "Enter the issue date.", "Enter a description.", "Enter a value greater than zero.", "Enter a valid amount.", "Choose a category.", "Enter a rate between 0% and 100%.", "The description must have at most 200 characters.", "Enter a day between 1 and 31.", "Enter a number of days between 0 and 31.", "Enter a valid date.", "Choose the first month.", "Choose an income category."
+- API errors: "Company area is turned off.", "The month is before the first month.", "The first month cannot change after a month has been recorded.", "The IRRF cannot be more than the pro-labore minus the INSS.", "This entry is computed: only date, amount and description can change.", "Confirm the pro-labore to fix the value.", "This month's pro-labore was already confirmed.", "Only pro-labore and dividends have a personal income entry.", "The personal income entry already exists.", "A category with this name already exists.", "{name} is in use and cannot be deleted", "Give the category a name."
+- Kept from US-15: the settings copy ("Turn on the company area", "First month", "Minimum wage", "Initial months", "Effective DAS rate", "Pro-labore category", "Dividends category", the BRL note)
