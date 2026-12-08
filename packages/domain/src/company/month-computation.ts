@@ -6,7 +6,7 @@ const INSS_PERCENT = 11;
 const PERCENT_DIVISOR = 100;
 
 /** Integer division of a non-negative product, rounded half up: no float math on cents. */
-const roundedHalfUpDivision = (numerator: number, divisor: number): number => {
+export const roundedHalfUpDivision = (numerator: number, divisor: number): number => {
   const rounded = numerator + divisor / 2;
   // Subtracting the remainder keeps the quotient exact where a float division could land just below it.
   return (rounded - (rounded % divisor)) / divisor;
