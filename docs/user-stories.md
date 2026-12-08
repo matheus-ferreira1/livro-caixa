@@ -511,7 +511,7 @@ Context: revenue belongs to the company, and the personal ledger receives only t
 ### US-16 Empresa v2 (CNPJ): livro-caixa da empresa — 📝 Specified (Phase 11, wave 1)
 As someone who runs a company (Simples Nacional) next to the household, I want a cash book of the company account, with the taxes and costs on their due dates, so I know what is owed, what the account holds and what is free to move to the personal account, while the personal ledger receives the pró-labore and the dividends by itself.
 
-This story replaces US-15 (see the note on its heading). It follows the approved plan in [Phase 11](status.md#phase-11--empresa-v2-company-cash-book-us-16-planned). The prototype has no company area, so the rules and copy below are new. US-03 to US-13 do not change, except that the personal ledger gains the pending receitas this story creates. Visão geral, Resumo mensal and the acerto still ignore the company, apart from those receitas.
+This story replaces US-15 (see the note on its heading). It follows the approved plan in [Phase 11](status.md#phase-11--empresa-v2-company-cash-book-us-16-in-progress-wave-1-done). The prototype has no company area, so the rules and copy below are new. US-03 to US-13 do not change, except that the personal ledger gains the pending receitas this story creates. Visão geral, Resumo mensal and the acerto still ignore the company, apart from those receitas.
 
 Context: revenue belongs to the company, and the personal ledger receives only the net pró-labore and the dividends. The **competência** is the month the invoice (nota) is issued, which is the Simples Nacional PA. It is not the service month, as it was in US-15.
 
