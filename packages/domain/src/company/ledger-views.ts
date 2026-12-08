@@ -184,7 +184,7 @@ export function buildCompanyOverview(snapshot: LedgerSnapshot, month: MonthKey):
       belowZero,
     })),
     negativeFrom: timeline.negativeFrom,
-    series: chartSeries(entries, month),
+    series: chartSeries(entries, month, opening),
   };
 }
 

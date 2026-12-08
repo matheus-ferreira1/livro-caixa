@@ -180,8 +180,12 @@ export interface ChartPoint {
 
 const CHART_MONTHS = 12;
 
-/** The 12 months ending at the viewed month, by entry date, confirmed and pending together. */
-export function chartSeries(entries: readonly CompanyEntry[], viewedMonth: MonthKey): ChartPoint[] {
+/** The 12 months ending at the viewed month, by entry date, confirmed and pending together; entries before the opening date are left out. */
+export function chartSeries(
+  entries: readonly CompanyEntry[],
+  viewedMonth: MonthKey,
+  opening: Opening,
+): ChartPoint[] {
   const months = Array.from({ length: CHART_MONTHS }, (_, index) =>
     shiftMonth(viewedMonth, index - (CHART_MONTHS - 1)),
   );
@@ -195,7 +199,7 @@ export function chartSeries(entries: readonly CompanyEntry[], viewedMonth: Month
       pendingTaxesAndCostsCents: 0,
       pendingSentToPersonalCents: 0,
     };
-    for (const entry of entries.filter((e) => isActive(e) && monthOf(e.date) === month)) {
+    for (const entry of entries.filter((e) => countsInBalance(e, opening) && monthOf(e.date) === month)) {
       const pending = entry.confirmed ? 0 : entry.valueCents;
       if (entry.kind === 'faturamento') {
         point.revenueCents += entry.valueCents;

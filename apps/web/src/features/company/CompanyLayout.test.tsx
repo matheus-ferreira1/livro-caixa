@@ -27,6 +27,25 @@ function setup(path: string, enabled = true) {
     calls.push({ method, url, body: init.body ? JSON.parse(String(init.body)) : undefined });
     if (url === '/api/company/settings') return { status: 200, body: aCompanySettings({ enabled }) };
     if (url === '/api/company/sync') return { status: 200, body: { createdMonths: [] } };
+    if (url.startsWith('/api/company/overview?')) {
+      return {
+        status: 200,
+        body: {
+          month: THIS_MONTH,
+          balanceCents: 0,
+          projectedEndCents: 0,
+          dueInMonthCents: 0,
+          dueInMonthCount: 0,
+          freeToTransferCents: 0,
+          uncoveredFixedCostsCents: 0,
+          fatorR: { monthBps: null, projectedBps: null, met: null },
+          upcoming: { items: [], moreCount: 0 },
+          timeline: [],
+          negativeFrom: null,
+          series: [],
+        },
+      };
+    }
     if (url.startsWith('/api/company/months/')) return { status: 200, body: aCompanyMonth() };
     if (url.startsWith('/api/company/entries')) return { status: 200, body: anEntriesPage([]) };
     if (url === '/api/company/categories') return { status: 200, body: { categories: [], usage: {} } };
