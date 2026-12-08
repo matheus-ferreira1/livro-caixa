@@ -47,8 +47,28 @@ export const routes: RouteObject[] = [
               {
                 path: 'empresa',
                 lazy: async () => ({
-                  Component: (await import('@/features/company/CompanyPage')).CompanyPage,
+                  Component: (await import('@/features/company/CompanyLayout')).CompanyLayout,
                 }),
+                children: [
+                  {
+                    index: true,
+                    lazy: async () => ({
+                      Component: (await import('@/features/company/CompanyOverviewTab')).CompanyOverviewTab,
+                    }),
+                  },
+                  {
+                    path: 'lancamentos',
+                    lazy: async () => ({
+                      Component: (await import('@/features/company/entries/CompanyEntriesTab')).default,
+                    }),
+                  },
+                  {
+                    path: 'competencia',
+                    lazy: async () => ({
+                      Component: (await import('@/features/company/CompanyMonthTab')).CompanyMonthTab,
+                    }),
+                  },
+                ],
               },
               {
                 path: 'resumo',

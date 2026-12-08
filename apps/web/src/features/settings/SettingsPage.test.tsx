@@ -27,6 +27,11 @@ const COMPANY_DEFAULTS = {
   accountingCents: 0,
   proLaboreCategoryId: null,
   dividendsCategoryId: null,
+  openingBalanceCents: 0,
+  openingBalanceDate: null,
+  proLaboreDay: 5,
+  accountingDay: 10,
+  dividendsDelayDays: 2,
 };
 
 function setup({ preferences, categories = CATEGORIES }: SetupOptions = {}) {

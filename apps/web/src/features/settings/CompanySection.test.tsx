@@ -1,4 +1,4 @@
-import type { CompanySettings } from '@livro-caixa/domain';
+import type { CompanyLedgerSettingsResponse as CompanySettings } from '@livro-caixa/domain';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { describe, expect, test } from 'vitest';
 import { mockApi, renderRoutes } from '@/test/render';
@@ -10,6 +10,11 @@ const CATEGORIES = [
   { id: 'c-mercado', name: 'Mercado', type: 'despesa', color: '#1BAF7A' },
 ];
 
+const EXPENSE_CATEGORIES = [
+  { id: 'e-bank', name: 'Tarifas bancárias', color: '#2A78D6' },
+  { id: 'e-sw', name: 'Software', color: '#EB6834' },
+];
+
 const OFF: CompanySettings = {
   enabled: false,
   firstMonth: null,
@@ -19,6 +24,11 @@ const OFF: CompanySettings = {
   accountingCents: 30_000,
   proLaboreCategoryId: null,
   dividendsCategoryId: null,
+  openingBalanceCents: 0,
+  openingBalanceDate: null,
+  proLaboreDay: 5,
+  accountingDay: 10,
+  dividendsDelayDays: 2,
 };
 
 type Write = { url: string; body: unknown };
@@ -34,6 +44,8 @@ function setup(initial: CompanySettings = OFF, currency: 'BRL' | 'USD' = 'BRL') 
         status: 200,
         body: { settings: { partnerName: '', partnerShare: 50, language: 'pt-BR', currency } },
       };
+    if (url === '/api/company/categories' && method === 'GET')
+      return { status: 200, body: { categories: EXPENSE_CATEGORIES, usage: { 'e-sw': 2 } } };
     if (url === '/api/company/settings' && method === 'GET') return { status: 200, body: stored };
     if (url === '/api/company/settings' && method === 'PUT') {
       const body = JSON.parse(String(init.body)) as Partial<CompanySettings>;
@@ -99,6 +111,11 @@ describe('Empresa section of Configurações', () => {
       accountingCents: 30_000,
       proLaboreCategoryId: null,
       dividendsCategoryId: null,
+      openingBalanceCents: 0,
+      openingBalanceDate: null,
+      proLaboreDay: 5,
+      accountingDay: 10,
+      dividendsDelayDays: 2,
     });
     expect(await screen.findByText('Configurações da empresa salvas.')).toBeInTheDocument();
   });
@@ -146,5 +163,68 @@ describe('Empresa section of Configurações', () => {
     expect(await screen.findByRole('alert')).toBeInTheDocument();
     fireEvent.change(rate, { target: { value: '6,00' } });
     await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument());
+  });
+
+  test('shows the new fields with their saved values', async () => {
+    setup({ ...OFF, openingBalanceCents: -150_000, openingBalanceDate: '2026-11-01', dividendsDelayDays: 3 });
+    expect(await screen.findByLabelText('Saldo inicial da conta PJ')).toHaveValue('-1500,00');
+    expect(screen.getByLabelText('Data do saldo inicial')).toHaveValue('2026-11-01');
+    expect(screen.getByLabelText('Dia do pagamento do pró-labore')).toHaveValue(5);
+    expect(screen.getByLabelText('Dia de vencimento dos honorários')).toHaveValue(10);
+    expect(screen.getByLabelText('Dias até os dividendos')).toHaveValue(3);
+  });
+
+  test('saves a changed day on its own', async () => {
+    const { writes } = setup();
+    fireEvent.change(await screen.findByLabelText('Dia do pagamento do pró-labore'), {
+      target: { value: '3' },
+    });
+    await waitFor(() => expect(writes).toHaveLength(1));
+    expect(writes[0]?.body).toMatchObject({ proLaboreDay: 3, accountingDay: 10 });
+  });
+
+  test('refuses a day out of range with the domain message and saves nothing', async () => {
+    const { writes } = setup();
+    fireEvent.change(await screen.findByLabelText('Dia de vencimento dos honorários'), {
+      target: { value: '32' },
+    });
+    expect(await screen.findByRole('alert')).toHaveTextContent('Informe um dia entre 1 e 31.');
+    expect(writes).toEqual([]);
+  });
+
+  test('sends the opening balance as signed cents and an empty date as null', async () => {
+    const { writes } = setup({ ...OFF, openingBalanceDate: '2026-11-01' });
+    fireEvent.change(await screen.findByLabelText('Saldo inicial da conta PJ'), {
+      target: { value: '-250,50' },
+    });
+    fireEvent.change(screen.getByLabelText('Data do saldo inicial'), { target: { value: '' } });
+    await waitFor(() => expect(writes.length).toBeGreaterThan(0));
+    expect(writes.at(-1)?.body).toMatchObject({ openingBalanceCents: -25_050, openingBalanceDate: null });
+  });
+
+  test('lists the company categories only while the company is on', async () => {
+    setup({
+      ...OFF,
+      enabled: true,
+      firstMonth: '2026-03',
+      proLaboreCategoryId: 'c-pro',
+      dividendsCategoryId: 'c-div',
+    });
+    expect(
+      await screen.findByRole('heading', { name: 'Categorias de despesa da empresa' }),
+    ).toBeInTheDocument();
+    expect(await screen.findByText('Tarifas bancárias')).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Software está em uso e não pode ser excluída' }),
+    ).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Excluir Tarifas bancárias' })).toBeEnabled();
+  });
+
+  test('hides the company categories while the company is off', async () => {
+    setup();
+    await screen.findByLabelText('Dias até os dividendos');
+    expect(
+      screen.queryByRole('heading', { name: 'Categorias de despesa da empresa' }),
+    ).not.toBeInTheDocument();
   });
 });
