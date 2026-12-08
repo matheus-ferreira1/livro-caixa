@@ -47,8 +47,9 @@ function RevenueRow({
   }
 
   return (
+    // On a phone the actions sit beside the name and the amount wraps below, so both buttons stay on one line.
     <li className="flex flex-wrap items-center gap-x-2 gap-y-1 border-b border-divider py-2.5 last:border-b-0">
-      <div className="flex min-w-0 flex-[1_1_100%] flex-col sm:flex-[1_1_0%]">
+      <div className="flex min-w-0 flex-1 flex-col">
         <span className="truncate font-semibold">{label}</span>
         <span className="text-[13px] text-muted-foreground">
           {t(
@@ -58,32 +59,36 @@ function RevenueRow({
           )}
         </span>
       </div>
-      <span className="font-mono font-semibold whitespace-nowrap">{money.format(revenue.valueCents)}</span>
-      <span
-        className={cn(
-          'rounded-full border px-2.5 py-0.5 text-[13px] font-semibold',
-          revenue.confirmed
-            ? 'border-income-border bg-income-bg text-income'
-            : 'border-dashed border-pending-border bg-pending-bg text-pending',
-        )}
-      >
-        {t(revenue.confirmed ? 'companyLedger.status.confirmed' : 'companyLedger.status.pending')}
-      </span>
-      <Link
-        to={editEntryLink(month, revenue.id)}
-        aria-label={t('companyLedger.entries.editAria', label)}
-        className={iconButtonClass}
-      >
-        <Pencil className="size-[17px]" aria-hidden="true" />
-      </Link>
-      <button
-        type="button"
-        aria-label={t('companyLedger.entries.deleteAria', label)}
-        onClick={() => setConfirming(true)}
-        className={cn(iconButtonClass, 'text-expense hover:bg-expense-row')}
-      >
-        <Trash2 className="size-[17px]" aria-hidden="true" />
-      </button>
+      <div className="order-3 flex basis-full items-center gap-2 sm:order-2 sm:basis-auto">
+        <span className="font-mono font-semibold whitespace-nowrap">{money.format(revenue.valueCents)}</span>
+        <span
+          className={cn(
+            'rounded-full border px-2.5 py-0.5 text-[13px] font-semibold',
+            revenue.confirmed
+              ? 'border-income-border bg-income-bg text-income'
+              : 'border-dashed border-pending-border bg-pending-bg text-pending',
+          )}
+        >
+          {t(revenue.confirmed ? 'companyLedger.status.confirmed' : 'companyLedger.status.pending')}
+        </span>
+      </div>
+      <div className="order-2 flex flex-none items-center sm:order-3">
+        <Link
+          to={editEntryLink(month, revenue.id)}
+          aria-label={t('companyLedger.entries.editAria', label)}
+          className={iconButtonClass}
+        >
+          <Pencil className="size-[17px]" aria-hidden="true" />
+        </Link>
+        <button
+          type="button"
+          aria-label={t('companyLedger.entries.deleteAria', label)}
+          onClick={() => setConfirming(true)}
+          className={cn(iconButtonClass, 'text-expense hover:bg-expense-row')}
+        >
+          <Trash2 className="size-[17px]" aria-hidden="true" />
+        </button>
+      </div>
     </li>
   );
 }
