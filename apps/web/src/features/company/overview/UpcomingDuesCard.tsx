@@ -22,11 +22,15 @@ interface UpcomingDuesCardProps {
 export function UpcomingDuesCard({ rows, moreCount, moreHref }: UpcomingDuesCardProps) {
   const { t } = usePreferences();
   const confirm = useSetEntryConfirmed();
-  const onConfirm = (row: UpcomingRowView) =>
-    confirm.mutate(
-      { id: row.id, confirmed: true },
-      { onSuccess: () => toast(t('companyLedger.overview.confirmedToast', row.description)) },
-    );
+  // The toast follows the await, not a per-call callback, which TanStack drops when the card unmounts first.
+  const onConfirm = async (row: UpcomingRowView) => {
+    try {
+      await confirm.mutateAsync({ id: row.id, confirmed: true });
+    } catch {
+      return; // The hook already showed the error.
+    }
+    toast(t('companyLedger.overview.confirmedToast', row.description));
+  };
 
   return (
     <section aria-labelledby="upcoming-title" className="overflow-hidden rounded-[14px] border bg-card">

@@ -52,7 +52,7 @@ export function CashChart({ ticks, groups }: { ticks: ChartTick[]; groups: Chart
           <div aria-hidden="true" className={cn('relative w-11 flex-none sm:w-[52px]', PLOT_HEIGHT)}>
             {ticks.map((tick) => (
               <span
-                key={tick.label}
+                key={tick.top}
                 className="absolute right-0 -translate-y-1/2 font-mono text-[11.5px] text-muted-foreground"
                 style={{ top: tick.top }}
               >
@@ -64,7 +64,7 @@ export function CashChart({ ticks, groups }: { ticks: ChartTick[]; groups: Chart
             <div className={cn('relative', PLOT_HEIGHT)} onMouseLeave={() => setHovered(null)}>
               {ticks.map((tick) => (
                 <div
-                  key={tick.label}
+                  key={tick.top}
                   aria-hidden="true"
                   className={cn('absolute inset-x-0 h-px', tick.isZero ? 'bg-neutral-swatch' : 'bg-divider')}
                   style={{ top: tick.top }}
@@ -113,7 +113,7 @@ function Bar({ height, segments }: { height: string; segments: ChartSegment[] })
         {segments.map((segment) => (
           <div
             key={segment.key}
-            className={cn('min-h-[2px]', segment.className)}
+            className={segment.className}
             style={{ flexGrow: segment.grow, flexBasis: 0 }}
           />
         ))}
