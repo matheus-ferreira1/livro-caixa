@@ -1,6 +1,7 @@
 import {
   monthOf,
   todayIso,
+  type CompanyEntriesResponse,
   type CompanyEntryResponse,
   type CompanyLedgerMonthResponse,
   type CompanyLedgerSettingsResponse,
@@ -78,5 +79,24 @@ export const aCompanyMonth = (
   suggestion: { proLaboreCents: 162_100, reason: 'initial' },
   fatorR: { monthBps: null, projectedBps: null, met: null },
   entries: [],
+  ...overrides,
+});
+
+export const anEntriesPage = (
+  items: CompanyEntryResponse[],
+  overrides: Partial<CompanyEntriesResponse> = {},
+): CompanyEntriesResponse => ({
+  items,
+  page: 1,
+  totalPages: 1,
+  start: items.length ? 1 : 0,
+  end: items.length,
+  total: items.length,
+  totals: {
+    inCents: items.filter((item) => item.direction === 'in').reduce((sum, item) => sum + item.valueCents, 0),
+    outCents: items
+      .filter((item) => item.direction === 'out')
+      .reduce((sum, item) => sum + item.valueCents, 0),
+  },
   ...overrides,
 });

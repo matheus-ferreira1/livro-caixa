@@ -5,7 +5,7 @@ import { CompanyLayout } from './CompanyLayout';
 import { CompanyMonthTab } from './CompanyMonthTab';
 import { CompanyOverviewTab } from './CompanyOverviewTab';
 import EntriesTab from './entries/CompanyEntriesTab';
-import { THIS_MONTH, aCompanyMonth, aCompanySettings } from './testing';
+import { THIS_MONTH, aCompanyMonth, aCompanySettings, anEntriesPage } from './testing';
 
 const ROUTES = [
   {
@@ -28,6 +28,8 @@ function setup(path: string, enabled = true) {
     if (url === '/api/company/settings') return { status: 200, body: aCompanySettings({ enabled }) };
     if (url === '/api/company/sync') return { status: 200, body: { createdMonths: [] } };
     if (url.startsWith('/api/company/months/')) return { status: 200, body: aCompanyMonth() };
+    if (url.startsWith('/api/company/entries')) return { status: 200, body: anEntriesPage([]) };
+    if (url === '/api/company/categories') return { status: 200, body: { categories: [], usage: {} } };
     return undefined;
   });
   return { ...renderRoutes(ROUTES, path), calls };
