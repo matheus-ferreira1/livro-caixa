@@ -280,6 +280,25 @@ describe('Lançamentos tab: the sheet', () => {
     );
   });
 
+  test('saves a new description for an entry dated before the opening date', async () => {
+    const early = aCompanyEntry({
+      id: 'early',
+      kind: 'aporte',
+      issueDate: null,
+      description: 'Aporte inicial',
+      date: `${shiftMonth(THIS_MONTH, -1)}-15`,
+      beforeOpening: true,
+    });
+    const { user, writes } = setup([early]);
+    await user.click(await screen.findByRole('button', { name: 'Editar Aporte inicial' }));
+    const sheet = within(await screen.findByRole('dialog'));
+    await user.type(sheet.getByLabelText('Descrição (opcional)'), ' revisado');
+    await user.click(sheet.getByRole('button', { name: 'Salvar alterações' }));
+    await waitFor(() =>
+      expect(writes()[0]).toMatchObject({ method: 'PUT', url: '/api/company/entries/early' }),
+    );
+  });
+
   test('opens the sheet as a faturamento from the Competência link', async () => {
     setup([], `?mes=${THIS_MONTH}&novo=faturamento`);
     const sheet = within(await screen.findByRole('dialog'));

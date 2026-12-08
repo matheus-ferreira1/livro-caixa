@@ -54,6 +54,8 @@ export function EntryFormSheet({ target, onClose, ...rest }: EntryFormSheetProps
   );
 }
 
+const NO_OPENING_DATE = '0000-01-01';
+
 const INPUT_CLASS =
   'h-11 rounded-[10px] border border-input bg-card px-3 font-normal text-ink outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50';
 
@@ -84,10 +86,12 @@ function EntryForm({
 
   const submit = handleSubmit((draft) => {
     const valueCents = money.parse(draft.value);
+    // Like the API, the opening-date rule only applies to a date that changes.
+    const openingDate = draft.date === entry?.date ? NO_OPENING_DATE : openingDateOf(settings);
     const problem = derived
       ? validateDerivedEntryInput(
           { date: draft.date, valueCents, description: draft.description },
-          openingDateOf(settings),
+          draft.date === entry?.date ? undefined : openingDateOf(settings),
         )
       : validateEntryInput(
           {
@@ -100,7 +104,7 @@ function EntryForm({
           },
           {
             firstMonth: settings.firstMonth,
-            openingDate: openingDateOf(settings),
+            openingDate,
             expenseCategoryIds: categories.map((category) => category.id),
           },
         );

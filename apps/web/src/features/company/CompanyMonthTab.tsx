@@ -14,7 +14,7 @@ export function CompanyMonthTab() {
   const { month, setMonth, firstMonth } = useCompanyMonthParam();
   const { data } = useCompanyMonth(month, firstMonth !== null);
   const atFirstMonth = firstMonth === null || !isMonthBefore(firstMonth, month);
-  const atLastMonth = data !== undefined && !isMonthBefore(month, data.lastMonth);
+  const atLastMonth = data === undefined || !isMonthBefore(month, data.lastMonth);
 
   return (
     <div className="flex flex-col gap-6">
