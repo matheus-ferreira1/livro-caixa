@@ -17,15 +17,6 @@ export interface MonthTotals {
   proLaboreCents: Cents;
 }
 
-export interface FatorR {
-  revenueCents: Cents;
-  proLaboreCents: Cents;
-  /** Null while the revenue sum is 0, shown as "—". */
-  ratio: number | null;
-  /** At or above the target. Compared in integers so 28,00% exactly counts as met. */
-  met: boolean;
-}
-
 /** Months M−11 to M, inclusive; months before the first competência simply have no data. */
 const inWindow = (month: MonthKey, endMonth: MonthKey): boolean => {
   const behind = monthsBetween(month, endMonth);
@@ -34,18 +25,6 @@ const inWindow = (month: MonthKey, endMonth: MonthKey): boolean => {
 
 const sumBy = (rows: readonly MonthTotals[], field: 'revenueCents' | 'proLaboreCents'): Cents =>
   rows.reduce((total, row) => total + row[field], 0);
-
-export function computeFatorR(month: MonthKey, history: readonly MonthTotals[]): FatorR {
-  const window = history.filter((row) => inWindow(row.month, month));
-  const revenueCents = sumBy(window, 'revenueCents');
-  const proLaboreCents = sumBy(window, 'proLaboreCents');
-  return {
-    revenueCents,
-    proLaboreCents,
-    ratio: revenueCents === 0 ? null : proLaboreCents / revenueCents,
-    met: revenueCents > 0 && proLaboreCents * PERCENT_DIVISOR >= FATOR_R_TARGET_PERCENT * revenueCents,
-  };
-}
 
 export type ProLaboreSuggestionReason = 'initialMonths' | 'fatorR' | 'minimumWage';
 

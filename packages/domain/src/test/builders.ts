@@ -1,4 +1,4 @@
-import type { CompanyMonth, CompanyRevenue, CompanySettings } from '../company/company';
+import type { CompanySettings } from '../company/company';
 import type { CompanyEntry, CompanyLedgerMonth, CompanyLedgerSettings } from '../company/ledger';
 import type { Transaction } from '../transactions/transaction';
 import type { AutoAsset, ManualAsset, Snapshot } from '../wealth/asset';
@@ -76,36 +76,6 @@ export function aCompanySettings(overrides: Partial<CompanySettings> = {}): Comp
     accountingCents: 30_000,
     proLaboreCategoryId: 'c-prolabore',
     dividendsCategoryId: 'c-dividendos',
-    ...overrides,
-  };
-}
-
-/** Test-data builder: an unconfirmed, ungenerated competência with the minimum pró-labore. */
-export function aCompanyMonth(overrides: Partial<CompanyMonth> = {}): CompanyMonth {
-  return {
-    month: '2026-11',
-    dasRateBps: 600,
-    accountingCents: 30_000,
-    proLaboreCents: 162_100,
-    irrfCents: 0,
-    receiptDate: '2026-12-01',
-    dasConfirmed: false,
-    inssConfirmed: false,
-    irrfConfirmed: false,
-    accountingConfirmed: false,
-    generatedAt: null,
-    ...overrides,
-  };
-}
-
-/** Test-data builder: a R$ 1.000,00 revenue entry in the first competência. */
-export function aCompanyRevenue(overrides: Partial<CompanyRevenue> = {}): CompanyRevenue {
-  sequence += 1;
-  return {
-    id: `r${sequence}`,
-    month: '2026-11',
-    valueCents: 100_000,
-    description: '',
     ...overrides,
   };
 }

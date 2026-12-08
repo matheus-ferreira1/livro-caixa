@@ -174,4 +174,66 @@ export const MIGRATIONS: Migration[] = [
       CREATE INDEX company_revenues_month ON company_revenues (month);
     `,
   },
+  {
+    // The company cash book (US-16). The US-15 month and revenue data are dropped on purpose and the
+    // settings stay. Ids are UUID text. revenue_id has no foreign key: an orphaned dividend keeps it,
+    // so its key stays unique and an invoice id is never reused. The months whose personal receitas US-15
+    // had generated are kept in company_legacy_generated: those receitas stay in the personal ledger, so
+    // the sync must not send the same months to it again.
+    id: '008_company_ledger',
+    sql: `
+      ALTER TABLE company_settings ADD COLUMN opening_balance_cents INTEGER NOT NULL DEFAULT 0;
+      ALTER TABLE company_settings ADD COLUMN opening_balance_date TEXT;
+      ALTER TABLE company_settings ADD COLUMN pro_labore_day INTEGER NOT NULL DEFAULT 5;
+      ALTER TABLE company_settings ADD COLUMN accounting_day INTEGER NOT NULL DEFAULT 10;
+      ALTER TABLE company_settings ADD COLUMN dividends_delay_days INTEGER NOT NULL DEFAULT 2;
+      CREATE TABLE company_legacy_generated (month TEXT PRIMARY KEY);
+      INSERT INTO company_legacy_generated (month) SELECT month FROM company_months WHERE generated_at IS NOT NULL;
+      DROP TABLE company_months;
+      DROP TABLE company_revenues;
+      CREATE TABLE company_months (
+        month TEXT PRIMARY KEY,
+        das_rate_bps INTEGER NOT NULL,
+        accounting_cents INTEGER NOT NULL,
+        pro_labore_cents INTEGER NOT NULL,
+        pro_labore_confirmed INTEGER NOT NULL DEFAULT 0,
+        irrf_cents INTEGER NOT NULL DEFAULT 0
+      );
+      CREATE TABLE company_categories (
+        id TEXT PRIMARY KEY,
+        name TEXT NOT NULL,
+        color TEXT NOT NULL
+      );
+      CREATE TABLE company_entries (
+        id TEXT PRIMARY KEY,
+        kind TEXT NOT NULL CHECK (
+          kind IN ('faturamento', 'aporte', 'despesa', 'das', 'inss', 'irrf', 'honorarios', 'pro_labore', 'dividendos')
+        ),
+        month TEXT NOT NULL,
+        date TEXT NOT NULL,
+        issue_date TEXT,
+        value_cents INTEGER NOT NULL CHECK (value_cents > 0),
+        description TEXT NOT NULL DEFAULT '',
+        category_id TEXT REFERENCES company_categories(id),
+        confirmed INTEGER NOT NULL DEFAULT 0,
+        derived INTEGER NOT NULL DEFAULT 0,
+        complement INTEGER NOT NULL DEFAULT 0,
+        revenue_id TEXT,
+        adjusted INTEGER NOT NULL DEFAULT 0,
+        dismissed INTEGER NOT NULL DEFAULT 0,
+        personal_transaction_id TEXT REFERENCES transactions(id) ON DELETE SET NULL,
+        personal_synced_cents INTEGER,
+        personal_synced_date TEXT,
+        personal_confirmed_by_sync INTEGER NOT NULL DEFAULT 0,
+        created_at INTEGER NOT NULL DEFAULT (unixepoch() * 1000)
+      );
+      CREATE UNIQUE INDEX company_entries_derived_key
+        ON company_entries (month, kind, complement) WHERE derived = 1 AND kind <> 'dividendos';
+      CREATE UNIQUE INDEX company_entries_dividend_invoice
+        ON company_entries (revenue_id) WHERE derived = 1 AND kind = 'dividendos';
+      CREATE INDEX company_entries_month ON company_entries (month);
+      CREATE INDEX company_entries_date ON company_entries (date);
+      CREATE INDEX company_entries_kind ON company_entries (kind);
+    `,
+  },
 ];

@@ -89,11 +89,15 @@ export interface DerivedEntryInput {
   description: string;
 }
 
-export function validateDerivedEntryInput(input: DerivedEntryInput): LedgerProblem | null {
+export function validateDerivedEntryInput(
+  input: DerivedEntryInput,
+  openingDate?: IsoDate,
+): LedgerProblem | null {
   if (!isIsoDate(input.date)) return 'companyLedger.validation.date';
   const problem = valueProblem(input.valueCents);
   if (problem) return problem;
-  return input.description.length > MAX_ENTRY_DESCRIPTION_LENGTH ? 'company.descriptionTooLong' : null;
+  if (input.description.length > MAX_ENTRY_DESCRIPTION_LENGTH) return 'company.descriptionTooLong';
+  return openingDate !== undefined && input.date < openingDate ? 'companyLedger.api.dateBeforeOpening' : null;
 }
 
 /** Editing a pending derived entry by hand takes it out of the sync; a confirmed one is already fixed. */

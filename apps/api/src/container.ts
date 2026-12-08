@@ -12,22 +12,32 @@ import { PurgeExpiredSessions } from './application/auth/PurgeExpiredSessions';
 import { CreateUser, ResetPassword } from './application/auth/user-admin';
 import { CreateCategory, DeleteCategory, UpdateCategory } from './application/categories/commands';
 import { ListCategories } from './application/categories/queries';
-import { GenerateCompanyEntries } from './application/company/generate';
 import {
+  CreateCompanyCategory,
+  DeleteCompanyCategory,
+  ListCompanyCategories,
+  UpdateCompanyCategory,
+} from './application/company/categories';
+import {
+  CreateCompanyEntry,
+  DeleteCompanyEntry,
+  RecreatePersonalReceita,
+  SetCompanyEntryConfirmed,
+  UpdateCompanyEntry,
+} from './application/company/entries';
+import {
+  ConfirmProLabore,
   GetCompanyMonth,
+  RecalculateCompanyMonth,
   SaveCompanyMonthValues,
-  SetCompanyMonthConfirmed,
 } from './application/company/months';
-import {
-  AddCompanyRevenue,
-  DeleteCompanyRevenue,
-  UpdateCompanyRevenue,
-} from './application/company/revenues';
+import { GetCompanyOverview, ListCompanyEntries, SyncCompany } from './application/company/queries';
 import {
   GetCompanySettings,
   RequireCompanyEnabled,
   UpdateCompanySettings,
 } from './application/company/settings';
+import { LedgerSync } from './application/company/sync';
 import { GetDashboard } from './application/dashboard/queries';
 import type { Clock, PasswordHasher, QuoteProvider } from './application/ports';
 import { GenerateRecurring, ListRecurringCandidates } from './application/recurring/recurring';
@@ -48,7 +58,10 @@ import {
   SqliteCategoryRepository,
   SqliteSettingsRepository,
 } from './infrastructure/repositories/SqliteLedgerSetupRepositories';
-import { SqliteCompanyRepository } from './infrastructure/repositories/SqliteCompanyRepository';
+import {
+  SqliteCompanyRepository,
+  SqliteUnitOfWork,
+} from './infrastructure/repositories/SqliteCompanyRepository';
 import { SqliteSessionRepository } from './infrastructure/repositories/SqliteSessionRepository';
 import { SqliteTransactionRepository } from './infrastructure/repositories/SqliteTransactionRepository';
 import { SqliteUserRepository } from './infrastructure/repositories/SqliteUserRepository';
@@ -88,7 +101,10 @@ export function createContainer({
   const translate = createTranslateProvider(settings);
   const assets = new SqliteAssetRepository(db);
   const snapshots = new SqliteSnapshotRepository(db, assets);
-  const company = new SqliteCompanyRepository(db, transactions, categories);
+  const company = new SqliteCompanyRepository(db, categories);
+  const unitOfWork = new SqliteUnitOfWork(db);
+  const sync = new LedgerSync(company, transactions, translate, clock);
+  const writes = { company, unitOfWork, sync, translate, clock };
 
   return {
     secureCookies,
@@ -127,15 +143,24 @@ export function createContainer({
     registerClosing: new RegisterClosing(assets, snapshots, translate),
     company,
     getCompanySettings: new GetCompanySettings(company),
-    updateCompanySettings: new UpdateCompanySettings(company, categories, translate),
+    updateCompanySettings: new UpdateCompanySettings(company, categories, unitOfWork, sync, translate, clock),
     requireCompanyEnabled: new RequireCompanyEnabled(company, translate),
-    getCompanyMonth: new GetCompanyMonth(company),
-    saveCompanyMonthValues: new SaveCompanyMonthValues(company, translate),
-    setCompanyMonthConfirmed: new SetCompanyMonthConfirmed(company, translate),
-    addCompanyRevenue: new AddCompanyRevenue(company, translate),
-    updateCompanyRevenue: new UpdateCompanyRevenue(company, translate),
-    deleteCompanyRevenue: new DeleteCompanyRevenue(company, translate),
-    generateCompanyEntries: new GenerateCompanyEntries(company, categories, translate, clock),
+    syncCompany: new SyncCompany(company, unitOfWork, sync, translate, clock),
+    getCompanyOverview: new GetCompanyOverview(company, translate, clock),
+    listCompanyEntries: new ListCompanyEntries(company, translate),
+    createCompanyEntry: new CreateCompanyEntry(writes),
+    updateCompanyEntry: new UpdateCompanyEntry(writes),
+    deleteCompanyEntry: new DeleteCompanyEntry(writes),
+    setCompanyEntryConfirmed: new SetCompanyEntryConfirmed(writes),
+    recreatePersonalReceita: new RecreatePersonalReceita(writes),
+    getCompanyMonth: new GetCompanyMonth(company, translate, clock),
+    saveCompanyMonthValues: new SaveCompanyMonthValues(writes),
+    confirmProLabore: new ConfirmProLabore(writes),
+    recalculateCompanyMonth: new RecalculateCompanyMonth(writes),
+    listCompanyCategories: new ListCompanyCategories(company),
+    createCompanyCategory: new CreateCompanyCategory(company, translate),
+    updateCompanyCategory: new UpdateCompanyCategory(company, translate),
+    deleteCompanyCategory: new DeleteCompanyCategory(company, translate),
   };
 }
 

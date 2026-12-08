@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { FATOR_R_TARGET_PERCENT, computeFatorR, suggestProLabore, type MonthTotals } from './fator-r';
+import { FATOR_R_TARGET_PERCENT, suggestProLabore, type MonthTotals } from './fator-r';
 
 const totals = (month: string, revenueCents: number, proLaboreCents: number): MonthTotals => ({
   month,
@@ -7,51 +7,8 @@ const totals = (month: string, revenueCents: number, proLaboreCents: number): Mo
   proLaboreCents,
 });
 
-describe('computeFatorR', () => {
-  test('is the accumulated pró-labore over the accumulated revenue of M−11..M', () => {
-    const result = computeFatorR('2026-12', [
-      totals('2026-11', 100_000, 20_000),
-      totals('2026-12', 100_000, 10_000),
-    ]);
-    expect(result.ratio).toBe(0.15);
-    expect(result.proLaboreCents).toBe(30_000);
-    expect(result.revenueCents).toBe(200_000);
-  });
-
-  test('has no ratio when the revenue sum is zero', () => {
-    const result = computeFatorR('2026-11', [totals('2026-11', 0, 162_100)]);
-    expect(result.ratio).toBeNull();
-    expect(result.met).toBe(false);
-  });
-
-  test('ignores months outside the window', () => {
-    const result = computeFatorR('2026-12', [
-      totals('2025-12', 1_000_000, 0),
-      totals('2026-01', 100_000, 28_000),
-      totals('2027-01', 1_000_000, 0),
-    ]);
-    expect(result.revenueCents).toBe(100_000);
-  });
-
-  test('includes both ends of the window', () => {
-    const result = computeFatorR('2026-12', [totals('2026-01', 100, 0), totals('2026-12', 100, 0)]);
-    expect(result.revenueCents).toBe(200);
-  });
-
-  test('uses only the months that exist when there are fewer than twelve', () => {
-    const result = computeFatorR('2026-12', [totals('2026-11', 100_000, 28_000)]);
-    expect(result.ratio).toBe(0.28);
-  });
-
-  test('meets the target exactly at 28%', () => {
-    expect(computeFatorR('2026-11', [totals('2026-11', 100_000, 28_000)]).met).toBe(true);
-  });
-
-  test('is below the target one cent short of 28%', () => {
-    expect(computeFatorR('2026-11', [totals('2026-11', 100_000, 27_999)]).met).toBe(false);
-  });
-
-  test('exposes the target as a constant', () => {
+describe('FATOR_R_TARGET_PERCENT', () => {
+  test('is the Simples Nacional constant', () => {
     expect(FATOR_R_TARGET_PERCENT).toBe(28);
   });
 });
