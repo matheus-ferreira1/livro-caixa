@@ -173,7 +173,7 @@ describe('chartSeries', () => {
       aDerivedEntry({ kind: 'dividendos', date: '2026-12-03', valueCents: 700, confirmed: true }),
       aporte({ valueCents: 9_999 }),
     ];
-    const series = chartSeries(entries, '2026-12');
+    const series = chartSeries(entries, '2026-12', opening);
     expect(series).toHaveLength(12);
     expect(series[0]?.month).toBe('2026-01');
     expect(series.at(-1)).toMatchObject({
@@ -183,6 +183,19 @@ describe('chartSeries', () => {
       sentToPersonalCents: 700,
       pendingTaxesAndCostsCents: 60,
       pendingRevenueCents: 0,
+    });
+  });
+
+  test('skips the entries dated before the opening date', () => {
+    const entries = [aporte({ date: '2026-10-20', month: '2026-10', valueCents: 5_000 })];
+    const series = chartSeries(entries, '2026-12', opening);
+    expect(series.find((point) => point.month === '2026-10')).toMatchObject({
+      revenueCents: 0,
+      taxesAndCostsCents: 0,
+    });
+    const expenseBefore = expense({ date: '2026-10-20', month: '2026-10', valueCents: 700 });
+    expect(chartSeries([expenseBefore], '2026-12', opening).find((p) => p.month === '2026-10')).toMatchObject({
+      taxesAndCostsCents: 0,
     });
   });
 });
