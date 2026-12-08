@@ -61,7 +61,7 @@ test('runs the company cash book from the invoice to the personal receitas', asy
     ['Dividendos Abril 2028', '05/04', 'qua', 'R$ 5.508,01'],
     ['INSS Março 2028', '20/04', 'qui', 'R$ 178,31'],
     ['DAS Abril 2028', '19/05', 'sex', 'R$ 465,19'],
-  ]) {
+  ] as const) {
     // The innermost block holding both the description and the amount is the row itself.
     const row = list.locator('div').filter({ hasText: description }).filter({ hasText: amount }).last();
     await expect(row).toContainText(day);
@@ -112,7 +112,7 @@ async function leaveNoTrace(page: Page) {
   for (const [month, description] of [
     [INVOICE_MONTH, 'Pró-labore Março 2028'],
     ['2028-05', 'Pró-labore Abril 2028'],
-  ]) {
+  ] as const) {
     await page.goto(`/lancamentos?mes=${month}`);
     await page.getByRole('button', { name: `Excluir ${description}` }).click();
     await page.getByRole('button', { name: 'Excluir', exact: true }).click();
